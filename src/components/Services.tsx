@@ -2,75 +2,59 @@ import { Check, ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { SectionHeader } from "./SectionHeader";
 
+// Most-chosen first. Prices are the site's existing starting prices.
 const services = [
-  {
-    title: "Mobilní aplikace",
-    description: "Nativní a multiplatformní mobilní aplikace",
-    features: [
-      "iOS a Android",
-      "Nativní výkon",
-      "Offline režim",
-      "Push notifikace",
-      "Integrace API",
-      "Publikování v App Store",
-    ],
-    price: "od 25 000 Kč",
-    popular: false,
-    link: "/poptavka/app",
-  },
   {
     title: "Web a webová aplikace",
     description: "Responzivní weby a webové aplikace na míru",
-    features: [
-      "Responzivní design",
-      "React a TypeScript",
-      "Správa obsahu (CMS)",
-      "SEO optimalizace",
-      "Rychlé načítání",
-      "Podpora a údržba",
-    ],
+    features: ["Responzivní design", "React a TypeScript", "Správa obsahu (CMS)", "SEO optimalizace", "Rychlé načítání", "Podpora a údržba"],
     price: "od 8 000 Kč",
     popular: true,
     link: "/poptavka/web",
   },
   {
+    title: "Mobilní aplikace",
+    description: "Nativní a multiplatformní mobilní aplikace",
+    features: ["iOS a Android", "Nativní výkon", "Offline režim", "Push notifikace", "Integrace API", "Publikování v App Store"],
+    price: "od 25 000 Kč",
+    popular: false,
+    link: "/poptavka/app",
+  },
+  {
     title: "Individuální projekt",
     description: "Řešení podle vašich konkrétních požadavků",
-    features: [
-      "Analýza potřeb",
-      "Návrh na míru",
-      "Škálovatelné řešení",
-      "Dlouhodobá spolupráce",
-      "Technická podpora",
-      "Rozšiřování funkcí",
-    ],
+    features: ["Analýza potřeb", "Návrh na míru", "Škálovatelné řešení", "Dlouhodobá spolupráce", "Technická podpora", "Rozšiřování funkcí"],
     price: "Cena na míru",
     popular: false,
     link: "/poptavka/custom",
   },
 ];
 
+/** A ruled price list instead of three look-alike cards: one row per offer, read top to bottom. */
 export function ServiceCards() {
   return (
-    <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+    <ul className="border-t border-border">
       {services.map((service) => (
-        <div
+        <li
           key={service.title}
-          className={`flex flex-col rounded-2xl border bg-card p-8 ${
-            service.popular ? "border-foreground/25 shadow-[var(--shadow-lg)]" : "border-border"
-          }`}
+          className="grid grid-cols-1 gap-6 border-b border-border py-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1.4fr)_auto] lg:gap-12"
         >
-          <p className={`mb-2 text-xs ${service.popular ? "text-accent-ink" : "text-transparent select-none"}`} aria-hidden={!service.popular}>
-            Nejčastější volba
-          </p>
-          <h3 className="text-lg font-medium text-foreground">{service.title}</h3>
-          <p className="mt-2 text-sm text-muted-foreground">{service.description}</p>
+          <div>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <h3 className="text-xl font-medium text-foreground">{service.title}</h3>
+              {service.popular && (
+                <span className="rounded-full bg-accent/15 px-2.5 py-0.5 text-xs font-medium text-accent-ink">
+                  Nejčastější volba
+                </span>
+              )}
+            </div>
+            <p className="mt-2 text-sm text-muted-foreground">{service.description}</p>
+            <p className="mt-6 text-3xl font-medium tracking-[-0.01em] tabular-nums text-foreground">
+              {service.price}
+            </p>
+          </div>
 
-          <p className="mt-6 border-b border-border pb-6 text-3xl font-medium tracking-[-0.01em] tabular-nums text-foreground">
-            {service.price}
-          </p>
-
-          <ul className="mt-6 space-y-3">
+          <ul className="grid grid-cols-1 content-start gap-x-8 gap-y-3 sm:grid-cols-2 lg:pt-1.5" aria-label={`Co obsahuje: ${service.title}`}>
             {service.features.map((feature) => (
               <li key={feature} className="flex items-center gap-3 text-sm text-foreground">
                 <Check size={16} strokeWidth={1.5} className="shrink-0 text-subtle-foreground" aria-hidden="true" />
@@ -79,20 +63,23 @@ export function ServiceCards() {
             ))}
           </ul>
 
-          <Link
-            to={service.link}
-            className={`mt-8 inline-flex h-11 items-center justify-center gap-2 rounded-lg text-sm font-medium transition-[background-color,transform] active:scale-[0.98] ${
-              service.popular
-                ? "bg-primary text-primary-foreground hover:bg-primary/90"
-                : "border border-border bg-card text-foreground hover:bg-secondary"
-            }`}
-          >
-            Zadat poptávku
-            {service.popular && <ArrowRight size={16} strokeWidth={1.5} aria-hidden="true" />}
-          </Link>
-        </div>
+          <div className="lg:pt-0.5">
+            <Link
+              to={service.link}
+              aria-label={`Zadat poptávku: ${service.title}`}
+              className={`btn-press inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg px-5 text-sm font-medium sm:w-auto ${
+                service.popular
+                  ? "bg-primary text-primary-foreground hover:bg-primary/90"
+                  : "border border-border bg-card text-foreground hover:bg-secondary"
+              }`}
+            >
+              Zadat poptávku
+              <ArrowRight size={16} strokeWidth={1.5} aria-hidden="true" className="btn-arrow" />
+            </Link>
+          </div>
+        </li>
       ))}
-    </div>
+    </ul>
   );
 }
 

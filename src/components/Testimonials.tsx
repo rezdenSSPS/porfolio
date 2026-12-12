@@ -45,7 +45,7 @@ export function Testimonials() {
   return (
     <section id="testimonials" className="border-t border-border py-24 lg:py-32">
       <div className="mx-auto max-w-6xl px-6 lg:px-8">
-        <SectionHeader label="Reference" title="Co říkají klienti" />
+        <SectionHeader title="Co říkají klienti" />
 
         <div className={single ? "" : "grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3"}>
           {testimonials.map((item) => (

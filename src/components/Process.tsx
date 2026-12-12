@@ -1,4 +1,10 @@
+import { useRef } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useGSAP } from "@gsap/react";
 import { SectionHeader } from "./SectionHeader";
+
+gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 const steps = [
   {
@@ -23,7 +29,46 @@ const steps = [
   },
 ];
 
+/**
+ * The one scroll moment on the page: an amber rule fills across the four steps as the
+ * section passes through the viewport, so the sequence reads as progress. Scrubbed, so it
+ * follows the reader in both directions. Reduced motion: every rule is simply full.
+ */
 export function Process() {
+  const list = useRef<HTMLOListElement>(null);
+
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        const tl = gsap.timeline({
+          defaults: { ease: "none" },
+          scrollTrigger: { trigger: list.current, start: "top 85%", end: "bottom 55%", scrub: 0.6 },
+        });
+        gsap.utils.toArray<HTMLElement>("[data-step]").forEach((step) => {
+          tl.from(step.querySelector("[data-step-bar]"), { scaleX: 0, duration: 1 }).from(
+            step.querySelector("[data-step-num]"),
+            { color: "var(--subtle-foreground)", duration: 0.2 },
+            "<0.1",
+          );
+        });
+
+        // Content above (projects) loads async and changes the page height; keep trigger positions true.
+        let raf = 0;
+        const ro = new ResizeObserver(() => {
+          cancelAnimationFrame(raf);
+          raf = requestAnimationFrame(() => ScrollTrigger.refresh());
+        });
+        ro.observe(document.body);
+        return () => {
+          ro.disconnect();
+          cancelAnimationFrame(raf);
+        };
+      });
+    },
+    { scope: list },
+  );
+
   return (
     <section id="process" className="border-t border-border py-24 lg:py-32">
       <div className="mx-auto max-w-6xl px-6 lg:px-8">
@@ -33,10 +78,15 @@ export function Process() {
           description="Čtyři kroky. V každém víte, co se děje a co vás čeká dál."
         />
 
-        <ol className="grid grid-cols-1 gap-x-8 sm:grid-cols-2 lg:grid-cols-4">
+        <ol ref={list} className="grid grid-cols-1 gap-x-8 sm:grid-cols-2 lg:grid-cols-4">
           {steps.map((step, index) => (
-            <li key={step.title} className="border-t border-border pt-6 pb-8">
-              <span className="font-mono text-sm tabular-nums text-accent-ink">
+            <li key={step.title} data-step className="relative border-t border-border pt-6 pb-8">
+              <span
+                data-step-bar
+                aria-hidden="true"
+                className="absolute -top-px left-0 h-0.5 w-full origin-left bg-accent"
+              />
+              <span data-step-num className="font-mono text-sm tabular-nums text-accent-ink">
                 {String(index + 1).padStart(2, "0")}
               </span>
               <h3 className="mt-4 text-lg font-medium text-foreground">{step.title}</h3>

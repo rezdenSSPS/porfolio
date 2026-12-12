@@ -398,7 +398,7 @@ export function IndividualniProjektForm() {
                   type="submit"
                   size="lg"
                   disabled={formStatus === 'sending'}
-                  className="h-11 w-full rounded-lg bg-primary text-sm font-medium text-primary-foreground hover:bg-primary/90 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
+                  className="h-11 w-full rounded-lg bg-primary text-sm font-medium text-primary-foreground hover:bg-primary/90 btn-press disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {formStatus === 'sending' ? (
                     <>

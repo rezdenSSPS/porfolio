@@ -238,7 +238,7 @@ export function Contact({ asPage = false }: { asPage?: boolean }) {
                   <button
                     type="submit"
                     disabled={formStatus === "sending"}
-                    className="inline-flex h-11 items-center gap-2 rounded-lg bg-primary px-5 text-sm font-medium text-primary-foreground transition-[background-color,transform] hover:bg-primary/90 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
+                    className="inline-flex h-11 items-center gap-2 rounded-lg bg-primary px-5 text-sm font-medium text-primary-foreground hover:bg-primary/90 btn-press disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     {formStatus === "sending" ? "Odesílám" : "Odeslat zprávu"}
                     {formStatus !== "sending" && <ArrowRight size={16} strokeWidth={1.5} aria-hidden="true" />}

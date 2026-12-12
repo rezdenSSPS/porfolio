@@ -22,7 +22,9 @@ export default defineConfig({
           // Split vendor chunks for better caching
           'react-vendor': ['react', 'react-dom'],
           'router': ['react-router-dom'],
-          'framer': ['framer-motion'],
+          // GSAP and its plugins (hero entrance, process scroll). framer-motion is left to
+          // Rollup: only the lazy quote forms use it, so it stays off the home page.
+          'gsap': ['gsap', 'gsap/ScrollTrigger', 'gsap/SplitText', '@gsap/react'],
           'ui': ['lucide-react', 'clsx', 'tailwind-merge', 'class-variance-authority'],
         },
       },
@@ -36,7 +38,7 @@ export default defineConfig({
   },
   // Optimize dependencies
   optimizeDeps: {
-    include: ['react', 'react-dom', 'react-router-dom', 'framer-motion'],
+    include: ['react', 'react-dom', 'react-router-dom', 'framer-motion', 'gsap'],
   },
   server: {
     proxy: {

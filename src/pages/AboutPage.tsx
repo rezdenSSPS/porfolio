@@ -41,7 +41,7 @@ export function AboutPage() {
                   className="aspect-[3/4] w-full object-cover"
                 />
               </div>
-              <p className="mt-4 text-sm text-muted-foreground">Denis Řezníček · Praha</p>
+              <p className="mt-4 text-sm text-muted-foreground">Denis Řezníček, Praha</p>
             </div>
 
             <div>
@@ -66,7 +66,7 @@ export function AboutPage() {
               <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-border pt-8">
                 <Link
                   to="/contact"
-                  className="inline-flex h-11 items-center gap-2 rounded-lg bg-primary px-5 text-sm font-medium text-primary-foreground transition-[background-color,transform] hover:bg-primary/90 active:scale-[0.98]"
+                  className="inline-flex h-11 items-center gap-2 rounded-lg bg-primary px-5 text-sm font-medium text-primary-foreground hover:bg-primary/90 btn-press"
                 >
                   Napsat mi
                   <ArrowRight size={16} strokeWidth={1.5} aria-hidden="true" />
