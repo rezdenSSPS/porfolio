@@ -1,13 +1,24 @@
-import { Hono, type Context } from 'hono'
+import { Hono } from 'hono'
 import { cors } from 'hono/cors'
 import { db, schema } from './lib/db.js'
 import { eq, desc, asc, sql } from 'drizzle-orm'
-import crypto from 'crypto'
 import { handleContactForm } from './lib/contact.js'
+import { isAuthorized, issueSessionToken, verifyAdminPassword } from './lib/auth.js'
+import { rateLimit } from './lib/rateLimit.js'
 
 const app = new Hono().basePath('/api')
 
-app.use('*', cors())
+// The frontend is served from the same origin, so CORS only needs to allow
+// the production domains (override with a comma-separated ALLOWED_ORIGINS).
+const DEFAULT_ORIGINS = ['https://reznicek.xyz', 'https://www.reznicek.xyz']
+const DEV_ORIGINS = ['http://localhost:5173', 'http://localhost:3001']
+const allowedOrigins = new Set(
+  process.env.ALLOWED_ORIGINS
+    ? process.env.ALLOWED_ORIGINS.split(',').map((o) => o.trim()).filter(Boolean)
+    : process.env.NODE_ENV === 'production'
+      ? DEFAULT_ORIGINS
+      : [...DEFAULT_ORIGINS, ...DEV_ORIGINS]
+)
 
 // Image payload sent by the admin dashboard
 type IncomingImage = {
@@ -17,19 +28,50 @@ type IncomingImage = {
   order?: number
 }
 
-// Auth check helper
-const checkAuth = (c: Context): boolean => {
-  const authHeader = c.req.header('authorization')
-  if (!authHeader || !authHeader.startsWith('Bearer ')) {
-    return false
+app.use(
+  '*',
+  cors({
+    origin: (origin) => (allowedOrigins.has(origin) ? origin : null),
+    allowMethods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowHeaders: ['Content-Type', 'Authorization'],
+    maxAge: 600,
+  })
+)
+
+app.use('*', async (c, next) => {
+  await next()
+  c.header('X-Content-Type-Options', 'nosniff')
+})
+
+// Brute-force protection for the admin password: 5 attempts per 15 minutes.
+const loginLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 5,
+  message: 'Too many login attempts. Try again in 15 minutes.',
+})
+
+// Spam protection for the contact/quote forms: 5 submissions per hour.
+const contactLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  max: 5,
+  message: 'Příliš mnoho odeslaných zpráv. Zkuste to prosím později.',
+})
+
+// Every /admin route except login requires a valid signed session token.
+app.use('/admin/*', async (c, next) => {
+  if (c.req.path === '/api/admin/login') return next()
+  if (!isAuthorized(c)) {
+    return c.json({ success: false, error: 'Unauthorized' }, 401)
   }
-  const token = authHeader.substring(7)
-  return token.length > 10
-}
+  await next()
+})
 
 app.use('*', async (c, next) => {
   if (c.req.method === 'GET') {
-    c.header('Cache-Control', 's-maxage=1, stale-while-revalidate=59')
+    c.header(
+      'Cache-Control',
+      c.req.path.startsWith('/api/admin/') ? 'private, no-store' : 's-maxage=1, stale-while-revalidate=59'
+    )
   }
   await next()
 })
@@ -126,7 +168,7 @@ app.get('/images/:id', async (c) => {
 })
 
 // Contact form
-app.post('/contact', async (c) => {
+app.post('/contact', contactLimiter, async (c) => {
   try {
     const body = await c.req.json()
     const result = await handleContactForm(body)
@@ -140,14 +182,15 @@ app.post('/contact', async (c) => {
 // === ADMIN ROUTES ===
 
 // POST /api/admin/login
-app.post('/admin/login', async (c) => {
-  const { password } = await c.req.json()
-  
-  if (password === process.env.ADMIN_PASSWORD) {
-    const token = crypto.randomBytes(32).toString('hex')
+app.post('/admin/login', loginLimiter, async (c) => {
+  const body = await c.req.json().catch(() => ({}))
+
+  if (verifyAdminPassword(body?.password)) {
+    const { token, expiresAt } = issueSessionToken()
     return c.json({
       success: true,
       token,
+      expiresAt,
       message: 'Login successful'
     })
   }
@@ -160,10 +203,6 @@ app.post('/admin/login', async (c) => {
 
 // GET /api/admin/projects - Get all projects (admin)
 app.get('/admin/projects', async (c) => {
-  if (!checkAuth(c)) {
-    return c.json({ success: false, error: 'Unauthorized' }, 401)
-  }
-
   const projectsData = await db
     .select()
     .from(schema.projects)
@@ -193,10 +232,6 @@ app.get('/admin/projects', async (c) => {
 
 // POST /api/admin/projects - Create project
 app.post('/admin/projects', async (c) => {
-  if (!checkAuth(c)) {
-    return c.json({ success: false, error: 'Unauthorized' }, 401)
-  }
-
   const body = await c.req.json()
   const { title, category, description, websiteUrl, technologies, aiPrompt, status, featured, order } = body
   const images = body.images as IncomingImage[] | undefined
@@ -240,10 +275,6 @@ app.post('/admin/projects', async (c) => {
 
 // PUT /api/admin/projects/:id - Update project
 app.put('/admin/projects/:id', async (c) => {
-  if (!checkAuth(c)) {
-    return c.json({ success: false, error: 'Unauthorized' }, 401)
-  }
-
   const id = c.req.param('id')
   const body = await c.req.json()
   const { title, category, description, websiteUrl, technologies, aiPrompt, status, featured, order } = body
@@ -300,10 +331,6 @@ app.put('/admin/projects/:id', async (c) => {
 
 // DELETE /api/admin/projects/:id - Delete project
 app.delete('/admin/projects/:id', async (c) => {
-  if (!checkAuth(c)) {
-    return c.json({ success: false, error: 'Unauthorized' }, 401)
-  }
-
   const id = c.req.param('id')
   await db.delete(schema.projects).where(eq(schema.projects.id, id))
 
@@ -315,10 +342,6 @@ app.delete('/admin/projects/:id', async (c) => {
 
 // PATCH /api/admin/projects/:id/status - Update project status
 app.patch('/admin/projects/:id/status', async (c) => {
-  if (!checkAuth(c)) {
-    return c.json({ success: false, error: 'Unauthorized' }, 401)
-  }
-
   const id = c.req.param('id')
   const { status } = await c.req.json()
 
@@ -343,10 +366,6 @@ app.patch('/admin/projects/:id/status', async (c) => {
 
 // PATCH /api/admin/projects/:id/featured - Update featured status
 app.patch('/admin/projects/:id/featured', async (c) => {
-  if (!checkAuth(c)) {
-    return c.json({ success: false, error: 'Unauthorized' }, 401)
-  }
-
   const id = c.req.param('id')
   const { featured } = await c.req.json()
 
@@ -365,12 +384,10 @@ app.patch('/admin/projects/:id/featured', async (c) => {
   })
 })
 
+const ALLOWED_IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif'])
+
 // POST /api/admin/upload/images - Store uploaded images in the database
 app.post('/admin/upload/images', async (c) => {
-  if (!checkAuth(c)) {
-    return c.json({ success: false, error: 'Unauthorized' }, 401)
-  }
-
   try {
     const formData = await c.req.formData()
     const files = formData.getAll('files')
@@ -379,13 +396,22 @@ app.post('/admin/upload/images', async (c) => {
       return c.json({ success: false, error: 'No files uploaded' }, 400)
     }
 
+    // Only raster images: anything else (HTML, SVG) would be served back from
+    // our own origin by /api/images/:id and could run script there.
+    for (const file of files) {
+      if (!(file instanceof File) || !ALLOWED_IMAGE_TYPES.has(file.type)) {
+        const type = file instanceof File ? file.type || 'unknown' : 'not a file'
+        return c.json({ success: false, error: `Unsupported file type: ${type}` }, 400)
+      }
+    }
+
     const uploadedImages: { url: string; publicId: string }[] = []
 
     for (const file of files) {
       if (file instanceof File) {
         const arrayBuffer = await file.arrayBuffer()
         const base64 = Buffer.from(arrayBuffer).toString('base64')
-        const mimeType = file.type || 'image/jpeg'
+        const mimeType = file.type
 
         const inserted = await db.insert(schema.images).values({
           data: base64,

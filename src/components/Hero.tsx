@@ -1,249 +1,107 @@
 import { motion } from "framer-motion";
-import { Button } from "@/components/ui/button";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
-import { Link, useNavigate } from "react-router-dom";
-import { useState, useRef } from "react";
+import { ArrowRight } from "lucide-react";
+import { Link } from "react-router-dom";
 import { SEO } from "./SEO";
 
 const HERO_IMAGE = "/denis.jpg";
+const EASE = [0.22, 1, 0.36, 1] as const;
+
+// Only facts already stated elsewhere on the site.
+const stats = [
+  { value: "10+", label: "projektů" },
+  { value: "7+", label: "klientů" },
+  { value: "3", label: "roky praxe" },
+];
 
 export function Hero() {
-  const navigate = useNavigate();
-  const imageContainerRef = useRef<HTMLDivElement>(null);
-  const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
-  const [isHovering, setIsHovering] = useState(false);
-
-  const handleImageClick = () => {
-    navigate('/about');
-  };
-
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (imageContainerRef.current) {
-      const rect = imageContainerRef.current.getBoundingClientRect();
-      setMousePosition({
-        x: e.clientX - rect.left,
-        y: e.clientY - rect.top,
-      });
-    }
-  };
-
-  const handleMouseEnter = () => setIsHovering(true);
-  const handleMouseLeave = () => setIsHovering(false);
-
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.15,
-        delayChildren: 0.3,
-      },
-    },
-  };
-
-  const itemVariants = {
-    hidden: { opacity: 0, y: 30 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: {
-        duration: 0.6,
-        ease: "easeOut" as const,
-      },
-    },
-  };
-
-  const imageVariants = {
-    hidden: { opacity: 0, x: 100, scale: 0.9 },
-    visible: {
-      opacity: 1,
-      x: 0,
-      scale: 1,
-      transition: {
-        duration: 0.8,
-        ease: "easeOut" as const,
-        delay: 0.4,
-      },
-    },
-  };
-
   return (
     <section
       id="home"
-      aria-label="Hlavní sekce - Denis Řezníček Web Designer"
-      className="min-h-screen flex items-center pt-16 bg-gradient-to-br from-card via-background to-secondary"
+      aria-label="Úvod"
+      className="flex min-h-[100svh] items-center pt-16"
     >
       <SEO />
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-          {/* Text Content */}
+      <div className="mx-auto w-full max-w-6xl px-6 py-16 lg:px-8 lg:py-24">
+        <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-[1.25fr_1fr] lg:gap-16">
+          {/* Text */}
           <motion.div
-            variants={containerVariants}
-            initial="hidden"
-            animate="visible"
-            className="space-y-8"
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4, ease: EASE }}
           >
-            {/* Greeting */}
-            <motion.p
-              variants={itemVariants}
-              className="text-sm font-semibold tracking-widest text-muted-foreground uppercase"
-            >
-              Ahoj, jsem tvůrce webů
-            </motion.p>
+            <p className="text-sm text-muted-foreground">
+              Denis Řezníček · web designer a developer, Praha
+            </p>
 
-            {/* Main Heading */}
-            <motion.h1
-              variants={itemVariants}
-              className="text-5xl sm:text-6xl lg:text-7xl font-bold text-foreground leading-[0.95] tracking-tight"
-            >
-              <span className="block">DENIS ŘEZNÍČEK</span>
-              <span className="block mt-2 text-accent">WEB DESIGNER & DEVELOPER</span>
-            </motion.h1>
+            <h1 className="mt-6 text-4xl font-medium leading-[1.06] tracking-[-0.025em] text-foreground sm:text-5xl lg:text-[3.5rem]">
+              Navrhuji a programuji weby a webové aplikace pro malé firmy
+            </h1>
 
-            {/* Description */}
-            <motion.p
-              variants={itemVariants}
-              className="text-lg text-muted-foreground max-w-md leading-relaxed"
-            >
-              Specializuji se na tvorbu moderních a funkčních webových stránek,
-              které pomáhají firmám růst a zaujmout jejich zákazníky.
-              Každý projekt je pro mě novou výzvou.
-            </motion.p>
+            <p className="mt-6 max-w-xl text-lg leading-[1.6] text-muted-foreground">
+              Od prezentačního webu pro řemeslníka po docházkový systém pro pivovar.
+              Stavím na Reactu a TypeScriptu, takže web je rychlý, spolehlivý
+              a dá se dál rozšiřovat.
+            </p>
 
-            {/* CTA Button */}
-            <motion.div variants={itemVariants}>
-              <Link to="/projects">
-                <motion.div
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.98 }}
-                >
-                  <Button
-                    variant="outline"
-                    size="lg"
-                    className="group border-border bg-transparent text-foreground hover:bg-primary hover:text-primary-foreground transition-all duration-300 px-8 py-6 text-sm font-semibold tracking-wider"
-                  >
-                    ZOBRAZIT PROJEKTY
-                    <motion.span
-                      className="ml-2 inline-block"
-                      initial={{ x: 0 }}
-                      whileHover={{ x: 5 }}
-                    >
-                      <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
-                    </motion.span>
-                  </Button>
-                </motion.div>
+            <div className="mt-10 flex flex-wrap items-center gap-3">
+              <Link
+                to="/contact"
+                className="inline-flex h-12 items-center gap-2 rounded-lg bg-primary px-5 text-[15px] font-medium text-primary-foreground transition-[background-color,transform] hover:bg-primary/90 active:scale-[0.98]"
+              >
+                Zadat poptávku
+                <ArrowRight size={16} strokeWidth={1.5} aria-hidden="true" />
               </Link>
-            </motion.div>
+              <Link
+                to="/projects"
+                className="inline-flex h-12 items-center rounded-lg border border-border bg-card px-5 text-[15px] font-medium text-foreground transition-colors hover:bg-secondary"
+              >
+                Zobrazit projekty
+              </Link>
+            </div>
 
-            {/* Stats */}
-            <motion.div
-              variants={itemVariants}
-              className="flex gap-12 pt-8 border-t border-border"
-            >
-              <div>
-                <p className="text-3xl font-bold text-foreground">10+</p>
-                <p className="text-sm text-muted-foreground">Projektů</p>
-              </div>
-              <div>
-                <p className="text-3xl font-bold text-foreground">7+</p>
-                <p className="text-sm text-muted-foreground">Spokojených klientů</p>
-              </div>
-              <div>
-                <p className="text-3xl font-bold text-foreground">3</p>
-                <p className="text-sm text-muted-foreground">Roky zkušeností</p>
-              </div>
-            </motion.div>
+            <dl className="mt-14 grid max-w-lg grid-cols-3 gap-8 border-t border-border pt-6">
+              {stats.map((s) => (
+                <div key={s.label}>
+                  <dt className="sr-only">{s.label}</dt>
+                  <dd className="text-3xl font-medium tracking-[-0.01em] tabular-nums text-foreground">{s.value}</dd>
+                  <dd className="mt-1 text-sm text-muted-foreground">{s.label}</dd>
+                </div>
+              ))}
+            </dl>
           </motion.div>
 
-          {/* Image */}
+          {/* Portrait */}
           <motion.div
-            variants={imageVariants}
-            initial="hidden"
-            animate="visible"
-            className="relative flex justify-center lg:justify-end"
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4, delay: 0.06, ease: EASE }}
+            className="relative mx-auto w-full max-w-sm lg:ml-auto lg:mr-0 lg:max-w-md"
           >
-            <div className="relative">
-              {/* Background glow effect */}
-              <div className="absolute inset-0 bg-gradient-to-tr from-primary/20 to-accent/20 blur-3xl rounded-full scale-150" />
+            <Link
+              to="/about"
+              className="group block overflow-hidden rounded-2xl border border-border bg-secondary"
+              aria-label="Více o mně"
+            >
+              <img
+                src={HERO_IMAGE}
+                alt="Denis Řezníček, web designer a developer z Prahy"
+                width={448}
+                height={597}
+                loading="eager"
+                fetchPriority="high"
+                decoding="async"
+                className="aspect-[3/4] w-full object-cover"
+              />
+            </Link>
 
-              {/* Person Image Placeholder - Now Clickable */}
-              <motion.div
-                ref={imageContainerRef}
-                onClick={handleImageClick}
-                onMouseMove={handleMouseMove}
-                onMouseEnter={handleMouseEnter}
-                onMouseLeave={handleMouseLeave}
-                className="relative z-10 w-full max-w-md aspect-[3/4] rounded-[var(--radius)] overflow-hidden bg-secondary cursor-none"
-              >
-                <motion.img
-                  src={HERO_IMAGE}
-                  alt="Denis Řezníček - Profesionální web designer a developer z Prahy"
-                  width={400}
-                  height={533}
-                  loading="eager"
-                  fetchPriority="high"
-                  decoding="async"
-                  className="w-full h-full object-cover"
-                  style={{ contentVisibility: 'auto' }}
-                  animate={{ scale: isHovering ? 1.1 : 1 }}
-                  transition={{ duration: 0.4 }}
-                />
-
-
-                {/* Overlay gradient */}
-                <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent pointer-events-none" />
-
-                {/* Custom Cursor - Arrow follows mouse */}
-                <div
-                  className="absolute pointer-events-none z-20"
-                  style={{
-                    left: mousePosition.x - 24,
-                    top: mousePosition.y - 24,
-                    opacity: isHovering ? 1 : 0,
-                    transform: `scale(${isHovering ? 1 : 0.5})`,
-                    transition: 'opacity 0.15s ease-out, transform 0.15s ease-out',
-                  }}
-                >
-                  <span className="p-3 bg-white text-black rounded-full flex items-center justify-center shadow-lg">
-                    <ArrowUpRight size={20} aria-hidden="true" />
-                  </span>
-                </div>
-              </motion.div>
-
-              {/* Floating badge */}
-              <motion.div
-                className="absolute -bottom-4 -left-4 z-20 bg-primary text-primary-foreground px-4 py-2 rounded-[var(--radius)] shadow-[var(--shadow-xl)]"
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 1, duration: 0.5 }}
-              >
-                <p className="text-sm font-semibold">Dostupný pro projekty</p>
-              </motion.div>
+            {/* Signature: availability status */}
+            <div className="absolute bottom-4 left-4 flex items-center gap-2 rounded-lg border border-border bg-card/95 px-3 py-2 text-sm text-foreground shadow-[var(--shadow-md)] backdrop-blur">
+              <span className="h-2 w-2 rounded-full bg-positive" aria-hidden="true" />
+              Přijímám nové projekty
             </div>
           </motion.div>
         </div>
       </div>
-
-      {/* Scroll indicator */}
-      <motion.div
-        className="absolute bottom-8 left-1/2 transform -translate-x-1/2"
-        initial={{ opacity: 0, y: -10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 1.5, duration: 0.5 }}
-        aria-hidden="true"
-      >
-        <motion.div
-          className="w-6 h-10 border-2 border-border rounded-full flex justify-center pt-2"
-          animate={{ y: [0, 5, 0] }}
-          transition={{ duration: 1.5, repeat: Infinity }}
-        >
-          <motion.div
-            className="w-1.5 h-1.5 bg-foreground rounded-full"
-            animate={{ opacity: [1, 0.3, 1] }}
-            transition={{ duration: 1.5, repeat: Infinity }}
-          />
-        </motion.div>
-      </motion.div>
     </section>
   );
 }

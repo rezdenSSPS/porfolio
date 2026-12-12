@@ -25,6 +25,17 @@ interface Project {
   updatedAt: string;
 }
 
+// fetch() for admin API calls: an expired or invalid session sends the
+// user back to the login page instead of failing silently.
+async function adminFetch(input: string, init?: RequestInit): Promise<Response> {
+  const response = await fetch(input, init);
+  if (response.status === 401) {
+    localStorage.removeItem('adminToken');
+    window.location.href = '/admin/login';
+  }
+  return response;
+}
+
 function AdminDashboard() {
   const [projects, setProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
@@ -61,7 +72,7 @@ function AdminDashboard() {
   const fetchProjects = async () => {
     try {
       const token = localStorage.getItem('adminToken');
-      const response = await fetch('/api/admin/projects', {
+      const response = await adminFetch('/api/admin/projects', {
         headers: {
           'Authorization': `Bearer ${token}`,
         },
@@ -106,7 +117,7 @@ function AdminDashboard() {
         formData.append('files', files[i]);
       }
 
-      const response = await fetch('/api/admin/upload/images', {
+      const response = await adminFetch('/api/admin/upload/images', {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -194,7 +205,7 @@ function AdminDashboard() {
       console.log('Submitting data:', JSON.stringify(submitData, null, 2));
       console.log('Uploaded images:', uploadedImages);
 
-      const response = await fetch(url, {
+      const response = await adminFetch(url, {
         method,
         headers: {
           'Content-Type': 'application/json',
@@ -241,7 +252,7 @@ function AdminDashboard() {
 
     try {
       const token = localStorage.getItem('adminToken');
-      const response = await fetch(`/api/admin/projects/${id}`, {
+      const response = await adminFetch(`/api/admin/projects/${id}`, {
         method: 'DELETE',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -262,7 +273,7 @@ function AdminDashboard() {
   const handleStatusChange = async (id: string, newStatus: 'IN_PROGRESS' | 'COMPLETED' | 'ON_HOLD') => {
     try {
       const token = localStorage.getItem('adminToken');
-      const response = await fetch(`/api/admin/projects/${id}/status`, {
+      const response = await adminFetch(`/api/admin/projects/${id}/status`, {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
@@ -285,7 +296,7 @@ function AdminDashboard() {
   const handleToggleFeatured = async (id: string, featured: boolean) => {
     try {
       const token = localStorage.getItem('adminToken');
-      const response = await fetch(`/api/admin/projects/${id}/featured`, {
+      const response = await adminFetch(`/api/admin/projects/${id}/featured`, {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',

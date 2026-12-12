@@ -1,27 +1,22 @@
-import { motion } from "framer-motion";
-import { MessageSquare, PenTool, Code2, Rocket } from "lucide-react";
+import { SectionHeader } from "./SectionHeader";
 
 const steps = [
   {
-    icon: MessageSquare,
     title: "Poptávka a konzultace",
     description:
       "Ozvete se přes formulář nebo telefon. Probereme cíle, rozsah a termín. Do 24 hodin se vám ozvu s orientační cenou.",
   },
   {
-    icon: PenTool,
     title: "Návrh a nabídka",
     description:
       "Připravím návrh řešení a pevnou cenovou nabídku. Než začneme pracovat, všechno spolu odsouhlasíme.",
   },
   {
-    icon: Code2,
     title: "Vývoj",
     description:
       "Web nebo aplikaci postavím na moderních technologiích. Průběžně vidíte pokrok a máte prostor na zpětnou vazbu.",
   },
   {
-    icon: Rocket,
     title: "Spuštění a podpora",
     description:
       "Projekt spustíme naostro, předám vám všechny přístupy a jsem tu i nadále pro další úpravy a údržbu.",
@@ -30,57 +25,25 @@ const steps = [
 
 export function Process() {
   return (
-    <section id="process" className="py-24 bg-background">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Section Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-          className="text-center mb-16"
-        >
-          <p className="text-sm font-semibold tracking-widest text-accent uppercase mb-4">
-            Jak spolupráce probíhá
-          </p>
-          <h2 className="text-4xl sm:text-5xl font-bold text-foreground mb-6">
-            Od nápadu k hotovému projektu
-          </h2>
-          <p className="text-muted-foreground max-w-2xl mx-auto text-lg">
-            Jednoduchý a transparentní postup, díky kterému přesně víte, co vás čeká
-            v každém kroku.
-          </p>
-        </motion.div>
+    <section id="process" className="border-t border-border py-24 lg:py-32">
+      <div className="mx-auto max-w-6xl px-6 lg:px-8">
+        <SectionHeader
+          label="Jak spolupráce probíhá"
+          title="Od prvního hovoru po spuštění"
+          description="Čtyři kroky. V každém víte, co se děje a co vás čeká dál."
+        />
 
-        {/* Steps */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+        <ol className="grid grid-cols-1 gap-x-8 sm:grid-cols-2 lg:grid-cols-4">
           {steps.map((step, index) => (
-            <motion.div
-              key={step.title}
-              initial={{ opacity: 0, y: 40 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5, delay: index * 0.1 }}
-              className="relative p-8 bg-secondary/50 rounded-2xl border border-border hover:border-accent/50 transition-all duration-300"
-            >
-              {/* Step number */}
-              <span className="absolute top-6 right-6 text-5xl font-bold text-border/60 leading-none select-none">
+            <li key={step.title} className="border-t border-border pt-6 pb-8">
+              <span className="font-mono text-sm tabular-nums text-accent-ink">
                 {String(index + 1).padStart(2, "0")}
               </span>
-
-              <div className="w-12 h-12 bg-primary/20 rounded-lg flex items-center justify-center mb-6">
-                <step.icon className="w-6 h-6 text-accent" aria-hidden="true" />
-              </div>
-
-              <h3 className="text-lg font-bold text-foreground mb-3">
-                {step.title}
-              </h3>
-              <p className="text-muted-foreground text-sm leading-relaxed">
-                {step.description}
-              </p>
-            </motion.div>
+              <h3 className="mt-4 text-lg font-medium text-foreground">{step.title}</h3>
+              <p className="mt-2 text-sm leading-[1.6] text-muted-foreground">{step.description}</p>
+            </li>
           ))}
-        </div>
+        </ol>
       </div>
     </section>
   );

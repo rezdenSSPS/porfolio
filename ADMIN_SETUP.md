@@ -7,7 +7,7 @@ The admin panel lets you add, edit, reorder and delete portfolio projects and up
 - Production: `https://<your-domain>/admin/login`
 - Local: `http://localhost:5173/admin/login` (with `npm run dev` and `npm run dev:api` running)
 
-Log in with the value of `ADMIN_PASSWORD`. The session token is kept in the browser's `localStorage` until you log out.
+Log in with the value of `ADMIN_PASSWORD`. Sessions are signed with `SESSION_SECRET` (set at least 32 random characters in production). Login is limited to 5 attempts per 15 minutes. The session token is kept in the browser's `localStorage` until you log out.
 
 ## What you can do
 
