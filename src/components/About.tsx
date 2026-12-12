@@ -1,117 +1,76 @@
-import { motion } from "framer-motion";
-import { Code, Palette, Rocket, Users, Zap, Globe } from "lucide-react";
-
-const ABOUT_IMAGE = "/denis.jpg";
+import { Code, Palette, Gauge, Users, Smartphone, LayoutTemplate } from "lucide-react";
+import { SectionHeader } from "./SectionHeader";
 
 const skills = [
   {
     icon: Code,
-    title: "Web Development",
-    description: "Tvorba moderních webů pomocí React, Next.js, TypeScript a dalších technologií.",
+    title: "Vývoj webů",
+    description: "React, Next.js a TypeScript pro weby, které se dají dál rozvíjet.",
   },
   {
     icon: Palette,
-    title: "UI/UX Design",
-    description: "Návrh uživatelsky přívětivých rozhraní s důrazem na estetiku a funkčnost.",
+    title: "UI/UX design",
+    description: "Rozhraní, ve kterém se zákazník rychle zorientuje.",
   },
   {
-    icon: Rocket,
-    title: "Optimalizace",
-    description: "Rychlost, SEO a výkonnost webů pro lepší pozice ve vyhledávačích.",
+    icon: Gauge,
+    title: "Rychlost a SEO",
+    description: "Optimalizace načítání a technické SEO pro lepší pozice ve vyhledávání.",
   },
   {
     icon: Users,
     title: "Spolupráce",
-    description: "Pravidelná komunikace a transparentní proces vývoje s klienty.",
+    description: "Pravidelná komunikace a průběžné ukázky, žádná černá skříňka.",
   },
   {
-    icon: Zap,
+    icon: Smartphone,
     title: "Responzivita",
-    description: "Weby perfektně fungující na všech zařízeních od mobilů po desktop.",
+    description: "Weby, které fungují stejně dobře na telefonu jako na monitoru.",
   },
   {
-    icon: Globe,
-    title: "CMS Integrace",
-    description: "Napojení na systémy pro správu obsahu jako WordPress, Sanity nebo Strapi.",
+    icon: LayoutTemplate,
+    title: "Napojení na CMS",
+    description: "WordPress, Sanity nebo Strapi, abyste si obsah mohli spravovat sami.",
   },
 ];
 
 export function About() {
   return (
-    <section id="about" className="py-24 bg-background">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
-          {/* Left Content */}
-          <motion.div
-            initial={{ opacity: 0, x: -50 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-          >
-            <p className="text-sm font-semibold tracking-widest text-accent uppercase mb-4">
-              O mně
-            </p>
-            <h2 className="text-4xl sm:text-5xl font-bold text-foreground mb-6">
-              Váš partner pro
-              <span className="text-accent"> digitální úspěch</span>
-            </h2>
-            <div className="mb-8 rounded-xl overflow-hidden shadow-lg">
-              <img
-                src={ABOUT_IMAGE}
-                alt="Denis Řezníček - Web Designer & Developer"
-                width={600}
-                height={320}
-                loading="lazy"
-                decoding="async"
-                className="w-full h-64 sm:h-80 object-cover"
-                style={{ aspectRatio: '600/320' }}
-              />
-            </div>
-            <div className="space-y-6 text-muted-foreground leading-relaxed">
+    <section id="about" className="border-t border-border py-24 lg:py-32">
+      <div className="mx-auto max-w-6xl px-6 lg:px-8">
+        <div className="grid grid-cols-1 gap-16 lg:grid-cols-2">
+          <div>
+            <SectionHeader label="O mně" title="Web má být nástroj, ne překážka" />
+            <div className="-mt-4 max-w-xl space-y-5 leading-[1.7] text-muted-foreground">
               <p>
-                Po cestě do světa webového vývoje jsem se dostal před více než třemi lety, 
-                kdy jsem zjistil, že kombinace kreativity a logiky je přesně to, co mě baví.
-                Od té doby jsem pomohl desítkám klientů vybudovat si silnou online přítomnost.
+                K webovému vývoji jsem se dostal před více než třemi lety, když jsem zjistil,
+                že mě baví spojení kreativity a logiky. Od té doby stavím weby a aplikace
+                pro firmy, které potřebují silnou online přítomnost.
               </p>
               <p>
-                Moje filosofie je jednoduchá – web by měl být nástroj, ne překážka. Proto 
-                se zaměřuju na to, aby každý projekt, na kterém pracuju, byl nejen vizuálně 
-                přitažlivý, ale hlavně funkční a přinášel reálné výsledky. Nejde mi o to 
-                udělat jen "hezky vypadající stránku", ale o řešení, které skutečně funguje.
+                Nejde mi o to udělat jen hezky vypadající stránku, ale řešení, které
+                skutečně funguje a přináší výsledky. Každý projekt proto začínám tím,
+                co má web pro vaši firmu dělat.
               </p>
               <p>
-                Specializuju se na React ekosystém, protože nabízí perfektní základ pro 
-                rychlé, bezpečné a škálovatelné aplikace. Používám Next.js, TypeScript 
-                a další moderní nástroje, abych dodával kód, na který se dá spolehnout.
-                Věřím v transparentní komunikaci a pravidelné zpětné vazby – jen tak vzniká 
-                dílo, které splní očekávání.
+                Specializuji se na React ekosystém, protože je dobrým základem pro rychlé,
+                bezpečné a škálovatelné aplikace. Věřím v otevřenou komunikaci
+                a pravidelnou zpětnou vazbu, jen tak vznikne práce, která splní očekávání.
               </p>
             </div>
-          </motion.div>
+          </div>
 
-          {/* Right Content - Skills Grid */}
-          <motion.div
-            initial={{ opacity: 0, x: 50 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-            className="grid grid-cols-1 sm:grid-cols-2 gap-4"
-          >
-            {skills.map((skill, index) => (
-              <motion.div
-                key={skill.title}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.4, delay: index * 0.1 }}
-                className="group p-6 bg-secondary/50 rounded-xl border border-border hover:border-primary/50 hover:bg-secondary transition-all duration-300"
-              >
-                <skill.icon className="w-10 h-10 text-accent mb-4 group-hover:scale-110 transition-transform duration-300" aria-hidden="true" />
-                <h3 className="text-lg font-semibold text-foreground mb-2">{skill.title}</h3>
-                <p className="text-sm text-muted-foreground">{skill.description}</p>
-              </motion.div>
+          <ul className="grid grid-cols-1 content-start gap-x-10 sm:grid-cols-2 lg:pt-10">
+            {skills.map((skill) => (
+              <li key={skill.title} className="border-t border-border py-6">
+                <div className="flex items-center gap-3">
+                  <skill.icon size={18} strokeWidth={1.5} className="text-subtle-foreground" aria-hidden="true" />
+                  <h3 className="font-medium text-foreground">{skill.title}</h3>
+                </div>
+                <p className="mt-2 pl-[30px] text-sm leading-[1.6] text-muted-foreground">{skill.description}</p>
+              </li>
             ))}
-          </motion.div>
+          </ul>
         </div>
       </div>
     </section>

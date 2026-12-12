@@ -1,8 +1,6 @@
-import { motion } from "framer-motion";
 import { ArrowLeft, ExternalLink, ChevronLeft, ChevronRight } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { Button } from "@/components/ui/button";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { SEO } from "./SEO";
@@ -56,10 +54,10 @@ export function ProjectDetail() {
       if (data.success) {
         setProject(data.data);
       } else {
-        setError('Project not found');
+        setError('Projekt nebyl nalezen');
       }
     } catch {
-      setError('An error occurred while loading the project');
+      setError('Projekt se nepodařilo načíst');
     } finally {
       setLoading(false);
     }
@@ -117,7 +115,7 @@ export function ProjectDetail() {
       <>
         <Navbar />
         <div className="min-h-screen bg-background flex items-center justify-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-4 border-t-4 border-accent"></div>
+          <div className="h-6 w-6 animate-spin rounded-full border-2 border-border border-t-foreground" role="status" aria-label="Načítání" />
         </div>
         <Footer />
       </>
@@ -130,11 +128,14 @@ export function ProjectDetail() {
         <Navbar />
         <div className="min-h-screen bg-background flex items-center justify-center">
           <div className="text-center">
-            <p className="text-red-500 mb-4">{error || 'Project not found'}</p>
-            <Button onClick={goBack} variant="outline">
-              <ArrowLeft size={16} className="mr-2" />
-              Back to Projects
-            </Button>
+            <p className="mb-6 text-muted-foreground">{error || 'Projekt nebyl nalezen'}</p>
+            <button
+              onClick={goBack}
+              className="inline-flex h-10 items-center gap-2 rounded-lg border border-border bg-card px-4 text-sm font-medium text-foreground transition-colors hover:bg-secondary"
+            >
+              <ArrowLeft size={16} strokeWidth={1.5} aria-hidden="true" />
+              Zpět na projekty
+            </button>
           </div>
         </div>
         <Footer />
@@ -153,197 +154,127 @@ export function ProjectDetail() {
         keywords={`${project.title}, ${project.category}, ${project.technologies.join(', ')}, projekt, realizace, webová aplikace`}
         ogImage={project.imageUrl || undefined}
       />
-      <main className="min-h-screen bg-background pt-20" role="main">
-        {/* Back Button */}
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-          <motion.button
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.3 }}
-            onClick={goBack}
-            className="inline-flex items-center text-muted-foreground hover:text-foreground transition-colors group"
-          >
-            <ArrowLeft size={20} className="mr-2 group-hover:-translate-x-1 transition-transform" />
-            <span>Zpět na projekty</span>
-          </motion.button>
-        </div>
-
-        {/* Hero Image Section with Gallery */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-          className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-12"
-        >
-          <div className="relative aspect-[16/9] overflow-hidden rounded-2xl bg-gradient-to-br from-muted to-secondary">
-            {images.length > 0 ? (
-              <>
-                <img
-                  src={images[currentImageIndex].url}
-                  alt={images[currentImageIndex].alt}
-                  className="w-full h-full object-cover"
-                />
-                
-                {/* Gallery Navigation */}
-                {images.length > 1 && (
-                  <>
-                    <button
-                      onClick={prevImage}
-                      className="absolute left-4 top-1/2 -translate-y-1/2 p-3 bg-black/50 hover:bg-black/70 rounded-full text-white transition-colors"
-                    >
-                      <ChevronLeft size={24} />
-                    </button>
-                    <button
-                      onClick={nextImage}
-                      className="absolute right-4 top-1/2 -translate-y-1/2 p-3 bg-black/50 hover:bg-black/70 rounded-full text-white transition-colors"
-                    >
-                      <ChevronRight size={24} />
-                    </button>
-                    
-                    {/* Image Indicators */}
-                    <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-2">
-                      {images.map((_, index) => (
-                        <button
-                          key={index}
-                          onClick={() => setCurrentImageIndex(index)}
-                          className={`w-2 h-2 rounded-full transition-colors ${
-                            index === currentImageIndex ? 'bg-white' : 'bg-white/50'
-                          }`}
-                        />
-                      ))}
-                    </div>
-                  </>
-                )}
-              </>
-            ) : (
-              <div className="w-full h-full flex items-center justify-center">
-                <span className="text-muted-foreground">No image available</span>
-              </div>
-            )}
-
-            {/* Category Badge */}
-            <div className="absolute top-4 left-4">
-              <span className="px-4 py-2 text-sm font-medium bg-accent text-accent-foreground backdrop-blur-md rounded-full">
-                {project.category}
-              </span>
-            </div>
+      <main className="min-h-screen pt-16" role="main">
+        <div className="mx-auto max-w-6xl px-6 lg:px-8">
+          <div className="py-8">
+            <button
+              onClick={goBack}
+              className="inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
+            >
+              <ArrowLeft size={16} strokeWidth={1.5} aria-hidden="true" />
+              Zpět na projekty
+            </button>
           </div>
 
-          {/* Thumbnail Gallery */}
-          {images.length > 1 && (
-            <div className="flex gap-3 mt-4 overflow-x-auto pb-2">
-              {images.map((img, index) => (
-                <button
-                  key={index}
-                  onClick={() => setCurrentImageIndex(index)}
-                  className={`flex-shrink-0 w-24 h-16 rounded-lg overflow-hidden border-2 transition-colors ${
-                    index === currentImageIndex ? 'border-accent' : 'border-transparent'
-                  }`}
-                >
+          <div className="max-w-3xl">
+            <p className="font-mono text-xs text-subtle-foreground">{project.category}</p>
+            <h1 className="mt-3 text-4xl font-medium leading-[1.1] tracking-[-0.02em] text-foreground sm:text-5xl">
+              {project.title}
+            </h1>
+          </div>
+
+          {/* Gallery */}
+          <div className="mt-10">
+            <div className="relative aspect-[16/9] overflow-hidden rounded-2xl border border-border bg-secondary">
+              {images.length > 0 ? (
+                <>
                   <img
-                    src={img.url}
-                    alt={img.alt}
-                    className="w-full h-full object-cover"
+                    src={images[currentImageIndex].url}
+                    alt={images[currentImageIndex].alt}
+                    className="h-full w-full object-cover object-top"
                   />
-                </button>
-              ))}
-            </div>
-          )}
-        </motion.div>
-
-        {/* Project Content */}
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-24">
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
-            {/* Main Content */}
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.1 }}
-              className="lg:col-span-2"
-            >
-              <h1 className="text-4xl sm:text-5xl font-bold text-foreground mb-6">
-                <span className="text-accent">{project.title.charAt(0)}</span>{project.title.slice(1)}
-              </h1>
-              
-              <p className="text-lg text-muted-foreground leading-relaxed mb-8">
-                {project.description}
-              </p>
-
-              {/* Technologies */}
-              {project.technologies.length > 0 && (
-                <div className="mb-8">
-                  <h3 className="text-sm font-semibold text-accent uppercase tracking-wider mb-4">
-                    Použité technologie
-                  </h3>
-                  <div className="flex flex-wrap gap-3">
-                    {project.technologies.map((tech) => (
-                      <span
-                        key={tech}
-                        className="px-4 py-2 text-sm bg-accent/10 text-foreground rounded-lg border border-accent/20"
+                  {images.length > 1 && (
+                    <>
+                      <button
+                        onClick={prevImage}
+                        className="absolute left-4 top-1/2 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg border border-border bg-card/90 text-foreground backdrop-blur transition-colors hover:bg-card"
+                        aria-label="Předchozí obrázek"
                       >
-                        {tech}
-                      </span>
-                    ))}
-                  </div>
+                        <ChevronLeft size={18} strokeWidth={1.5} aria-hidden="true" />
+                      </button>
+                      <button
+                        onClick={nextImage}
+                        className="absolute right-4 top-1/2 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg border border-border bg-card/90 text-foreground backdrop-blur transition-colors hover:bg-card"
+                        aria-label="Další obrázek"
+                      >
+                        <ChevronRight size={18} strokeWidth={1.5} aria-hidden="true" />
+                      </button>
+                      <p className="absolute bottom-4 right-4 rounded-md bg-card/90 px-2 py-1 font-mono text-xs tabular-nums text-muted-foreground backdrop-blur">
+                        {currentImageIndex + 1} / {images.length}
+                      </p>
+                    </>
+                  )}
+                </>
+              ) : (
+                <div className="flex h-full w-full items-center justify-center">
+                  <span className="text-sm text-subtle-foreground">Náhled zatím není k dispozici</span>
                 </div>
               )}
-            </motion.div>
+            </div>
 
-            {/* Sidebar */}
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.2 }}
-              className="lg:col-span-1"
-            >
-              <div className="sticky top-24 space-y-6">
-                {/* Visit Website CTA */}
-                {hasWebsite && (
-                  <div className="bg-card rounded-xl p-6 border border-border">
-                    <h3 className="text-lg font-semibold text-foreground mb-4">
-                      Navštívit web
-                    </h3>
-                    <p className="text-sm text-muted-foreground mb-4">
-                      Prohlédněte si projekt v akci na živém webu.
-                    </p>
-                    <a
-                      href={project.websiteUrl!}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center justify-center w-full px-6 py-3 bg-accent text-accent-foreground rounded-lg font-medium hover:opacity-90 transition-opacity"
-                    >
-                      Navštívit web
-                      <ExternalLink size={16} className="ml-2" />
-                    </a>
+            {images.length > 1 && (
+              <div className="mt-4 flex gap-3 overflow-x-auto pb-2">
+                {images.map((img, index) => (
+                  <button
+                    key={index}
+                    onClick={() => setCurrentImageIndex(index)}
+                    className={`h-16 w-24 flex-shrink-0 overflow-hidden rounded-lg border transition-[border-color,opacity] ${
+                      index === currentImageIndex ? "border-foreground/50" : "border-border opacity-60 hover:opacity-100"
+                    }`}
+                    aria-label={`Obrázek ${index + 1}`}
+                    aria-current={index === currentImageIndex}
+                  >
+                    <img src={img.url} alt={img.alt} className="h-full w-full object-cover" />
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Content */}
+          <div className="grid grid-cols-1 gap-12 py-16 lg:grid-cols-3 lg:py-20">
+            <div className="lg:col-span-2">
+              <h2 className="text-xl font-medium text-foreground">O projektu</h2>
+              <p className="mt-4 text-lg leading-[1.7] text-muted-foreground">{project.description}</p>
+            </div>
+
+            <aside className="lg:col-span-1">
+              <div className="sticky top-24 rounded-2xl border border-border bg-card p-6">
+                <dl className="space-y-5">
+                  <div>
+                    <dt className="text-sm text-muted-foreground">Kategorie</dt>
+                    <dd className="mt-1 text-foreground">{project.category}</dd>
                   </div>
-                )}
-
-                {/* Project Info Card */}
-                <div className="bg-card rounded-xl p-6 border-l-4 border-accent">
-                  <h3 className="text-lg font-semibold text-foreground mb-4">
-                    Informace o projektu
-                  </h3>
-                  <dl className="space-y-4">
+                  {project.technologies.length > 0 && (
                     <div>
-                      <dt className="text-sm text-muted-foreground">Kategorie</dt>
-                      <dd className="text-foreground font-medium">{project.category}</dd>
-                    </div>
-                    {project.technologies.length > 0 && (
-                      <div>
-                        <dt className="text-sm text-muted-foreground">Počet technologií</dt>
-                        <dd className="text-foreground font-medium">{project.technologies.length}</dd>
-                      </div>
-                    )}
-                    <div>
-                      <dt className="text-sm text-muted-foreground">Status</dt>
-                      <dd className="text-foreground font-medium">
-                        {project.featured ? 'Featured' : 'Standard'}
+                      <dt className="text-sm text-muted-foreground">Technologie</dt>
+                      <dd className="mt-2 flex flex-wrap gap-1.5">
+                        {project.technologies.map((tech) => (
+                          <span
+                            key={tech}
+                            className="rounded-md border border-border bg-secondary px-2 py-0.5 font-mono text-xs text-foreground"
+                          >
+                            {tech}
+                          </span>
+                        ))}
                       </dd>
                     </div>
-                  </dl>
-                </div>
+                  )}
+                </dl>
+
+                {hasWebsite && (
+                  <a
+                    href={project.websiteUrl!}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-6 inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-primary px-5 text-sm font-medium text-primary-foreground transition-[background-color,transform] hover:bg-primary/90 active:scale-[0.98]"
+                  >
+                    Otevřít web
+                    <ExternalLink size={16} strokeWidth={1.5} aria-hidden="true" />
+                  </a>
+                )}
               </div>
-            </motion.div>
+            </aside>
           </div>
         </div>
       </main>

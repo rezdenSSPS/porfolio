@@ -1,8 +1,8 @@
-import { motion } from "framer-motion";
-import { ExternalLink } from "lucide-react";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { fetchWithCache, prefetch } from "@/lib/api";
+import { SectionHeader } from "./SectionHeader";
 
 interface Project {
   id: string;
@@ -16,94 +16,75 @@ interface Project {
   featured: boolean;
 }
 
-// Helper to optimize Cloudinary URLs (passes through non-Cloudinary URLs such
-// as the DB-served /api/images/:id paths).
+// Optimizes Cloudinary URLs; passes through anything else (e.g. /api/images/:id).
 function getOptimizedCloudinaryUrl(url: string, width: number = 600): string {
-  if (!url || !url.includes('cloudinary.com')) return url;
-  return url.replace('/upload/', `/upload/f_auto,q_auto,w_${width}/`);
+  if (!url || !url.includes("cloudinary.com")) return url;
+  return url.replace("/upload/", `/upload/f_auto,q_auto,w_${width}/`);
 }
 
-function ProjectCard({ project }: { project: Project }) {
-  const navigate = useNavigate();
+const HOME_LIMIT = 6;
 
+export function ProjectCard({ project }: { project: Project }) {
   const rawImageUrl =
-    project.imageUrl || project.images?.[0]?.url || project.images?.[0]?.imageUrl || '';
-  const hasImage = rawImageUrl !== '';
-  const displayImage = hasImage ? getOptimizedCloudinaryUrl(rawImageUrl, 600) : '';
-  const hasWebsite = project.websiteUrl && project.websiteUrl !== '#';
+    project.imageUrl || project.images?.[0]?.url || project.images?.[0]?.imageUrl || "";
+  const displayImage = rawImageUrl ? getOptimizedCloudinaryUrl(rawImageUrl, 720) : "";
+  const hasWebsite = project.websiteUrl && project.websiteUrl !== "#";
 
   return (
-    <article className="group/card w-[300px] sm:w-[340px] flex-shrink-0">
-      <div className="relative flex h-full flex-col overflow-hidden rounded-xl bg-card border border-border transition-colors duration-300 hover:border-primary/50">
-        {/* Image - clickable to detail */}
-        <button
-          onClick={() => navigate(`/project/${project.id}`)}
-          onMouseEnter={() => prefetch(`/api/projects/${project.id}`)}
-          className="relative block aspect-[16/10] w-full overflow-hidden bg-gradient-to-br from-muted to-secondary"
-          aria-label={`Zobrazit detail projektu ${project.title}`}
-        >
-          {hasImage ? (
-            <img
-              src={displayImage}
-              alt={`${project.title} - ${project.category}`}
-              width={340}
-              height={213}
-              loading="lazy"
-              decoding="async"
-              className="h-full w-full object-cover transition-transform duration-500 group-hover/card:scale-105"
-            />
-          ) : (
-            <div className="flex h-full w-full items-center justify-center text-sm text-muted-foreground">
-              Bez náhledu
-            </div>
-          )}
-          <div className="absolute top-3 left-3">
-            <span className="rounded-full border border-border bg-secondary/80 px-3 py-1 text-xs font-medium text-foreground backdrop-blur-md">
-              {project.category}
+    <article className="group flex flex-col overflow-hidden rounded-2xl border border-border bg-card transition-colors hover:border-foreground/20">
+      <Link
+        to={`/project/${project.id}`}
+        onMouseEnter={() => prefetch(`/api/projects/${project.id}`)}
+        className="block aspect-[16/10] overflow-hidden border-b border-border bg-secondary"
+        aria-label={`Detail projektu ${project.title}`}
+      >
+        {displayImage ? (
+          <img
+            src={displayImage}
+            alt={`${project.title}, náhled`}
+            width={720}
+            height={450}
+            loading="lazy"
+            decoding="async"
+            className="h-full w-full object-cover object-top"
+          />
+        ) : (
+          <div className="flex h-full w-full items-end p-5">
+            <span className="text-2xl font-medium leading-tight tracking-[-0.01em] text-subtle-foreground">
+              {project.title.split(" - ")[0]}
             </span>
           </div>
-        </button>
+        )}
+      </Link>
 
-        {/* Content */}
-        <div className="flex flex-1 flex-col p-5">
-          <h3 className="mb-2 line-clamp-1 text-lg font-bold text-foreground transition-colors group-hover/card:text-accent">
+      <div className="flex flex-1 flex-col p-5">
+        <p className="font-mono text-xs text-subtle-foreground">{project.category}</p>
+        <h3 className="mt-2 text-lg font-medium leading-snug text-foreground">
+          <Link to={`/project/${project.id}`} className="hover:underline underline-offset-4 decoration-border">
             {project.title}
-          </h3>
-          <p className="mb-4 line-clamp-3 text-sm leading-relaxed text-muted-foreground">
-            {project.description}
-          </p>
+          </Link>
+        </h3>
+        <p className="mt-2 line-clamp-3 text-sm leading-[1.6] text-muted-foreground">
+          {project.description}
+        </p>
 
+        <div className="mt-auto flex items-center justify-between gap-4 pt-5">
           {project.technologies.length > 0 && (
-            <div className="mb-3 flex flex-wrap gap-2" role="list" aria-label="Použité technologie">
-              {project.technologies.slice(0, 4).map((tech) => (
-                <span
-                  key={tech}
-                  role="listitem"
-                  className="rounded border border-border bg-secondary px-2 py-1 text-xs text-foreground"
-                >
-                  {tech}
-                </span>
-              ))}
-              {project.technologies.length > 4 && (
-                <span className="px-2 py-1 text-xs text-muted-foreground">
-                  +{project.technologies.length - 4}
-                </span>
-              )}
-            </div>
+            <p className="truncate font-mono text-xs text-subtle-foreground" aria-label="Použité technologie">
+              {project.technologies.slice(0, 3).join(" · ")}
+              {project.technologies.length > 3 && ` +${project.technologies.length - 3}`}
+            </p>
           )}
-
           {hasWebsite && (
             <a
               href={project.websiteUrl!}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-auto inline-flex items-center text-sm text-foreground transition-colors hover:text-accent"
-              aria-label={`Navštívit web projektu ${project.title}`}
+              className="inline-flex shrink-0 items-center gap-1 text-sm text-foreground hover:text-accent-ink"
+              aria-label={`Otevřít web projektu ${project.title}`}
             >
-              <span className="border-b border-transparent transition-all hover:border-accent">
-                Navštívit web
-              </span>
-              <ExternalLink size={14} className="ml-2" aria-hidden="true" />
+              Web
+              <ArrowUpRight size={14} strokeWidth={1.5} aria-hidden="true" />
             </a>
           )}
         </div>
@@ -112,130 +93,94 @@ function ProjectCard({ project }: { project: Project }) {
   );
 }
 
+export function ProjectCardSkeleton() {
+  return (
+    <div className="overflow-hidden rounded-2xl border border-border bg-card" aria-hidden="true">
+      <div className="aspect-[16/10] bg-secondary" />
+      <div className="space-y-3 p-5">
+        <div className="h-3 w-24 rounded bg-secondary" />
+        <div className="h-5 w-3/4 rounded bg-secondary" />
+        <div className="h-3 w-full rounded bg-secondary" />
+        <div className="h-3 w-5/6 rounded bg-secondary" />
+      </div>
+    </div>
+  );
+}
+
 export function Projects() {
   const [projects, setProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [paused, setPaused] = useState(false);
-  const [reducedMotion, setReducedMotion] = useState(false);
 
   useEffect(() => {
     fetchProjects();
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    setReducedMotion(mq.matches);
-    const onChange = (e: MediaQueryListEvent) => setReducedMotion(e.matches);
-    mq.addEventListener('change', onChange);
-    return () => mq.removeEventListener('change', onChange);
   }, []);
 
   const fetchProjects = async () => {
     setLoading(true);
     setError(null);
     try {
-      const data = await fetchWithCache<{ success: boolean; data: Project[] }>('/api/projects');
+      const data = await fetchWithCache<{ success: boolean; data: Project[] }>("/api/projects");
       if (data.success) {
         setProjects(data.data);
       } else {
-        setError('Failed to load projects');
+        setError("Projekty se nepodařilo načíst");
       }
     } catch {
-      setError('An error occurred while loading projects');
+      setError("Projekty se nepodařilo načíst");
     } finally {
       setLoading(false);
     }
   };
 
-  const SectionHeader = (
-    <motion.div
-      initial={{ opacity: 0, y: 30 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      transition={{ duration: 0.6 }}
-      className="mx-auto mb-16 max-w-7xl px-4 text-center sm:px-6 lg:px-8"
-    >
-      <p className="mb-4 text-sm font-semibold uppercase tracking-widest text-accent">Portfolio</p>
-      <h2 id="projects-heading" className="mb-6 text-4xl font-bold text-foreground sm:text-5xl">
-        Moje Projekty
-      </h2>
-      <p className="mx-auto max-w-2xl text-lg text-muted-foreground">
-        Zde jsou některé z mých nedávných projektů. Každý z nich je unikátní
-        a přizpůsobený potřebám klienta.
-      </p>
-    </motion.div>
-  );
-
-  if (loading) {
-    return (
-      <section id="projects" className="bg-background py-24" aria-busy="true" aria-label="Načítání projektů">
-        {SectionHeader}
-        <div className="flex min-h-[300px] items-center justify-center">
-          <div className="h-12 w-12 animate-spin rounded-full border-b-4 border-t-4 border-blue-600" role="status">
-            <span className="sr-only">Načítání projektů...</span>
-          </div>
-        </div>
-      </section>
-    );
-  }
-
-  if (error) {
-    return (
-      <section id="projects" className="bg-background py-24" aria-label="Chyba načítání">
-        <div className="mx-auto max-w-7xl px-4 text-center sm:px-6 lg:px-8">
-          <p className="mb-4 text-red-500" role="alert">{error}</p>
-          <button onClick={fetchProjects} className="text-blue-600 underline hover:text-blue-800">
-            Zkusit znovu
-          </button>
-        </div>
-      </section>
-    );
-  }
-
-  // Duration scales with project count so the pace stays roughly constant.
-  const duration = Math.max(24, projects.length * 6);
-  // Duplicate the list so the loop is seamless (track animates to -50%).
-  const loopProjects = [...projects, ...projects];
+  const shown = [...projects]
+    .sort((a, b) => Number(b.featured) - Number(a.featured))
+    .slice(0, HOME_LIMIT);
 
   return (
     <section
       id="projects"
-      className="overflow-hidden bg-background py-24"
+      className="border-t border-border py-24 lg:py-32"
       aria-labelledby="projects-heading"
+      aria-busy={loading}
     >
-      {SectionHeader}
+      <div className="mx-auto max-w-6xl px-6 lg:px-8">
+        <SectionHeader
+          id="projects-heading"
+          label="Projekty"
+          title="Weby a aplikace, které jsem postavil"
+          description="Prezentační weby, interní systémy i prototypy. Každý pro konkrétního klienta a jeho provoz."
+          action={
+            projects.length > 0 && (
+              <Link
+                to="/projects"
+                className="inline-flex items-center gap-2 text-sm font-medium text-foreground hover:text-accent-ink"
+              >
+                Všechny projekty
+                <ArrowRight size={16} strokeWidth={1.5} aria-hidden="true" />
+              </Link>
+            )
+          }
+        />
 
-      {reducedMotion ? (
-        // Reduced motion: static, manually scrollable row
-        <div className="flex gap-6 overflow-x-auto px-4 pb-4 sm:px-6 lg:px-8">
-          {projects.map((project) => (
-            <ProjectCard key={project.id} project={project} />
-          ))}
-        </div>
-      ) : (
-        <div
-          className="relative"
-          onMouseEnter={() => setPaused(true)}
-          onMouseLeave={() => setPaused(false)}
-          style={{
-            maskImage:
-              'linear-gradient(to right, transparent, black 5%, black 95%, transparent)',
-            WebkitMaskImage:
-              'linear-gradient(to right, transparent, black 5%, black 95%, transparent)',
-          }}
-        >
-          <div
-            className="animate-marquee flex w-max gap-6"
-            style={{
-              // custom props consumed by the .animate-marquee class
-              ['--marquee-duration' as string]: `${duration}s`,
-              animationPlayState: paused ? 'paused' : 'running',
-            }}
-          >
-            {loopProjects.map((project, i) => (
-              <ProjectCard key={`${project.id}-${i}`} project={project} />
-            ))}
+        {error ? (
+          <div className="rounded-2xl border border-border bg-card p-8 text-center" role="alert">
+            <p className="text-muted-foreground">{error}</p>
+            <button
+              onClick={fetchProjects}
+              className="mt-4 text-sm font-medium text-foreground underline underline-offset-4"
+            >
+              Zkusit znovu
+            </button>
           </div>
-        </div>
-      )}
+        ) : (
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {loading
+              ? Array.from({ length: 3 }).map((_, i) => <ProjectCardSkeleton key={i} />)
+              : shown.map((project) => <ProjectCard key={project.id} project={project} />)}
+          </div>
+        )}
+      </div>
     </section>
   );
 }

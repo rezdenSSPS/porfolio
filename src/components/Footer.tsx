@@ -1,110 +1,77 @@
-import { motion } from "framer-motion";
-import { Heart, Linkedin, Github } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Logo } from "./Logo";
 
+const footerLinks = [
+  { label: "Projekty", href: "/projects" },
+  { label: "O mně", href: "/about" },
+  { label: "Služby", href: "/services" },
+  { label: "Kontakt", href: "/contact" },
+];
+
+const socialLinks = [
+  { href: "https://www.linkedin.com/in/denis-řezníček-151b6a3ab", label: "LinkedIn" },
+  { href: "https://github.com/rezdenSSPS", label: "GitHub" },
+];
+
+const legalLinks = [
+  { href: "/zasady-ochrany-osobnich-udaju.html", label: "Ochrana osobních údajů" },
+  { href: "/obchodni-podminky.html", label: "Obchodní podmínky" },
+  { href: "/zasady-pouzivani-cookies.html", label: "Cookies" },
+  { href: "/gdpr-informace.html", label: "GDPR" },
+];
+
 export function Footer() {
   const currentYear = new Date().getFullYear();
-
-  const footerLinks = [
-    { label: "Domů", href: "/" },
-    { label: "Projekty", href: "/projects" },
-    { label: "O mně", href: "/about" },
-    { label: "Služby", href: "/services" },
-    { label: "Kontakt", href: "/contact" },
-  ];
-
-  const socialLinks = [
-    { icon: Linkedin, href: "https://www.linkedin.com/in/denis-řezníček-151b6a3ab", label: "LinkedIn" },
-    { icon: Github, href: "https://github.com/rezdenSSPS", label: "GitHub" },
-  ];
+  const linkClass = "text-sm text-muted-foreground transition-colors hover:text-foreground";
 
   return (
-    <footer className="bg-background border-t border-border" role="contentinfo">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-12">
-          {/* Brand */}
-          <div className="md:col-span-2">
-            <Link to="/" aria-label="Denis Řezníček - Domovská stránka">
-              <Logo height={120} />
+    <footer className="border-t border-border" role="contentinfo">
+      <div className="mx-auto max-w-6xl px-6 py-16 lg:px-8">
+        <div className="grid grid-cols-2 gap-10 md:grid-cols-4">
+          <div className="col-span-2">
+            <Link to="/" aria-label="Denis Řezníček, domovská stránka" className="inline-block">
+              <Logo height={28} />
             </Link>
-            <p className="text-muted-foreground mt-4 max-w-sm">
-              Tvůrce moderních webových stránek a aplikací.
-              Pomáhám firmám růst v digitálním světě.
+            <p className="mt-4 max-w-xs text-sm leading-[1.6] text-muted-foreground">
+              Weby a webové aplikace na míru pro firmy. Praha, Česká republika.
             </p>
+            <a href="mailto:denis@reznicek.xyz" className="mt-4 inline-block text-sm text-foreground underline-offset-4 hover:underline">
+              denis@reznicek.xyz
+            </a>
           </div>
 
-          {/* Quick Links */}
-          <nav aria-label="Rychlé odkazy">
-            <h4 className="text-foreground font-semibold mb-4">Rychlé odkazy</h4>
-            <ul className="space-y-2">
+          <nav aria-label="Odkazy v patičce">
+            <p className="text-sm font-medium text-foreground">Stránky</p>
+            <ul className="mt-4 space-y-3">
               {footerLinks.map((link) => (
                 <li key={link.label}>
-                  <Link
-                    to={link.href}
-                    className="text-muted-foreground hover:text-foreground transition-colors text-sm"
-                  >
-                    {link.label}
-                  </Link>
+                  <Link to={link.href} className={linkClass}>{link.label}</Link>
                 </li>
               ))}
             </ul>
           </nav>
 
-          {/* Social */}
           <div>
-            <h4 className="text-foreground font-semibold mb-4">Sledujte mě</h4>
-            <div className="flex space-x-4">
-              {socialLinks.map((social) => (
-                <motion.a
-                  key={social.label}
-                  href={social.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-10 h-10 bg-secondary/50 rounded-lg flex items-center justify-center border border-border hover:border-primary/50 hover:bg-secondary transition-all will-change-transform"
-                  whileHover={{ scale: 1.1 }}
-                  whileTap={{ scale: 0.95 }}
-                  aria-label={`Navštívit ${social.label} profil`}
-                >
-                  <social.icon className="w-5 h-5 text-muted-foreground" aria-hidden="true" />
-                </motion.a>
+            <p className="text-sm font-medium text-foreground">Profily</p>
+            <ul className="mt-4 space-y-3">
+              {socialLinks.map((s) => (
+                <li key={s.label}>
+                  <a href={s.href} target="_blank" rel="noopener noreferrer" className={linkClass}>{s.label}</a>
+                </li>
               ))}
-            </div>
+            </ul>
           </div>
         </div>
 
-        {/* Bottom Bar */}
-        <div className="pt-8 border-t border-border flex flex-col md:flex-row justify-between items-center gap-4">
-          <p className="text-muted-foreground text-sm">
-            {currentYear} Denis Řezníček. Všechna práva vyhrazena.
-          </p>
-          <nav className="flex flex-wrap justify-center gap-4 text-sm" aria-label="Právní dokumenty">
-            <a href="/zasady-ochrany-osobnich-udaju.html" className="text-muted-foreground hover:text-foreground transition-colors">
-              Ochrana osobních údajů
-            </a>
-            <a href="/obchodni-podminky.html" className="text-muted-foreground hover:text-foreground transition-colors">
-              Obchodní podmínky
-            </a>
-            <a href="/zasady-pouzivani-cookies.html" className="text-muted-foreground hover:text-foreground transition-colors">
-              Cookies
-            </a>
-            <a href="/gdpr-informace.html" className="text-muted-foreground hover:text-foreground transition-colors">
-              GDPR
-            </a>
+        <div className="mt-16 flex flex-col gap-4 border-t border-border pt-8 md:flex-row md:items-center md:justify-between">
+          <p className="text-sm text-subtle-foreground">© {currentYear} Denis Řezníček</p>
+          <nav className="flex flex-wrap gap-x-6 gap-y-2" aria-label="Právní dokumenty">
+            {legalLinks.map((l) => (
+              <a key={l.href} href={l.href} className="text-sm text-subtle-foreground transition-colors hover:text-foreground">
+                {l.label}
+              </a>
+            ))}
           </nav>
-          <p className="text-muted-foreground text-sm flex items-center">
-            Vytvořeno s{" "}
-            <motion.span
-              className="will-change-transform"
-              animate={{ scale: [1, 1.2, 1] }}
-              transition={{ duration: 1, repeat: Infinity }}
-              aria-hidden="true"
-            >
-              <Heart className="w-4 h-4 text-red-500 mx-1 fill-current" />
-            </motion.span>
-            <span className="sr-only">láskou</span>
-            {" "}v České republice
-          </p>
         </div>
       </div>
     </footer>

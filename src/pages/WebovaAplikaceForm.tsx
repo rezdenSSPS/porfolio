@@ -1,6 +1,6 @@
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
-import { Send, Globe, ArrowLeft, Check } from "lucide-react";
+import { ArrowLeft, Check } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Navbar } from "@/components/Navbar";
@@ -95,59 +95,56 @@ export function WebovaAplikaceForm() {
   return (
     <>
       <Navbar />
-      <main className="min-h-screen bg-background py-24">
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+      <main className="min-h-screen pt-16">
+        <div className="mx-auto max-w-3xl px-6 py-16 lg:px-8 lg:py-20">
           {/* Back Button */}
           <motion.div
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.4 }}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
             className="mb-8"
           >
             <Link
               to="/"
-              className="inline-flex items-center text-muted-foreground hover:text-foreground transition-colors"
+              className="inline-flex items-center text-sm text-muted-foreground transition-colors hover:text-foreground"
             >
-              <ArrowLeft className="w-4 h-4 mr-2" />
+              <ArrowLeft size={16} strokeWidth={1.5} className="mr-2" aria-hidden="true" />
               Zpět na hlavní stránku
             </Link>
           </motion.div>
 
           {/* Header */}
           <motion.div
-            initial={{ opacity: 0, y: 30 }}
+            initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            className="text-center mb-12"
+            transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+            className="mb-10"
           >
-            <div className="w-20 h-20 bg-accent rounded-2xl flex items-center justify-center mx-auto mb-6">
-              <Globe className="w-10 h-10 text-accent-foreground" />
-            </div>
-            <h1 className="text-4xl sm:text-5xl font-bold text-foreground mb-4">
-              Webová Aplikace
+            <h1 className="text-4xl font-medium leading-[1.1] tracking-[-0.02em] text-foreground sm:text-5xl">
+              Webová aplikace
             </h1>
-            <p className="text-muted-foreground text-lg max-w-xl mx-auto">
+            <p className="mt-4 max-w-xl text-lg leading-[1.6] text-muted-foreground">
               Vyplňte formulář a získejte nezávaznou cenovou nabídku na váš nový web.
             </p>
           </motion.div>
 
           {/* Form */}
           <motion.div
-            initial={{ opacity: 0, y: 30 }}
+            initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.1 }}
-            className="bg-secondary/30 border-2 border-accent/50 rounded-2xl p-8"
+            transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+            className="rounded-2xl border border-border bg-card p-6 sm:p-8"
           >
             {formStatus === 'success' ? (
-              <div className="bg-green-500/10 border border-green-500/20 rounded-xl p-8 text-center">
-                <div className="w-16 h-16 bg-green-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <Send className="w-8 h-8 text-green-500" />
+              <div className="py-12 text-center" role="status">
+                <div className="mx-auto mb-5 flex h-12 w-12 items-center justify-center rounded-full bg-secondary">
+                  <Check size={20} strokeWidth={1.5} className="text-positive" aria-hidden="true" />
                 </div>
-                <h3 className="text-xl font-bold text-foreground mb-2">Poptávka byla odeslána!</h3>
-                <p className="text-muted-foreground">Děkuji za váš zájem. Ozvu se vám co nejdříve s cenovou nabídkou.</p>
+                <h3 className="mb-2 text-xl font-medium text-foreground">Poptávka je odeslaná</h3>
+                <p className="text-muted-foreground">Děkuji za váš zájem. Ozvu se vám do 24 hodin s cenovou nabídkou.</p>
                 <button
                   onClick={() => setFormStatus('idle')}
-                  className="mt-6 text-accent hover:text-accent/80 font-medium"
+                  className="mt-6 text-sm font-medium text-foreground underline underline-offset-4"
                 >
                   Odeslat další poptávku
                 </button>
@@ -157,8 +154,8 @@ export function WebovaAplikaceForm() {
                 {/* Contact Info */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                   <div>
-                    <label className="block text-sm font-medium text-muted-foreground mb-2">
-                      Jméno a příjmení *
+                    <label className="mb-2 block text-sm font-medium text-foreground">
+                      Jméno a příjmení <span className="text-subtle-foreground" aria-hidden="true">*</span>
                     </label>
                     <input
                       type="text"
@@ -166,13 +163,13 @@ export function WebovaAplikaceForm() {
                       onChange={(e) =>
                         setFormData({ ...formData, name: e.target.value })
                       }
-                      className="w-full px-4 py-3 bg-secondary/50 border-2 border-border rounded-lg text-foreground placeholder-muted-foreground focus:outline-none focus:border-accent transition-colors"
+                      className="w-full h-11 rounded-lg border border-border bg-input px-3.5 text-[15px] text-foreground placeholder:text-subtle-foreground transition-colors hover:border-foreground/20 focus:border-foreground/40 focus:outline-none"
                       placeholder="Jan Novák"
                       required
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-muted-foreground mb-2">
+                    <label className="mb-2 block text-sm font-medium text-foreground">
                       Společnost
                     </label>
                     <input
@@ -181,7 +178,7 @@ export function WebovaAplikaceForm() {
                       onChange={(e) =>
                         setFormData({ ...formData, company: e.target.value })
                       }
-                      className="w-full px-4 py-3 bg-secondary/50 border-2 border-border rounded-lg text-foreground placeholder-muted-foreground focus:outline-none focus:border-accent transition-colors"
+                      className="w-full h-11 rounded-lg border border-border bg-input px-3.5 text-[15px] text-foreground placeholder:text-subtle-foreground transition-colors hover:border-foreground/20 focus:border-foreground/40 focus:outline-none"
                       placeholder="Název firmy"
                     />
                   </div>
@@ -189,8 +186,8 @@ export function WebovaAplikaceForm() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                   <div>
-                    <label className="block text-sm font-medium text-muted-foreground mb-2">
-                      Telefon *
+                    <label className="mb-2 block text-sm font-medium text-foreground">
+                      Telefon <span className="text-subtle-foreground" aria-hidden="true">*</span>
                     </label>
                     <input
                       type="tel"
@@ -198,14 +195,14 @@ export function WebovaAplikaceForm() {
                       onChange={(e) =>
                         setFormData({ ...formData, phone: e.target.value })
                       }
-                      className="w-full px-4 py-3 bg-secondary/50 border-2 border-border rounded-lg text-foreground placeholder-muted-foreground focus:outline-none focus:border-accent transition-colors"
+                      className="w-full h-11 rounded-lg border border-border bg-input px-3.5 text-[15px] text-foreground placeholder:text-subtle-foreground transition-colors hover:border-foreground/20 focus:border-foreground/40 focus:outline-none"
                       placeholder="+420 123 456 789"
                       required
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-muted-foreground mb-2">
-                      Email *
+                    <label className="mb-2 block text-sm font-medium text-foreground">
+                      Email <span className="text-subtle-foreground" aria-hidden="true">*</span>
                     </label>
                     <input
                       type="email"
@@ -213,7 +210,7 @@ export function WebovaAplikaceForm() {
                       onChange={(e) =>
                         setFormData({ ...formData, email: e.target.value })
                       }
-                      className="w-full px-4 py-3 bg-secondary/50 border-2 border-border rounded-lg text-foreground placeholder-muted-foreground focus:outline-none focus:border-accent transition-colors"
+                      className="w-full h-11 rounded-lg border border-border bg-input px-3.5 text-[15px] text-foreground placeholder:text-subtle-foreground transition-colors hover:border-foreground/20 focus:border-foreground/40 focus:outline-none"
                       placeholder="jan@email.cz"
                       required
                     />
@@ -222,8 +219,8 @@ export function WebovaAplikaceForm() {
 
                 {/* Website Type */}
                 <div>
-                  <label className="block text-sm font-medium text-muted-foreground mb-3">
-                    Typ webu *
+                  <label className="mb-3 block text-sm font-medium text-foreground">
+                    Typ webu <span className="text-subtle-foreground" aria-hidden="true">*</span>
                   </label>
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                     {websiteTypes.map((type) => (
@@ -231,10 +228,10 @@ export function WebovaAplikaceForm() {
                         key={type}
                         type="button"
                         onClick={() => setFormData({ ...formData, websiteType: type })}
-                        className={`px-4 py-3 rounded-lg border-2 text-sm font-medium transition-all ${
+                        className={`px-4 py-3 rounded-lg border text-sm font-medium transition-colors ${
                           formData.websiteType === type
-                            ? 'bg-accent/20 border-accent text-accent-foreground'
-                            : 'bg-secondary/50 border-border text-muted-foreground hover:border-accent/50'
+                            ? 'bg-secondary border-foreground/40 text-foreground'
+                            : 'bg-input border-border text-muted-foreground hover:border-foreground/20 hover:text-foreground'
                         }`}
                       >
                         {type}
@@ -245,7 +242,7 @@ export function WebovaAplikaceForm() {
 
                 {/* Features */}
                 <div>
-                  <label className="block text-sm font-medium text-muted-foreground mb-3">
+                  <label className="mb-3 block text-sm font-medium text-foreground">
                     Požadované funkce
                   </label>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -254,19 +251,19 @@ export function WebovaAplikaceForm() {
                         key={feature}
                         type="button"
                         onClick={() => handleFeatureToggle(feature)}
-                        className={`flex items-center px-4 py-2 rounded-lg border-2 text-sm transition-all ${
+                        className={`flex items-center px-4 py-2 rounded-lg border text-sm transition-colors ${
                           formData.features.includes(feature)
-                            ? 'bg-accent/20 border-accent text-accent-foreground'
-                            : 'bg-secondary/50 border-border text-muted-foreground hover:border-accent/50'
+                            ? 'bg-secondary border-foreground/40 text-foreground'
+                            : 'bg-input border-border text-muted-foreground hover:border-foreground/20 hover:text-foreground'
                         }`}
                       >
-                        <div className={`w-4 h-4 rounded border-2 mr-3 flex items-center justify-center ${
+                        <div className={`mr-3 flex h-4 w-4 items-center justify-center rounded border ${
                           formData.features.includes(feature)
-                            ? 'bg-accent border-accent'
-                            : 'border-muted-foreground'
+                            ? 'bg-primary border-primary'
+                            : 'border-foreground/30'
                         }`}>
                           {formData.features.includes(feature) && (
-                            <Check className="w-3 h-3 text-accent-foreground" />
+                            <Check className="h-3 w-3 text-primary-foreground" strokeWidth={2} />
                           )}
                         </div>
                         {feature}
@@ -277,7 +274,7 @@ export function WebovaAplikaceForm() {
 
                 {/* Deadline */}
                 <div>
-                  <label className="block text-sm font-medium text-muted-foreground mb-2">
+                  <label className="mb-2 block text-sm font-medium text-foreground">
                     Termín dokončení
                   </label>
                   <input
@@ -286,15 +283,15 @@ export function WebovaAplikaceForm() {
                     onChange={(e) =>
                       setFormData({ ...formData, deadline: e.target.value })
                     }
-                    className="w-full px-4 py-3 bg-secondary/50 border-2 border-border rounded-lg text-foreground placeholder-muted-foreground focus:outline-none focus:border-accent transition-colors"
-                    placeholder="Např. za 2 měsíce, do konce roku..."
+                    className="w-full h-11 rounded-lg border border-border bg-input px-3.5 text-[15px] text-foreground placeholder:text-subtle-foreground transition-colors hover:border-foreground/20 focus:border-foreground/40 focus:outline-none"
+                    placeholder="Např. za 2 měsíce, do konce roku"
                   />
                 </div>
 
                 {/* Message */}
                 <div>
-                  <label className="block text-sm font-medium text-muted-foreground mb-2">
-                    Popis projektu *
+                  <label className="mb-2 block text-sm font-medium text-foreground">
+                    Popis projektu <span className="text-subtle-foreground" aria-hidden="true">*</span>
                   </label>
                   <textarea
                     value={formData.message}
@@ -302,33 +299,29 @@ export function WebovaAplikaceForm() {
                       setFormData({ ...formData, message: e.target.value })
                     }
                     rows={5}
-                    className="w-full px-4 py-3 bg-secondary/50 border border-border rounded-lg text-foreground placeholder-muted-foreground focus:outline-none focus:border-primary/50 transition-colors resize-none"
-                    placeholder="Popište váš projekt, cílovou skupinu, reference..."
+                    className="w-full h-11 rounded-lg border border-border bg-input px-3.5 text-[15px] text-foreground placeholder:text-subtle-foreground transition-colors hover:border-foreground/20 focus:border-foreground/40 focus:outline-none h-auto resize-none py-3 leading-[1.6]"
+                    placeholder="Popište váš projekt, cílovou skupinu, reference"
                     required
                   />
                 </div>
 
                 {formStatus === 'error' && (
-                  <div className="bg-red-500/10 border border-red-500/20 rounded-xl p-4 text-center">
-                    <p className="text-red-500">{formError}</p>
-                  </div>
+                  <p className="rounded-lg border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive" role="alert">{formError}</p>
                 )}
 
                 <Button
                   type="submit"
                   size="lg"
                   disabled={formStatus === 'sending'}
-                  className="w-full bg-accent hover:bg-accent/90 text-accent-foreground disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="h-11 w-full rounded-lg bg-primary text-sm font-medium text-primary-foreground hover:bg-primary/90 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {formStatus === 'sending' ? (
                     <>
-                      <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white mr-2"></div>
-                      Odesílám...
+                      Odesílám
                     </>
                   ) : (
                     <>
-                      <Send className="w-5 h-5 mr-2" />
-                      Odeslat poptávku
+                                            Odeslat poptávku
                     </>
                   )}
                 </Button>

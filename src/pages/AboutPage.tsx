@@ -1,122 +1,85 @@
-import { motion } from "framer-motion";
+import { ArrowRight } from "lucide-react";
+import { Link } from "react-router-dom";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { SEO } from "@/components/SEO";
+
+const sections = [
+  {
+    title: "Moje cesta",
+    body: "Do světa webového vývoje jsem se dostal před více než třemi lety, když jsem zjistil, že kombinace kreativity a logiky je přesně to, co mě baví. Začínal jsem jako samouk, postupně jsem prošel kurzy a praxí, až jsem se dostal k profesionálnímu webovému vývoji. Od té doby pomáhám klientům vybudovat si silnou online přítomnost.",
+  },
+  {
+    title: "Co mě baví",
+    body: "Baví mě celý proces od nápadu po fungující web. Největší radost mi dělá vidět, když projekt začne fungovat a přináší klientovi reálné výsledky. Specializuji se na React ekosystém, tedy Next.js, TypeScript a nástroje, které umožňují stavět rychlé a spolehlivé aplikace. Neustále se učím nové věci.",
+  },
+  {
+    title: "Jak pracuji",
+    body: "Věřím v otevřenou komunikaci a pravidelnou zpětnou vazbu. Každý projekt beru jako partnerství. Moje práce není hotová předáním kódu, ale tehdy, když klient dosáhne svých cílů. Proto dbám na to, aby weby nejen dobře vypadaly, ale hlavně fungovaly a přinášely hodnotu.",
+  },
+];
 
 export function AboutPage() {
   return (
     <>
       <Navbar />
-      <SEO 
+      <SEO
         title="O mně"
         description="Poznejte Denis Řezníčka - web designera a developera s více než 3 lety zkušeností. Specializace na React, Next.js, TypeScript a moderní webové technologie."
         keywords="o mně, Denis Řezníček, web developer, React vývojář, Praha, zkušenosti"
       />
-      <main className="pt-24 pb-16 min-h-screen" role="main">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          {/* Page Header */}
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            className="text-center mb-16"
-          >
-            <p className="text-sm font-semibold tracking-widest text-accent uppercase mb-4">
-              O mně
-            </p>
-            <h1 className="text-4xl sm:text-5xl font-bold text-foreground mb-6">
-              Kdo jsem
-            </h1>
-          </motion.div>
-
-          {/* Main Content */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.2 }}
-            className="prose prose-lg max-w-none"
-          >
-            {/* Profile Image */}
-            <div className="flex justify-center mb-12">
-              <div className="w-64 h-64 rounded-full overflow-hidden border-4 border-border shadow-lg">
+      <main className="min-h-screen pt-16" role="main">
+        <div className="mx-auto max-w-6xl px-6 py-20 lg:px-8 lg:py-24">
+          <div className="grid grid-cols-1 gap-12 lg:grid-cols-[1fr_1.5fr] lg:gap-20">
+            <div className="lg:sticky lg:top-28 lg:self-start">
+              <div className="overflow-hidden rounded-2xl border border-border bg-secondary">
                 <img
                   src="/denis.jpg"
-                  alt="Denis Řezníček - Web Designer & Developer"
-                  className="w-full h-full object-cover"
+                  alt="Denis Řezníček, web designer a developer"
+                  width={480}
+                  height={640}
+                  className="aspect-[3/4] w-full object-cover"
                 />
               </div>
+              <p className="mt-4 text-sm text-muted-foreground">Denis Řezníček · Praha</p>
             </div>
 
-            {/* About Text */}
-            <div className="space-y-6 text-muted-foreground leading-relaxed">
-              <motion.p
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 0.3 }}
-                className="text-xl text-foreground font-medium text-center"
-              >
-                Ahoj! Jsem Denis a vítejte na mém portfoliu.
-              </motion.p>
+            <div>
+              <p className="text-sm text-subtle-foreground">O mně</p>
+              <h1 className="mt-3 text-4xl font-medium leading-[1.1] tracking-[-0.02em] text-foreground sm:text-5xl">
+                Jsem Denis a stavím weby, které firmám fungují
+              </h1>
+              <p className="mt-6 text-lg leading-[1.6] text-muted-foreground">
+                Web designer a developer z Prahy. Navrhuji a programuji weby a webové
+                aplikace na míru, od prvního návrhu po spuštění a další údržbu.
+              </p>
 
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 0.4 }}
-                className="bg-secondary/50 rounded-xl p-8 border border-border"
-              >
-                <h2 className="text-2xl font-bold text-foreground mb-4">Moje cesta</h2>
-                <p>
-                  Do světa webového vývoje jsem se dostal před více než třemi lety, 
-                  kdy jsem zjistil, že kombinace kreativity a logiky je přesně to, co mě baví.
-                  Od té doby jsem pomohl desítkám klientů vybudovat si silnou online přítomnost.
-                  Začínal jsem jako samouk, postupně jsem prošel kurzy a praxí, až jsem se 
-                  dostal k profesionálnímu webovému vývoji.
-                </p>
-              </motion.div>
+              <div className="mt-12">
+                {sections.map((section) => (
+                  <section key={section.title} className="border-t border-border py-8">
+                    <h2 className="text-xl font-medium text-foreground">{section.title}</h2>
+                    <p className="mt-3 leading-[1.7] text-muted-foreground">{section.body}</p>
+                  </section>
+                ))}
+              </div>
 
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 0.5 }}
-                className="bg-secondary/50 rounded-xl p-8 border border-border"
-              >
-                <h2 className="text-2xl font-bold text-foreground mb-4">Co mě baví</h2>
-                <p>
-                  Baví mě celý proces od nápadu po fungující web. Největší radost mi dělá 
-                  vidět, když projekt začne fungovat a přináší klientovi reálné výsledky.
-                  Specializuju se na React ekosystém – Next.js, TypeScript a moderní nástroje,
-                  které umožňují stavět rychlé a spolehlivé aplikace. Neustále se učím 
-                  nové věci a sleduju nejnovější trendy ve vývoji.
-                </p>
-              </motion.div>
-
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 0.6 }}
-                className="bg-secondary/50 rounded-xl p-8 border border-border"
-              >
-                <h2 className="text-2xl font-bold text-foreground mb-4">Jak pracuju</h2>
-                <p>
-                  Věřím v transparentní komunikaci a pravidelné zpětné vazby. Každý projekt 
-                  beru jako partnerství – moje práce není hotová předáním kódu, ale tehdy, 
-                  když klient dosáhne svých cílů. Proto dbám na to, aby weby nejen skvěle 
-                  vypadaly, ale hlavně fungovaly a přinášely hodnotu.
-                </p>
-              </motion.div>
-
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 0.7 }}
-                className="text-center mt-12"
-              >
-                <p className="text-foreground">
-                  Zajímá vás více? Neváhejte mě kontaktovat!
-                </p>
-              </motion.div>
+              <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-border pt-8">
+                <Link
+                  to="/contact"
+                  className="inline-flex h-11 items-center gap-2 rounded-lg bg-primary px-5 text-sm font-medium text-primary-foreground transition-[background-color,transform] hover:bg-primary/90 active:scale-[0.98]"
+                >
+                  Napsat mi
+                  <ArrowRight size={16} strokeWidth={1.5} aria-hidden="true" />
+                </Link>
+                <Link
+                  to="/projects"
+                  className="inline-flex h-11 items-center rounded-lg border border-border bg-card px-5 text-sm font-medium text-foreground transition-colors hover:bg-secondary"
+                >
+                  Zobrazit projekty
+                </Link>
+              </div>
             </div>
-          </motion.div>
+          </div>
         </div>
       </main>
       <Footer />

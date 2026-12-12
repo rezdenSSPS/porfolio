@@ -1,31 +1,30 @@
-import { motion } from "framer-motion";
-import { Check } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Check, ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
+import { SectionHeader } from "./SectionHeader";
 
 const services = [
   {
-    title: "Mobilní Aplikace",
+    title: "Mobilní aplikace",
     description: "Nativní a multiplatformní mobilní aplikace",
     features: [
-      "iOS & Android",
+      "iOS a Android",
       "Nativní výkon",
       "Offline režim",
       "Push notifikace",
       "Integrace API",
-      "App Store publikování",
+      "Publikování v App Store",
     ],
     price: "od 25 000 Kč",
     popular: false,
     link: "/poptavka/app",
   },
   {
-    title: "Webová Aplikace",
-    description: "Moderní responzivní weby a webové aplikace na míru",
+    title: "Web a webová aplikace",
+    description: "Responzivní weby a webové aplikace na míru",
     features: [
       "Responzivní design",
-      "Moderní technologie",
-      "CMS systém",
+      "React a TypeScript",
+      "Správa obsahu (CMS)",
       "SEO optimalizace",
       "Rychlé načítání",
       "Podpora a údržba",
@@ -35,15 +34,15 @@ const services = [
     link: "/poptavka/web",
   },
   {
-    title: "Individuální Projekt",
-    description: "Speciální řešení podle vašich jedinečných požadavků",
+    title: "Individuální projekt",
+    description: "Řešení podle vašich konkrétních požadavků",
     features: [
       "Analýza potřeb",
-      "Individuální návrh",
+      "Návrh na míru",
       "Škálovatelné řešení",
       "Dlouhodobá spolupráce",
       "Technická podpora",
-      "Rozšíření funkcí",
+      "Rozšiřování funkcí",
     ],
     price: "Cena na míru",
     popular: false,
@@ -51,84 +50,62 @@ const services = [
   },
 ];
 
+export function ServiceCards() {
+  return (
+    <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+      {services.map((service) => (
+        <div
+          key={service.title}
+          className={`flex flex-col rounded-2xl border bg-card p-8 ${
+            service.popular ? "border-foreground/25 shadow-[var(--shadow-lg)]" : "border-border"
+          }`}
+        >
+          <p className={`mb-2 text-xs ${service.popular ? "text-accent-ink" : "text-transparent select-none"}`} aria-hidden={!service.popular}>
+            Nejčastější volba
+          </p>
+          <h3 className="text-lg font-medium text-foreground">{service.title}</h3>
+          <p className="mt-2 text-sm text-muted-foreground">{service.description}</p>
+
+          <p className="mt-6 border-b border-border pb-6 text-3xl font-medium tracking-[-0.01em] tabular-nums text-foreground">
+            {service.price}
+          </p>
+
+          <ul className="mt-6 space-y-3">
+            {service.features.map((feature) => (
+              <li key={feature} className="flex items-center gap-3 text-sm text-foreground">
+                <Check size={16} strokeWidth={1.5} className="shrink-0 text-subtle-foreground" aria-hidden="true" />
+                {feature}
+              </li>
+            ))}
+          </ul>
+
+          <Link
+            to={service.link}
+            className={`mt-8 inline-flex h-11 items-center justify-center gap-2 rounded-lg text-sm font-medium transition-[background-color,transform] active:scale-[0.98] ${
+              service.popular
+                ? "bg-primary text-primary-foreground hover:bg-primary/90"
+                : "border border-border bg-card text-foreground hover:bg-secondary"
+            }`}
+          >
+            Zadat poptávku
+            {service.popular && <ArrowRight size={16} strokeWidth={1.5} aria-hidden="true" />}
+          </Link>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export function Services() {
   return (
-    <section id="services" className="py-24 bg-background">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Section Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-          className="text-center mb-16"
-        >
-          <p className="text-sm font-semibold tracking-widest text-accent uppercase mb-4">
-            Nejoblíbenější webové stránky
-          </p>
-          <h2 className="text-4xl sm:text-5xl font-bold text-foreground mb-6">
-            Každý projekt je jedinečný
-          </h2>
-          <p className="text-muted-foreground max-w-2xl mx-auto text-lg">
-            Každý projekt je speciální a vyžaduje individuální přístup. 
-            Podívejte se, s čím vám mohu pomoci, a nechte si vypracovat cenovou nabídku na míru.
-          </p>
-        </motion.div>
-
-        {/* Services Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          {services.map((service, index) => (
-            <motion.div
-              key={service.title}
-              initial={{ opacity: 0, y: 50 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5, delay: index * 0.1 }}
-              className={`relative rounded-2xl border transition-all duration-300 flex flex-col ${
-                service.popular
-                  ? "px-10 md:px-12 pt-10 md:pt-12 pb-8 bg-gradient-to-b from-accent/20 to-accent/10 border-accent"
-                  : "p-8 bg-secondary/50 border-border hover:border-accent/50"
-              }`}
-            >
-              {service.popular && (
-                <div className="absolute -top-4 left-1/2 transform -translate-x-1/2">
-                  <span className="px-4 py-1 bg-accent text-accent-foreground text-xs font-bold rounded-full">
-                    NEJOBLÍBENĚJŠÍ
-                  </span>
-                </div>
-              )}
-
-              <h3 className="text-xl font-bold text-foreground mb-2">{service.title}</h3>
-              <p className="text-muted-foreground text-sm mb-4">{service.description}</p>
-
-              <div className="mb-6 pb-6 border-b border-border">
-                <span className="text-2xl font-bold text-foreground">{service.price}</span>
-              </div>
-
-              <ul className="space-y-3 mb-8">
-                {service.features.map((feature) => (
-                  <li key={feature} className="flex items-center text-foreground">
-                    <Check className="w-5 h-5 text-accent mr-3 flex-shrink-0" aria-hidden="true" />
-                    <span className="text-sm">{feature}</span>
-                  </li>
-                ))}
-              </ul>
-
-              <Link to={service.link} className="w-full mt-auto">
-                <Button
-                  className={`w-full ${
-                    service.popular
-                      ? "bg-accent hover:bg-accent/90 text-accent-foreground"
-                      : "bg-secondary hover:bg-secondary/80 text-foreground border border-border"
-                  }`}
-                >
-                  Zadat poptávku
-                </Button>
-              </Link>
-            </motion.div>
-          ))}
-        </div>
-
+    <section id="services" className="border-t border-border py-24 lg:py-32">
+      <div className="mx-auto max-w-6xl px-6 lg:px-8">
+        <SectionHeader
+          label="Služby a ceny"
+          title="Co pro vás můžu postavit"
+          description="Orientační ceny pro představu. Přesnou cenovou nabídku vám připravím na míru po krátké konzultaci."
+        />
+        <ServiceCards />
       </div>
     </section>
   );
