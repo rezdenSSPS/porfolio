@@ -1,33 +1,26 @@
 import { motion } from "framer-motion";
 import { Star, Quote } from "lucide-react";
 
-// TODO: Nahraď tyto ukázkové recenze skutečnými od svých klientů.
-// Stačí upravit text, jméno, roli a počet hvězdiček (rating 1–5).
-const testimonials = [
-  {
-    quote:
-      "Denis odvedl skvělou práci. Nový web nám výrazně zjednodušil získávání poptávek a celý proces byl rychlý a bez starostí.",
-    name: "Jana Nováková",
-    role: "Majitelka, malá firma",
-    rating: 5,
-  },
-  {
-    quote:
-      "Profesionální přístup od první konzultace až po předání. Komunikace byla jasná a všechno bylo hotové v termínu.",
-    name: "Petr Svoboda",
-    role: "Jednatel, e-shop",
-    rating: 5,
-  },
-  {
-    quote:
-      "Přesně pochopil, co jsme potřebovali. Web je moderní, rychlý a konečně vypadá tak, jak jsme si vždycky přáli.",
-    name: "Lucie Dvořáková",
-    role: "Marketing, startup",
-    rating: 5,
-  },
-];
+type Testimonial = {
+  quote: string;
+  name: string;
+  role: string;
+  rating: number; // 1–5
+};
+
+// Skutečné recenze od klientů. Dokud je seznam prázdný, sekce se na webu
+// nezobrazuje. Pro přidání recenze doplň objekt, např.:
+// {
+//   quote: "Text recenze od klienta.",
+//   name: "Jméno Příjmení",
+//   role: "Pozice, firma",
+//   rating: 5,
+// },
+const testimonials: Testimonial[] = [];
 
 export function Testimonials() {
+  if (testimonials.length === 0) return null;
+
   return (
     <section id="testimonials" className="py-24 bg-background">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
