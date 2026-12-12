@@ -1,92 +1,76 @@
-import { motion } from "framer-motion";
-import { Star, Quote } from "lucide-react";
+import { Star } from "lucide-react";
+import { SectionHeader } from "./SectionHeader";
 
 type Testimonial = {
   quote: string;
   name: string;
   role: string;
+  project?: string;
   rating: number; // 1–5
 };
 
 // Skutečné recenze od klientů. Dokud je seznam prázdný, sekce se na webu
-// nezobrazuje. Pro přidání recenze doplň objekt, např.:
-// {
-//   quote: "Text recenze od klienta.",
-//   name: "Jméno Příjmení",
-//   role: "Pozice, firma",
-//   rating: 5,
-// },
-const testimonials: Testimonial[] = [];
+// nezobrazuje. Novou recenzi přidej jako další objekt do pole.
+const testimonials: Testimonial[] = [
+  {
+    quote:
+      "Spolupráce s Denisem byla skvělá, vše se mnou řešil obratem, i když jsem ho zahltil úkoly a požadavky. Konečná práce odpovídala přesně mým představám a byl jsem maximálně spokojený, mohu jen doporučit. Jeho weby vypadají moderně, přehledně a poradí vám, jak správně kombinovat designové prvky s textem, aby web odpovídal všem standardům, i když jim sami například nerozumíte.",
+    name: "Vojta Tuturil",
+    role: "Realitní makléř, Praha",
+    project: "Web pro realitního makléře",
+    rating: 5,
+  },
+];
+
+function Rating({ value }: { value: number }) {
+  return (
+    <div className="flex gap-0.5" role="img" aria-label={`Hodnocení ${value} z 5`}>
+      {Array.from({ length: 5 }).map((_, i) => (
+        <Star
+          key={i}
+          size={14}
+          strokeWidth={1.5}
+          className={i < value ? "fill-accent text-accent" : "text-input-border"}
+          aria-hidden="true"
+        />
+      ))}
+    </div>
+  );
+}
 
 export function Testimonials() {
   if (testimonials.length === 0) return null;
+  const single = testimonials.length === 1;
 
   return (
-    <section id="testimonials" className="py-24 bg-background">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Section Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-          className="text-center mb-16"
-        >
-          <p className="text-sm font-semibold tracking-widest text-accent uppercase mb-4">
-            Reference
-          </p>
-          <h2 className="text-4xl sm:text-5xl font-bold text-foreground mb-6">
-            Co říkají klienti
-          </h2>
-          <p className="text-muted-foreground max-w-2xl mx-auto text-lg">
-            Na spokojenosti klientů mi záleží nejvíc. Tady je pár slov od těch,
-            se kterými jsem spolupracoval.
-          </p>
-        </motion.div>
+    <section id="testimonials" className="border-t border-border py-24 lg:py-32">
+      <div className="mx-auto max-w-6xl px-6 lg:px-8">
+        <SectionHeader label="Reference" title="Co říkají klienti" />
 
-        {/* Testimonials Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          {testimonials.map((item, index) => (
-            <motion.figure
+        <div className={single ? "" : "grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3"}>
+          {testimonials.map((item) => (
+            <figure
               key={item.name}
-              initial={{ opacity: 0, y: 40 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5, delay: index * 0.1 }}
-              className="relative flex flex-col p-8 bg-secondary/50 rounded-2xl border border-border hover:border-accent/50 transition-all duration-300"
+              className={`flex flex-col rounded-2xl border border-border bg-card ${
+                single ? "p-8 sm:p-12 lg:grid lg:grid-cols-[1fr_2.2fr] lg:gap-16" : "p-8"
+              }`}
             >
-              <Quote
-                className="w-10 h-10 text-accent/30 mb-4"
-                aria-hidden="true"
-              />
-
-              {/* Rating */}
-              <div
-                className="flex gap-1 mb-4"
-                aria-label={`Hodnocení ${item.rating} z 5 hvězdiček`}
-              >
-                {Array.from({ length: 5 }).map((_, i) => (
-                  <Star
-                    key={i}
-                    className={`w-4 h-4 ${
-                      i < item.rating
-                        ? "text-accent fill-accent"
-                        : "text-border"
-                    }`}
-                    aria-hidden="true"
-                  />
-                ))}
-              </div>
-
-              <blockquote className="text-foreground leading-relaxed mb-6 flex-grow">
-                „{item.quote}"
-              </blockquote>
-
-              <figcaption className="mt-auto">
-                <p className="font-semibold text-foreground">{item.name}</p>
-                <p className="text-sm text-muted-foreground">{item.role}</p>
+              <figcaption className={single ? "order-first mb-8 lg:mb-0" : "order-last mt-8"}>
+                <Rating value={item.rating} />
+                <p className="mt-4 font-medium text-foreground">{item.name}</p>
+                <p className="mt-1 text-sm text-muted-foreground">{item.role}</p>
+                {item.project && (
+                  <p className="mt-3 font-mono text-xs text-subtle-foreground">{item.project}</p>
+                )}
               </figcaption>
-            </motion.figure>
+              <blockquote
+                className={`text-foreground ${
+                  single ? "text-xl leading-[1.6] sm:text-2xl sm:leading-[1.5] tracking-[-0.01em]" : "leading-[1.7]"
+                }`}
+              >
+                „{item.quote}“
+              </blockquote>
+            </figure>
           ))}
         </div>
       </div>

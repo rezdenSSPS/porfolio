@@ -6,8 +6,7 @@ import { Projects } from "@/components/Projects";
 import { About } from "@/components/About";
 import { Process } from "@/components/Process";
 import { Services } from "@/components/Services";
-// Testimonials are hidden until real client quotes replace the placeholders.
-// import { Testimonials } from "@/components/Testimonials";
+import { Testimonials } from "@/components/Testimonials";
 import { Contact } from "@/components/Contact";
 import { Footer } from "@/components/Footer";
 import { ThemeProvider } from "@/components/ThemeProvider";
@@ -49,7 +48,7 @@ function HomePage() {
         <About />
         <Process />
         <Services />
-        {/* <Testimonials /> */}
+        <Testimonials />
         <Contact />
       </main>
       <Footer />
