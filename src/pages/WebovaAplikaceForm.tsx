@@ -163,7 +163,7 @@ export function WebovaAplikaceForm() {
                       onChange={(e) =>
                         setFormData({ ...formData, name: e.target.value })
                       }
-                      className="w-full h-11 rounded-lg border border-border bg-input px-3.5 text-[15px] text-foreground placeholder:text-subtle-foreground transition-colors hover:border-foreground/20 focus:border-foreground/40 focus:outline-none"
+                      className="w-full h-11 rounded-lg border border-input-border bg-input px-3.5 text-[15px] text-foreground placeholder:text-subtle-foreground transition-colors hover:border-foreground/60 focus:border-foreground focus:outline-none"
                       placeholder="Jan Novák"
                       required
                     />
@@ -178,7 +178,7 @@ export function WebovaAplikaceForm() {
                       onChange={(e) =>
                         setFormData({ ...formData, company: e.target.value })
                       }
-                      className="w-full h-11 rounded-lg border border-border bg-input px-3.5 text-[15px] text-foreground placeholder:text-subtle-foreground transition-colors hover:border-foreground/20 focus:border-foreground/40 focus:outline-none"
+                      className="w-full h-11 rounded-lg border border-input-border bg-input px-3.5 text-[15px] text-foreground placeholder:text-subtle-foreground transition-colors hover:border-foreground/60 focus:border-foreground focus:outline-none"
                       placeholder="Název firmy"
                     />
                   </div>
@@ -195,7 +195,7 @@ export function WebovaAplikaceForm() {
                       onChange={(e) =>
                         setFormData({ ...formData, phone: e.target.value })
                       }
-                      className="w-full h-11 rounded-lg border border-border bg-input px-3.5 text-[15px] text-foreground placeholder:text-subtle-foreground transition-colors hover:border-foreground/20 focus:border-foreground/40 focus:outline-none"
+                      className="w-full h-11 rounded-lg border border-input-border bg-input px-3.5 text-[15px] text-foreground placeholder:text-subtle-foreground transition-colors hover:border-foreground/60 focus:border-foreground focus:outline-none"
                       placeholder="+420 123 456 789"
                       required
                     />
@@ -210,7 +210,7 @@ export function WebovaAplikaceForm() {
                       onChange={(e) =>
                         setFormData({ ...formData, email: e.target.value })
                       }
-                      className="w-full h-11 rounded-lg border border-border bg-input px-3.5 text-[15px] text-foreground placeholder:text-subtle-foreground transition-colors hover:border-foreground/20 focus:border-foreground/40 focus:outline-none"
+                      className="w-full h-11 rounded-lg border border-input-border bg-input px-3.5 text-[15px] text-foreground placeholder:text-subtle-foreground transition-colors hover:border-foreground/60 focus:border-foreground focus:outline-none"
                       placeholder="jan@email.cz"
                       required
                     />
@@ -230,8 +230,8 @@ export function WebovaAplikaceForm() {
                         onClick={() => setFormData({ ...formData, websiteType: type })}
                         className={`px-4 py-3 rounded-lg border text-sm font-medium transition-colors ${
                           formData.websiteType === type
-                            ? 'bg-secondary border-foreground/40 text-foreground'
-                            : 'bg-input border-border text-muted-foreground hover:border-foreground/20 hover:text-foreground'
+                            ? 'bg-secondary border-foreground text-foreground'
+                            : 'bg-input border-input-border text-muted-foreground hover:border-foreground/60 hover:text-foreground'
                         }`}
                       >
                         {type}
@@ -253,14 +253,14 @@ export function WebovaAplikaceForm() {
                         onClick={() => handleFeatureToggle(feature)}
                         className={`flex items-center px-4 py-2 rounded-lg border text-sm transition-colors ${
                           formData.features.includes(feature)
-                            ? 'bg-secondary border-foreground/40 text-foreground'
-                            : 'bg-input border-border text-muted-foreground hover:border-foreground/20 hover:text-foreground'
+                            ? 'bg-secondary border-foreground text-foreground'
+                            : 'bg-input border-input-border text-muted-foreground hover:border-foreground/60 hover:text-foreground'
                         }`}
                       >
                         <div className={`mr-3 flex h-4 w-4 items-center justify-center rounded border ${
                           formData.features.includes(feature)
                             ? 'bg-primary border-primary'
-                            : 'border-foreground/30'
+                            : 'border-input-border'
                         }`}>
                           {formData.features.includes(feature) && (
                             <Check className="h-3 w-3 text-primary-foreground" strokeWidth={2} />
@@ -283,7 +283,7 @@ export function WebovaAplikaceForm() {
                     onChange={(e) =>
                       setFormData({ ...formData, deadline: e.target.value })
                     }
-                    className="w-full h-11 rounded-lg border border-border bg-input px-3.5 text-[15px] text-foreground placeholder:text-subtle-foreground transition-colors hover:border-foreground/20 focus:border-foreground/40 focus:outline-none"
+                    className="w-full h-11 rounded-lg border border-input-border bg-input px-3.5 text-[15px] text-foreground placeholder:text-subtle-foreground transition-colors hover:border-foreground/60 focus:border-foreground focus:outline-none"
                     placeholder="Např. za 2 měsíce, do konce roku"
                   />
                 </div>
@@ -299,7 +299,7 @@ export function WebovaAplikaceForm() {
                       setFormData({ ...formData, message: e.target.value })
                     }
                     rows={5}
-                    className="w-full h-11 rounded-lg border border-border bg-input px-3.5 text-[15px] text-foreground placeholder:text-subtle-foreground transition-colors hover:border-foreground/20 focus:border-foreground/40 focus:outline-none h-auto resize-none py-3 leading-[1.6]"
+                    className="w-full h-11 rounded-lg border border-input-border bg-input px-3.5 text-[15px] text-foreground placeholder:text-subtle-foreground transition-colors hover:border-foreground/60 focus:border-foreground focus:outline-none h-auto resize-none py-3 leading-[1.6]"
                     placeholder="Popište váš projekt, cílovou skupinu, reference"
                     required
                   />

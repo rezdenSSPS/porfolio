@@ -68,7 +68,7 @@ export function Contact({ asPage = false }: { asPage?: boolean }) {
   ];
 
   const inputClass =
-    "w-full h-11 rounded-lg border border-border bg-input px-3.5 text-[15px] text-foreground placeholder:text-subtle-foreground transition-colors hover:border-foreground/20 focus:border-foreground/40 focus:outline-none focus-visible:outline-none";
+    "w-full h-11 rounded-lg border border-input-border bg-input px-3.5 text-[15px] text-foreground placeholder:text-subtle-foreground transition-colors hover:border-foreground/60 focus:border-foreground focus:outline-none focus-visible:outline-none";
   const labelClass = "mb-2 block text-sm font-medium text-foreground";
 
   return (

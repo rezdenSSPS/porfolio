@@ -82,7 +82,7 @@
   --secondary-foreground: #1f1b16;
   --muted: #efebe4;
   --muted-foreground: #5e554a;
-  --subtle-foreground: #7b7266;
+  --subtle-foreground: #6f665b;
   --accent: #f2b300;
   --accent-foreground: #1f1b16;
   --accent-ink: #8a5f00;
@@ -91,6 +91,7 @@
   --positive: #1f8a4c;
   --border: rgb(31 27 22 / 0.1);
   --input: #ffffff;
+  --input-border: #8f877b;
   --ring: #8a5f00;
   --chart-1: #1f1b16;
   --chart-2: #5e554a;
@@ -135,15 +136,16 @@
   --secondary-foreground: #efe9de;
   --muted: #262421;
   --muted-foreground: #aaa398;
-  --subtle-foreground: #8a847a;
+  --subtle-foreground: #9a948a;
   --accent: #f2b300;
   --accent-foreground: #161513;
   --accent-ink: #f5c544;
-  --destructive: #e5484d;
+  --destructive: #f07276;
   --destructive-foreground: #161513;
   --positive: #4cc38a;
   --border: rgb(239 233 222 / 0.09);
   --input: #1c1a18;
+  --input-border: #726c62;
   --ring: #f5c544;
   --chart-1: #efe9de;
   --chart-2: #aaa398;
@@ -190,6 +192,7 @@
   --color-destructive-foreground: var(--destructive-foreground);
   --color-border: var(--border);
   --color-input: var(--input);
+  --color-input-border: var(--input-border);
   --color-ring: var(--ring);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
