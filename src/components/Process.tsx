@@ -3,6 +3,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { SectionHeader } from "./SectionHeader";
+import { ProcessScene } from "./ProcessScene";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
@@ -72,11 +73,16 @@ export function Process() {
   return (
     <section id="process" className="border-t border-border py-24 lg:py-32">
       <div className="mx-auto max-w-6xl px-6 lg:px-8">
-        <SectionHeader
-          label="Jak spolupráce probíhá"
-          title="Od prvního hovoru po spuštění"
-          description="Čtyři kroky. V každém víte, co se děje a co vás čeká dál."
-        />
+        <div className="grid grid-cols-1 items-end gap-4 lg:grid-cols-[1fr_1.1fr] lg:gap-12">
+          <SectionHeader
+            label="Jak spolupráce probíhá"
+            title="Od prvního hovoru po spuštění"
+            description="Čtyři kroky. V každém víte, co se děje a co vás čeká dál."
+          />
+          <div className="mb-8 lg:mb-6">
+            <ProcessScene progressTarget={list} />
+          </div>
+        </div>
 
         <ol ref={list} className="grid grid-cols-1 gap-x-8 sm:grid-cols-2 lg:grid-cols-4">
           {steps.map((step, index) => (
