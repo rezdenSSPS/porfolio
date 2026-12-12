@@ -3,7 +3,7 @@ import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { fetchWithCache, prefetch } from "@/lib/api";
 import { SectionHeader } from "./SectionHeader";
-import { Scene3D } from "./Scene3D";
+import { ProjectGallery } from "./ProjectGallery";
 
 interface Project {
   id: string;
@@ -23,12 +23,15 @@ function getOptimizedCloudinaryUrl(url: string, width: number = 600): string {
   return url.replace("/upload/", `/upload/f_auto,q_auto,w_${width}/`);
 }
 
-const HOME_LIMIT = 6;
+const HOME_LIMIT = 8;
+
+function imageOf(project: Project, width: number) {
+  const raw = project.imageUrl || project.images?.[0]?.url || project.images?.[0]?.imageUrl || "";
+  return raw ? getOptimizedCloudinaryUrl(raw, width) : "";
+}
 
 export function ProjectCard({ project }: { project: Project }) {
-  const rawImageUrl =
-    project.imageUrl || project.images?.[0]?.url || project.images?.[0]?.imageUrl || "";
-  const displayImage = rawImageUrl ? getOptimizedCloudinaryUrl(rawImageUrl, 720) : "";
+  const displayImage = imageOf(project, 720);
   const hasWebsite = project.websiteUrl && project.websiteUrl !== "#";
 
   return (
@@ -146,26 +149,21 @@ export function Projects() {
       aria-busy={loading}
     >
       <div className="mx-auto max-w-6xl px-6 lg:px-8">
-        <div className="grid grid-cols-1 items-end gap-4 lg:grid-cols-[1fr_1fr] lg:gap-12">
-          <div>
-            <SectionHeader
-              id="projects-heading"
-              title="Weby a aplikace, které jsem postavil"
-              description="Prezentační weby, interní systémy i prototypy. Každý pro konkrétního klienta a jeho provoz."
-            />
-            {projects.length > 0 && (
-              <Link
-                to="/projects"
-                className="-mt-6 mb-4 inline-flex min-h-11 items-center gap-2 text-sm lg:mb-12 font-medium text-foreground hover:text-accent-ink"
-              >
-                Všechny projekty
-                <ArrowRight size={16} strokeWidth={1.5} aria-hidden="true" className="btn-arrow" />
-              </Link>
-            )}
-          </div>
-          <div className="mb-8 lg:mb-10">
-            <Scene3D variant="projects" start="top 90%" end="top 30%" className="h-52 sm:h-72 lg:h-80" />
-          </div>
+        <div className="flex flex-col gap-2 lg:flex-row lg:items-end lg:justify-between lg:gap-12">
+          <SectionHeader
+            id="projects-heading"
+            title="Weby a aplikace, které jsem postavil"
+            description="Prezentační weby, interní systémy i prototypy. Každý pro konkrétního klienta a jeho provoz."
+          />
+          {projects.length > 0 && (
+            <Link
+              to="/projects"
+              className="-mt-6 mb-6 inline-flex min-h-11 shrink-0 items-center gap-2 self-start text-sm font-medium text-foreground hover:text-accent-ink lg:mt-0 lg:mb-12 lg:self-end"
+            >
+              Všechny projekty
+              <ArrowRight size={16} strokeWidth={1.5} aria-hidden="true" className="btn-arrow" />
+            </Link>
+          )}
         </div>
 
         {error ? (
@@ -179,11 +177,32 @@ export function Projects() {
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-6 max-sm:[&>*:nth-child(n+4)]:hidden sm:grid-cols-2 lg:grid-cols-3">
-            {loading
-              ? Array.from({ length: HOME_LIMIT }).map((_, i) => <ProjectCardSkeleton key={i} />)
-              : shown.map((project) => <ProjectCard key={project.id} project={project} />)}
-          </div>
+          loading ? (
+            <div aria-hidden="true">
+              <div className="flex h-60 items-center justify-center sm:h-[24rem] lg:h-[28rem]">
+                <div className="aspect-[16/10] w-[78%] rounded-2xl bg-secondary sm:w-[52%] lg:w-[44%]" />
+              </div>
+              <div className="mt-6 h-11" />
+              <div className="mx-auto mt-8 h-48 max-w-2xl" />
+            </div>
+          ) : (
+            <ProjectGallery
+              projects={shown.map((p) => ({
+                id: p.id,
+                title: p.title,
+                category: p.category,
+                description: p.description,
+                image: imageOf(p, 1200) || null,
+                websiteUrl: p.websiteUrl,
+                technologies: p.technologies,
+              }))}
+              fallback={
+                <div className="grid grid-cols-1 gap-6 max-sm:[&>*:nth-child(n+4)]:hidden sm:grid-cols-2 lg:grid-cols-3">
+                  {shown.map((project) => <ProjectCard key={project.id} project={project} />)}
+                </div>
+              }
+            />
+          )
         )}
       </div>
     </section>
