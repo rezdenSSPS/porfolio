@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import type { LayerStackHandle } from "./three/layerStack";
+import type { SceneHandle, SceneVariant } from "./three/scenes";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -14,15 +14,24 @@ function hasWebGL() {
   }
 }
 
+interface Props {
+  variant: SceneVariant;
+  /** Element whose passage through the viewport drives the scene (defaults to the scene itself). */
+  progressTarget?: RefObject<HTMLElement | null>;
+  start?: string;
+  end?: string;
+  className?: string;
+}
+
 /**
- * The 3D layer stack next to the process steps. three.js is only downloaded when the
- * section comes near the viewport, the space is reserved up front so nothing jumps,
+ * One of the small 3D scenes. three.js is only downloaded when a scene comes near the
+ * viewport (all scenes share one chunk), the space is reserved up front so nothing jumps,
  * and with reduced motion it renders a single still frame.
  */
-export function ProcessScene({ progressTarget }: { progressTarget: RefObject<HTMLElement | null> }) {
+export function Scene3D({ variant, progressTarget, start = "top 85%", end = "bottom 55%", className = "h-72 sm:h-80 lg:h-[24rem]" }: Props) {
   const wrap = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
-  const handle = useRef<LayerStackHandle | null>(null);
+  const handle = useRef<SceneHandle | null>(null);
   const latest = useRef(0);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -42,10 +51,10 @@ export function ProcessScene({ progressTarget }: { progressTarget: RefObject<HTM
       (entries) => {
         if (!entries.some((e) => e.isIntersecting)) return;
         io.disconnect();
-        import("./three/layerStack")
-          .then(({ mountLayerStack }) => {
+        import("./three/scenes")
+          .then(({ mountScene }) => {
             if (cancelled || !canvas.current) return;
-            handle.current = mountLayerStack(canvas.current, { still });
+            handle.current = mountScene(canvas.current, { variant, still });
             handle.current.setProgress(latest.current);
             setReady(true);
           })
@@ -70,22 +79,23 @@ export function ProcessScene({ progressTarget }: { progressTarget: RefObject<HTM
       handle.current?.dispose();
       handle.current = null;
     };
-  }, []);
+  }, [variant]);
 
-  // Scroll drives the separation, in step with the amber rules in the list
+  // Scroll drives the scene
   useEffect(() => {
-    if (!progressTarget.current) return;
+    const target = progressTarget?.current ?? wrap.current;
+    if (!target) return;
     const st = ScrollTrigger.create({
-      trigger: progressTarget.current,
-      start: "top 85%",
-      end: "bottom 55%",
+      trigger: target,
+      start,
+      end,
       onUpdate: (self) => {
         latest.current = self.progress;
         handle.current?.setProgress(self.progress);
       },
     });
     return () => st.kill();
-  }, [progressTarget]);
+  }, [progressTarget, start, end]);
 
   // A gentle tilt toward the mouse, only on devices with a real pointer
   useEffect(() => {
@@ -110,7 +120,7 @@ export function ProcessScene({ progressTarget }: { progressTarget: RefObject<HTM
   if (failed) return null;
 
   return (
-    <div ref={wrap} aria-hidden="true" className="relative h-72 w-full sm:h-80 lg:h-[24rem]">
+    <div ref={wrap} aria-hidden="true" className={`relative w-full ${className}`}>
       <canvas
         ref={canvas}
         // soft fade at the bottom so the contact shadow never ends on a hard edge

@@ -1,6 +1,7 @@
 import { Mail, Phone, MapPin, Linkedin, Github, ArrowRight, Check } from "lucide-react";
 import { useState } from "react";
 import { SectionHeader } from "./SectionHeader";
+import { Scene3D } from "./Scene3D";
 
 export function Contact({ asPage = false }: { asPage?: boolean }) {
   const [formData, setFormData] = useState({
@@ -117,6 +118,10 @@ export function Contact({ asPage = false }: { asPage?: boolean }) {
                   {label}
                 </a>
               ))}
+            </div>
+
+            <div className="mt-10 hidden sm:block">
+              <Scene3D variant="contact" start="top 95%" end="center 45%" className="h-64 lg:h-72" />
             </div>
           </div>
 

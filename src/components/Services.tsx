@@ -1,6 +1,7 @@
 import { Check, ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { SectionHeader } from "./SectionHeader";
+import { Scene3D } from "./Scene3D";
 
 // Most-chosen first. Prices are the site's existing starting prices.
 const services = [
@@ -87,11 +88,16 @@ export function Services() {
   return (
     <section id="services" className="border-t border-border py-24 lg:py-32">
       <div className="mx-auto max-w-6xl px-6 lg:px-8">
-        <SectionHeader
-          label="Služby a ceny"
-          title="Co pro vás můžu postavit"
-          description="Orientační ceny pro představu. Přesnou cenovou nabídku vám připravím na míru po krátké konzultaci."
-        />
+        <div className="grid grid-cols-1 items-end gap-4 lg:grid-cols-[1fr_1fr] lg:gap-12">
+          <SectionHeader
+            label="Služby a ceny"
+            title="Co pro vás můžu postavit"
+            description="Orientační ceny pro představu. Přesnou cenovou nabídku vám připravím na míru po krátké konzultaci."
+          />
+          <div className="mb-8 lg:mb-6">
+            <Scene3D variant="services" start="top 90%" end="top 25%" className="h-60 sm:h-72 lg:h-80" />
+          </div>
+        </div>
         <ServiceCards />
       </div>
     </section>

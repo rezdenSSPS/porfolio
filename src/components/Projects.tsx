@@ -3,6 +3,7 @@ import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { fetchWithCache, prefetch } from "@/lib/api";
 import { SectionHeader } from "./SectionHeader";
+import { Scene3D } from "./Scene3D";
 
 interface Project {
   id: string;
@@ -145,22 +146,27 @@ export function Projects() {
       aria-busy={loading}
     >
       <div className="mx-auto max-w-6xl px-6 lg:px-8">
-        <SectionHeader
-          id="projects-heading"
-          title="Weby a aplikace, které jsem postavil"
-          description="Prezentační weby, interní systémy i prototypy. Každý pro konkrétního klienta a jeho provoz."
-          action={
-            projects.length > 0 && (
+        <div className="grid grid-cols-1 items-end gap-4 lg:grid-cols-[1fr_1fr] lg:gap-12">
+          <div>
+            <SectionHeader
+              id="projects-heading"
+              title="Weby a aplikace, které jsem postavil"
+              description="Prezentační weby, interní systémy i prototypy. Každý pro konkrétního klienta a jeho provoz."
+            />
+            {projects.length > 0 && (
               <Link
                 to="/projects"
-                className="inline-flex items-center gap-2 text-sm font-medium text-foreground hover:text-accent-ink"
+                className="-mt-6 mb-12 inline-flex items-center gap-2 text-sm font-medium text-foreground hover:text-accent-ink"
               >
                 Všechny projekty
-                <ArrowRight size={16} strokeWidth={1.5} aria-hidden="true" />
+                <ArrowRight size={16} strokeWidth={1.5} aria-hidden="true" className="btn-arrow" />
               </Link>
-            )
-          }
-        />
+            )}
+          </div>
+          <div className="mb-8 lg:mb-10">
+            <Scene3D variant="projects" start="top 90%" end="top 30%" className="h-60 sm:h-72 lg:h-80" />
+          </div>
+        </div>
 
         {error ? (
           <div className="rounded-2xl border border-border bg-card p-8 text-center" role="alert">

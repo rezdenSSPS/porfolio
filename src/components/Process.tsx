@@ -3,7 +3,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { SectionHeader } from "./SectionHeader";
-import { ProcessScene } from "./ProcessScene";
+import { Scene3D } from "./Scene3D";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
@@ -80,7 +80,7 @@ export function Process() {
             description="Čtyři kroky. V každém víte, co se děje a co vás čeká dál."
           />
           <div className="mb-8 lg:mb-6">
-            <ProcessScene progressTarget={list} />
+            <Scene3D variant="process" progressTarget={list} />
           </div>
         </div>
 
