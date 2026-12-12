@@ -127,7 +127,7 @@ export function MobilniAplikaceForm() {
           >
             <Link
               to="/"
-              className="inline-flex items-center text-sm text-muted-foreground transition-colors hover:text-foreground"
+              className="inline-flex min-h-11 items-center text-sm text-muted-foreground transition-colors hover:text-foreground"
             >
               <ArrowLeft size={16} strokeWidth={1.5} className="mr-2" aria-hidden="true" />
               Zpět na hlavní stránku
@@ -184,7 +184,7 @@ export function MobilniAplikaceForm() {
                       onChange={(e) =>
                         setFormData({ ...formData, name: e.target.value })
                       }
-                      className="w-full h-11 rounded-lg border border-input-border bg-input px-3.5 text-[15px] text-foreground placeholder:text-subtle-foreground transition-colors hover:border-foreground/60 focus:border-foreground focus:outline-none"
+                      className="w-full h-11 rounded-lg border border-input-border bg-input px-3.5 text-base sm:text-[15px] text-foreground placeholder:text-subtle-foreground transition-colors hover:border-foreground/60 focus:border-foreground focus:outline-none"
                       placeholder="Jan Novák"
                       required
                     />
@@ -199,7 +199,7 @@ export function MobilniAplikaceForm() {
                       onChange={(e) =>
                         setFormData({ ...formData, company: e.target.value })
                       }
-                      className="w-full h-11 rounded-lg border border-input-border bg-input px-3.5 text-[15px] text-foreground placeholder:text-subtle-foreground transition-colors hover:border-foreground/60 focus:border-foreground focus:outline-none"
+                      className="w-full h-11 rounded-lg border border-input-border bg-input px-3.5 text-base sm:text-[15px] text-foreground placeholder:text-subtle-foreground transition-colors hover:border-foreground/60 focus:border-foreground focus:outline-none"
                       placeholder="Název firmy"
                     />
                   </div>
@@ -216,7 +216,7 @@ export function MobilniAplikaceForm() {
                       onChange={(e) =>
                         setFormData({ ...formData, phone: e.target.value })
                       }
-                      className="w-full h-11 rounded-lg border border-input-border bg-input px-3.5 text-[15px] text-foreground placeholder:text-subtle-foreground transition-colors hover:border-foreground/60 focus:border-foreground focus:outline-none"
+                      className="w-full h-11 rounded-lg border border-input-border bg-input px-3.5 text-base sm:text-[15px] text-foreground placeholder:text-subtle-foreground transition-colors hover:border-foreground/60 focus:border-foreground focus:outline-none"
                       placeholder="+420 123 456 789"
                       required
                     />
@@ -231,7 +231,7 @@ export function MobilniAplikaceForm() {
                       onChange={(e) =>
                         setFormData({ ...formData, email: e.target.value })
                       }
-                      className="w-full h-11 rounded-lg border border-input-border bg-input px-3.5 text-[15px] text-foreground placeholder:text-subtle-foreground transition-colors hover:border-foreground/60 focus:border-foreground focus:outline-none"
+                      className="w-full h-11 rounded-lg border border-input-border bg-input px-3.5 text-base sm:text-[15px] text-foreground placeholder:text-subtle-foreground transition-colors hover:border-foreground/60 focus:border-foreground focus:outline-none"
                       placeholder="jan@email.cz"
                       required
                     />
@@ -272,7 +272,7 @@ export function MobilniAplikaceForm() {
                         key={type}
                         type="button"
                         onClick={() => setFormData({ ...formData, appType: type })}
-                        className={`px-3 py-2 rounded-lg border text-xs font-medium transition-colors ${
+                        className={`min-h-11 px-3 py-2 rounded-lg border text-[13px] font-medium transition-colors ${
                           formData.appType === type
                             ? 'bg-secondary border-foreground text-foreground'
                             : 'bg-input border-input-border text-muted-foreground hover:border-foreground/60 hover:text-foreground'
@@ -295,7 +295,7 @@ export function MobilniAplikaceForm() {
                         key={feature}
                         type="button"
                         onClick={() => handleFeatureToggle(feature)}
-                        className={`flex items-center px-4 py-2 rounded-lg border text-sm transition-colors ${
+                        className={`flex min-h-11 items-center px-4 py-2 rounded-lg border text-sm transition-colors ${
                           formData.features.includes(feature)
                             ? 'bg-secondary border-foreground text-foreground'
                             : 'bg-input border-input-border text-muted-foreground hover:border-foreground/60 hover:text-foreground'
@@ -327,7 +327,7 @@ export function MobilniAplikaceForm() {
                     onChange={(e) =>
                       setFormData({ ...formData, deadline: e.target.value })
                     }
-                    className="w-full h-11 rounded-lg border border-input-border bg-input px-3.5 text-[15px] text-foreground placeholder:text-subtle-foreground transition-colors hover:border-foreground/60 focus:border-foreground focus:outline-none"
+                    className="w-full h-11 rounded-lg border border-input-border bg-input px-3.5 text-base sm:text-[15px] text-foreground placeholder:text-subtle-foreground transition-colors hover:border-foreground/60 focus:border-foreground focus:outline-none"
                     placeholder="Např. za 3 měsíce, do léta"
                   />
                 </div>
@@ -343,7 +343,7 @@ export function MobilniAplikaceForm() {
                       setFormData({ ...formData, message: e.target.value })
                     }
                     rows={5}
-                    className="w-full h-11 rounded-lg border border-input-border bg-input px-3.5 text-[15px] text-foreground placeholder:text-subtle-foreground transition-colors hover:border-foreground/60 focus:border-foreground focus:outline-none h-auto resize-none py-3 leading-[1.6]"
+                    className="w-full h-11 rounded-lg border border-input-border bg-input px-3.5 text-base sm:text-[15px] text-foreground placeholder:text-subtle-foreground transition-colors hover:border-foreground/60 focus:border-foreground focus:outline-none h-auto resize-none py-3 leading-[1.6]"
                     placeholder="Popište váš nápad na aplikaci, cílovou skupinu, konkurenci"
                     required
                   />

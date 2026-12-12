@@ -31,7 +31,7 @@ export function Navbar() {
     >
       <div className="mx-auto max-w-6xl px-6 lg:px-8">
         <div className="flex h-16 items-center justify-between">
-          <Link to="/" className="flex items-center" aria-label="Denis Řezníček, domovská stránka">
+          <Link to="/" className="flex min-h-11 items-center" aria-label="Denis Řezníček, domovská stránka">
             <Logo height={28} />
           </Link>
 
@@ -69,7 +69,7 @@ export function Navbar() {
 
           {/* Mobile button */}
           <button
-            className="inline-flex h-10 w-10 items-center justify-center rounded-md text-foreground md:hidden"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-md text-foreground md:hidden"
             onClick={() => setIsOpen(!isOpen)}
             aria-expanded={isOpen}
             aria-controls="mobile-menu"
@@ -103,7 +103,7 @@ export function Navbar() {
                   href={href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex h-10 w-10 items-center justify-center rounded-md text-muted-foreground hover:text-foreground"
+                  className="inline-flex h-11 w-11 items-center justify-center rounded-md text-muted-foreground hover:text-foreground"
                   aria-label={`${label} profil`}
                 >
                   <Icon size={18} strokeWidth={1.5} aria-hidden="true" />
