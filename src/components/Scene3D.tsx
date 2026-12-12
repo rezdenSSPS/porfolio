@@ -35,6 +35,15 @@ export function Scene3D({ variant, progressTarget, start = "top 85%", end = "bot
   const latest = useRef(0);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [still, setStill] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+  // Follow the reduced-motion setting live: the scene remounts as a still frame or as animated.
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const onChange = () => setStill(mq.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
 
   // Load and mount when near the viewport
   useEffect(() => {
@@ -45,7 +54,6 @@ export function Scene3D({ variant, progressTarget, start = "top 85%", end = "bot
       return;
     }
     let cancelled = false;
-    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     const io = new IntersectionObserver(
       (entries) => {
@@ -79,16 +87,18 @@ export function Scene3D({ variant, progressTarget, start = "top 85%", end = "bot
       handle.current?.dispose();
       handle.current = null;
     };
-  }, [variant]);
+  }, [variant, still]);
 
   // Scroll drives the scene
   useEffect(() => {
-    const target = progressTarget?.current ?? wrap.current;
+    // Below lg the target (e.g. a vertical list) may run long past the scene; follow the scene itself there.
+    const wide = window.matchMedia("(min-width: 1024px)").matches;
+    const target = (wide ? progressTarget?.current : null) ?? wrap.current;
     if (!target) return;
     const st = ScrollTrigger.create({
       trigger: target,
-      start,
-      end,
+      start: target === wrap.current && progressTarget ? "top 85%" : start,
+      end: target === wrap.current && progressTarget ? "bottom 35%" : end,
       onUpdate: (self) => {
         latest.current = self.progress;
         handle.current?.setProgress(self.progress);
@@ -117,16 +127,15 @@ export function Scene3D({ variant, progressTarget, start = "top 85%", end = "bot
     };
   }, []);
 
-  if (failed) return null;
-
   return (
     <div ref={wrap} aria-hidden="true" className={`relative w-full ${className}`}>
-      <canvas
+      {/* On failure the reserved space stays, so nothing below jumps; only the canvas goes. */}
+      {!failed && <canvas
         ref={canvas}
         // soft fade at the bottom so the contact shadow never ends on a hard edge
         style={{ maskImage: "linear-gradient(to bottom, #000 88%, transparent)" }}
         className={`h-full w-full transition-opacity duration-700 ${ready ? "opacity-100" : "opacity-0"}`}
-      />
+      />}
     </div>
   );
 }
