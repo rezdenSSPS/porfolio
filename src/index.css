@@ -241,3 +241,16 @@ h1, h2, h3 { text-wrap: balance; }
 .will-change-opacity {
   will-change: opacity;
 }
+
+/* Project gallery: the details under the 3D row fade in when the project changes */
+@media (prefers-reduced-motion: no-preference) {
+  .gallery-info {
+    animation: gallery-info-in 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+@keyframes gallery-info-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
