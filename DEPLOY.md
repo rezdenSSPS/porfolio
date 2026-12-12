@@ -1,5 +1,7 @@
 # 🚀 Quick Deploy Guide (Updated for Drizzle)
 
+> ⚠️ **Outdated:** the site now deploys to Railway (see `railway.json`), not Vercel. Never paste real secret values into this file: the repository is public.
+
 ## ⚡ You Only Need to Do 3 Things:
 
 ### 1️⃣ Install Dependencies (30 seconds)
@@ -28,7 +30,7 @@ npm run deploy
 3. Go to **Settings** → **Environment Variables**
 4. Add:
    - **Name**: `CRON_SECRET`
-   - **Value**: `aX8mK2pL9vQ4nR7wE1jH5tY3uF6bC0dG`
+   - **Value**: `<your-generated-secret>`
 5. Click **Save**
 6. **Redeploy**: `npm run deploy`
 
@@ -60,7 +62,7 @@ curl https://your-domain.vercel.app/api/projects
 
 ## 🛠 What's Already Done For You
 
-✅ **CRON_SECRET generated** (already in your .env file: `aX8mK2pL9vQ4nR7wE1jH5tY3uF6bC0dG`)  
+✅ **CRON_SECRET generated** (already in your .env file: `<your-generated-secret>`)  
 ✅ **Drizzle ORM configured** (replaces heavy Prisma)  
 ✅ **Database schema created**  
 ✅ **Keep-warm cron job** (runs every 4 minutes to prevent autosuspend)  
@@ -101,6 +103,6 @@ See `DRIZZLE_MIGRATION.md` for detailed technical information.
 npm install && npm run db:migrate && npm run deploy
 ```
 
-Then add `CRON_SECRET=aX8mK2pL9vQ4nR7wE1jH5tY3uF6bC0dG` to Vercel and redeploy.
+Then add `CRON_SECRET=<your-generated-secret>` to Vercel and redeploy.
 
 That's it! Your database will be warmed every 4 minutes automatically. 🎉
