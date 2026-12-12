@@ -22,6 +22,8 @@
     "db:check": "drizzle-kit check"
   },
   "dependencies": {
+    "@fontsource-variable/fira-code": "^5.3.1",
+    "@fontsource-variable/schibsted-grotesk": "^5.3.1",
     "@hono/node-server": "^1.19.9",
     "dotenv": "^17.2.4",
     "drizzle-orm": "^0.45.1",
