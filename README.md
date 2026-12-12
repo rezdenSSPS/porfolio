@@ -56,9 +56,13 @@ The admin panel is at `http://localhost:5173/admin/login`. See [ADMIN_SETUP.md](
 |---|---|---|
 | `DATABASE_URL` | yes | PostgreSQL connection string |
 | `ADMIN_PASSWORD` | yes | Password for the admin panel |
+| `SESSION_SECRET` | yes (production) | At least 32 random characters; signs admin session tokens |
 | `RESEND_API_KEY` | for email | Resend API key used by the contact and quote forms |
 | `RESEND_FROM` | no | Sender address (defaults to the site owner's address) |
 | `CONTACT_TO` | no | Where form submissions are delivered (defaults to the site owner's address) |
+| `ALLOWED_ORIGINS` | no | Comma-separated CORS origins (defaults to reznicek.xyz and www) |
+| `TRUST_PROXY` | no | Rate limiting uses `X-Real-IP` on Railway automatically; set `false` to always use the socket address |
+| `VITE_GA_MEASUREMENT_ID` | no | Google Analytics id, read at build time |
 | `PORT` | no | API port, default `3001`. Railway sets this automatically. |
 
 ## Scripts
