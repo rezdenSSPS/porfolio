@@ -198,7 +198,7 @@ export function mountLayerStack(canvas: HTMLCanvasElement, opts: { still: boolea
   const scene = new Scene();
   const camera = new PerspectiveCamera(28, 1, 0.1, 50);
   camera.position.set(4.6, 6.6, 6.6);
-  camera.lookAt(0, 0.95, 0);
+  camera.lookAt(0, 0.75, 0);
 
   scene.add(new HemisphereLight(0xffffff, 0xd8cfc0, 2.2));
   const sun = new DirectionalLight(0xffffff, 1.6);
@@ -233,7 +233,7 @@ export function mountLayerStack(canvas: HTMLCanvasElement, opts: { still: boolea
   drawShadow(shadowCtx, palette);
   const shadowTex = new CanvasTexture(shadowCanvas);
   const shadowMat = new MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false });
-  const shadow = new Mesh(new PlaneGeometry(W * 1.9, D * 2.2), shadowMat);
+  const shadow = new Mesh(new PlaneGeometry(W * 1.6, D * 1.8), shadowMat);
   shadow.rotation.x = -Math.PI / 2;
   shadow.position.y = -0.02;
   scene.add(shadow);

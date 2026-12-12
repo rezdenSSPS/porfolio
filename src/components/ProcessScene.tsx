@@ -113,6 +113,8 @@ export function ProcessScene({ progressTarget }: { progressTarget: RefObject<HTM
     <div ref={wrap} aria-hidden="true" className="relative h-72 w-full sm:h-80 lg:h-[24rem]">
       <canvas
         ref={canvas}
+        // soft fade at the bottom so the contact shadow never ends on a hard edge
+        style={{ maskImage: "linear-gradient(to bottom, #000 88%, transparent)" }}
         className={`h-full w-full transition-opacity duration-700 ${ready ? "opacity-100" : "opacity-0"}`}
       />
     </div>
