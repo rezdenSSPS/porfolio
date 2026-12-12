@@ -61,7 +61,7 @@ export function Navbar() {
 
             <Link
               to="/contact"
-              className="ml-3 inline-flex h-9 items-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground transition-[background-color,transform] hover:bg-primary/90 active:scale-[0.98]"
+              className="ml-3 inline-flex h-9 items-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90 btn-press"
             >
               Kontakt
             </Link>

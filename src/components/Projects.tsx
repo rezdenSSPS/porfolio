@@ -46,7 +46,7 @@ export function ProjectCard({ project }: { project: Project }) {
             height={450}
             loading="lazy"
             decoding="async"
-            className="h-full w-full object-cover object-top"
+            className="photo-zoom h-full w-full object-cover object-top"
           />
         ) : (
           <div className="flex h-full w-full items-end p-5">
@@ -71,7 +71,7 @@ export function ProjectCard({ project }: { project: Project }) {
         <div className="mt-auto flex items-center justify-between gap-4 pt-5">
           {project.technologies.length > 0 && (
             <p className="truncate font-mono text-xs text-subtle-foreground" aria-label="Použité technologie">
-              {project.technologies.slice(0, 3).join(" · ")}
+              {project.technologies.slice(0, 3).join(", ")}
               {project.technologies.length > 3 && ` +${project.technologies.length - 3}`}
             </p>
           )}
@@ -147,7 +147,6 @@ export function Projects() {
       <div className="mx-auto max-w-6xl px-6 lg:px-8">
         <SectionHeader
           id="projects-heading"
-          label="Projekty"
           title="Weby a aplikace, které jsem postavil"
           description="Prezentační weby, interní systémy i prototypy. Každý pro konkrétního klienta a jeho provoz."
           action={
@@ -176,7 +175,7 @@ export function Projects() {
         ) : (
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {loading
-              ? Array.from({ length: 3 }).map((_, i) => <ProjectCardSkeleton key={i} />)
+              ? Array.from({ length: HOME_LIMIT }).map((_, i) => <ProjectCardSkeleton key={i} />)
               : shown.map((project) => <ProjectCard key={project.id} project={project} />)}
           </div>
         )}

@@ -267,7 +267,7 @@ export function ProjectDetail() {
                     href={project.websiteUrl!}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="mt-6 inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-primary px-5 text-sm font-medium text-primary-foreground transition-[background-color,transform] hover:bg-primary/90 active:scale-[0.98]"
+                    className="mt-6 inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-primary px-5 text-sm font-medium text-primary-foreground hover:bg-primary/90 btn-press"
                   >
                     Otevřít web
                     <ExternalLink size={16} strokeWidth={1.5} aria-hidden="true" />

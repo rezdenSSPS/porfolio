@@ -1,34 +1,27 @@
-import { Code, Palette, Gauge, Users, Smartphone, LayoutTemplate } from "lucide-react";
 import { SectionHeader } from "./SectionHeader";
 
 const skills = [
   {
-    icon: Code,
     title: "Vývoj webů",
     description: "React, Next.js a TypeScript pro weby, které se dají dál rozvíjet.",
   },
   {
-    icon: Palette,
     title: "UI/UX design",
     description: "Rozhraní, ve kterém se zákazník rychle zorientuje.",
   },
   {
-    icon: Gauge,
     title: "Rychlost a SEO",
     description: "Optimalizace načítání a technické SEO pro lepší pozice ve vyhledávání.",
   },
   {
-    icon: Users,
     title: "Spolupráce",
     description: "Pravidelná komunikace a průběžné ukázky, žádná černá skříňka.",
   },
   {
-    icon: Smartphone,
     title: "Responzivita",
     description: "Weby, které fungují stejně dobře na telefonu jako na monitoru.",
   },
   {
-    icon: LayoutTemplate,
     title: "Napojení na CMS",
     description: "WordPress, Sanity nebo Strapi, abyste si obsah mohli spravovat sami.",
   },
@@ -63,11 +56,8 @@ export function About() {
           <ul className="grid grid-cols-1 content-start gap-x-10 sm:grid-cols-2 lg:pt-10">
             {skills.map((skill) => (
               <li key={skill.title} className="border-t border-border py-6">
-                <div className="flex items-center gap-3">
-                  <skill.icon size={18} strokeWidth={1.5} className="text-subtle-foreground" aria-hidden="true" />
-                  <h3 className="font-medium text-foreground">{skill.title}</h3>
-                </div>
-                <p className="mt-2 pl-[30px] text-sm leading-[1.6] text-muted-foreground">{skill.description}</p>
+                <h3 className="font-medium text-foreground">{skill.title}</h3>
+                <p className="mt-2 text-sm leading-[1.6] text-muted-foreground">{skill.description}</p>
               </li>
             ))}
           </ul>

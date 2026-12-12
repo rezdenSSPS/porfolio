@@ -8,14 +8,14 @@
  * Borders are hairlines (text color at ~10%), depth comes from surface steps.
  */
 :root {
-  --background: #f8f6f2;
+  --background: #f6f5f2;
   --foreground: #1f1b16;
   --card: #ffffff;
   --card-foreground: #1f1b16;
   --popover: #ffffff;
   --popover-foreground: #1f1b16;
   --primary: #1f1b16;
-  --primary-foreground: #f8f6f2;
+  --primary-foreground: #f6f5f2;
   --secondary: #efebe4;
   --secondary-foreground: #1f1b16;
   --muted: #efebe4;
@@ -39,7 +39,7 @@
   --sidebar: #f2efe9;
   --sidebar-foreground: #1f1b16;
   --sidebar-primary: #1f1b16;
-  --sidebar-primary-foreground: #f8f6f2;
+  --sidebar-primary-foreground: #f6f5f2;
   --sidebar-accent: #f2b300;
   --sidebar-accent-foreground: #1f1b16;
   --sidebar-border: rgb(31 27 22 / 0.1);
@@ -212,6 +212,25 @@ button, a, input, textarea {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* Text: no orphans in body copy, balanced headings */
+p { text-wrap: pretty; }
+h1, h2, h3 { text-wrap: balance; }
+
+/*
+ * Micro-interactions (Emil Kowalski's rules): press feedback on every button,
+ * hover motion only on devices that really hover, transform/opacity only.
+ */
+.btn-press {
+  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease, transform 160ms var(--ease);
+}
+.btn-press:active { transform: scale(0.97); }
+.btn-arrow { transition: transform 200ms var(--ease); }
+.photo-zoom { transition: transform 600ms var(--ease); }
+@media (hover: hover) and (pointer: fine) {
+  .btn-press:hover .btn-arrow { transform: translateX(2px); }
+  .group:hover .photo-zoom { transform: scale(1.02); }
 }
 
 /* GPU-accelerated animations */
