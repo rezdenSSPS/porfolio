@@ -9,13 +9,22 @@ interface Bucket {
   resetAt: number
 }
 
-// Railway's edge proxy sets X-Real-IP / X-Forwarded-For to the real client.
-// Fall back to the socket address when running locally.
+// Which address identifies the client. Railway's edge overwrites X-Real-IP
+// with the visitor's IP on every request through the public domain, so it is
+// trusted only when running on Railway (RAILWAY_ENVIRONMENT_ID is set by the
+// platform) or when TRUST_PROXY=true says another sanitising proxy is in front.
+// X-Forwarded-For is never used: Railway does not guarantee its contents.
+// Everywhere else the socket address is used, so a caller cannot pick a fresh
+// rate-limit bucket by sending a made-up header.
+const trustProxyHeader =
+  process.env.TRUST_PROXY === 'true' ||
+  (process.env.TRUST_PROXY !== 'false' && Boolean(process.env.RAILWAY_ENVIRONMENT_ID))
+
 export const getClientIp = (c: Context): string => {
-  const realIp = c.req.header('x-real-ip')?.trim()
-  if (realIp) return realIp
-  const forwarded = c.req.header('x-forwarded-for')?.split(',')[0]?.trim()
-  if (forwarded) return forwarded
+  if (trustProxyHeader) {
+    const realIp = c.req.header('x-real-ip')?.trim()
+    if (realIp) return realIp
+  }
   try {
     return getConnInfo(c).remote.address || 'unknown'
   } catch {
