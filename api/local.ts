@@ -20,6 +20,14 @@ const allowedOrigins = new Set(
       : [...DEFAULT_ORIGINS, ...DEV_ORIGINS]
 )
 
+// Image payload sent by the admin dashboard
+type IncomingImage = {
+  url?: string
+  imageUrl?: string
+  isPrimary?: boolean
+  order?: number
+}
+
 app.use(
   '*',
   cors({
@@ -165,8 +173,9 @@ app.post('/contact', contactLimiter, async (c) => {
     const body = await c.req.json()
     const result = await handleContactForm(body)
     return c.json({ success: true, message: result.message })
-  } catch (error: any) {
-    return c.json({ success: false, error: error.message || 'Unknown error' }, 400)
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'Unknown error'
+    return c.json({ success: false, error: message || 'Unknown error' }, 400)
   }
 })
 
@@ -224,9 +233,10 @@ app.get('/admin/projects', async (c) => {
 // POST /api/admin/projects - Create project
 app.post('/admin/projects', async (c) => {
   const body = await c.req.json()
-  const { title, category, description, websiteUrl, technologies, aiPrompt, status, featured, order, images } = body
+  const { title, category, description, websiteUrl, technologies, aiPrompt, status, featured, order } = body
+  const images = body.images as IncomingImage[] | undefined
 
-  const primaryImage = images?.find((img: any) => img.isPrimary) || images?.[0]
+  const primaryImage = images?.find((img) => img.isPrimary) || images?.[0]
   const imageUrl = primaryImage?.url || primaryImage?.imageUrl || null
 
   const project = await db.insert(schema.projects).values({
@@ -244,10 +254,10 @@ app.post('/admin/projects', async (c) => {
 
   if (images && images.length > 0) {
     const validImages = images
-      .filter((img: any) => img.imageUrl || img.url)
-      .map((img: any, idx: number) => ({
+      .filter((img) => img.imageUrl || img.url)
+      .map((img, idx) => ({
         projectId: project[0].id,
-        imageUrl: img.imageUrl || img.url,
+        imageUrl: (img.imageUrl || img.url)!,
         isPrimary: img.isPrimary || idx === 0,
         order: img.order ?? idx,
       }))
@@ -267,9 +277,10 @@ app.post('/admin/projects', async (c) => {
 app.put('/admin/projects/:id', async (c) => {
   const id = c.req.param('id')
   const body = await c.req.json()
-  const { title, category, description, websiteUrl, technologies, aiPrompt, status, featured, order, images } = body
+  const { title, category, description, websiteUrl, technologies, aiPrompt, status, featured, order } = body
+  const images = body.images as IncomingImage[] | undefined
 
-  const primaryImage = images?.find((img: any) => img.isPrimary) || images?.[0]
+  const primaryImage = images?.find((img) => img.isPrimary) || images?.[0]
   const imageUrl = primaryImage?.url || primaryImage?.imageUrl || null
 
   const project = await db.update(schema.projects)
@@ -298,10 +309,10 @@ app.put('/admin/projects/:id', async (c) => {
     
     if (images.length > 0) {
       const validImages = images
-        .filter((img: any) => img.imageUrl || img.url)
-        .map((img: any, idx: number) => ({
+        .filter((img) => img.imageUrl || img.url)
+        .map((img, idx) => ({
           projectId: id,
-          imageUrl: img.imageUrl || img.url,
+          imageUrl: (img.imageUrl || img.url)!,
           isPrimary: img.isPrimary || idx === 0,
           order: img.order ?? idx,
         }))

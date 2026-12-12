@@ -1,108 +1,53 @@
-# 🚀 Quick Deploy Guide (Updated for Drizzle)
+# Deploying to Railway
 
-> ⚠️ **Outdated:** the site now deploys to Railway (see `railway.json`), not Vercel. Never paste real secret values into this file: the repository is public.
+The whole site runs as one Railway service: the Hono server handles `/api/*` and serves the built React app for every other route. A Railway PostgreSQL database holds projects and uploaded images.
 
-## ⚡ You Only Need to Do 3 Things:
+## How it works
 
-### 1️⃣ Install Dependencies (30 seconds)
+`railway.json` configures the service:
+
+- **Build:** `npm install && npm run build` (Nixpacks, Node 22 from `engines` in `package.json`)
+- **Start:** `npm start`, which runs `api/server.ts`
+- **Restart policy:** on failure, up to 10 retries
+
+On every start the server:
+
+1. Applies any pending migrations from `drizzle/migrations`.
+2. Inserts the initial projects if the `projects` table is empty (it never overwrites existing data).
+3. Serves the API and the files in `dist/`, with an SPA fallback to `index.html`.
+
+So a fresh database needs no manual setup.
+
+## First-time setup
+
+1. Create a Railway project and add a **PostgreSQL** database.
+2. Add a service from this GitHub repository. Railway picks up `railway.json`.
+3. In the service's **Variables**, set:
+   - `DATABASE_URL` – reference the database's variable: `${{Postgres.DATABASE_URL}}`
+   - `ADMIN_PASSWORD` – a strong password for the admin panel
+   - `SESSION_SECRET` – at least 32 random characters (`openssl rand -hex 32`); signs admin session tokens. Without it, admin sessions reset on every restart.
+   - Optional: `ALLOWED_ORIGINS` – comma-separated CORS origins (defaults to `https://reznicek.xyz,https://www.reznicek.xyz`)
+   - `RESEND_API_KEY` – from the Resend dashboard (the sending domain must be verified in Resend)
+   - Optional: `RESEND_FROM`, `CONTACT_TO`
+4. Under **Settings → Networking**, generate a domain or add the custom domain and point DNS at it.
+5. Deploy. Pushing to `master` redeploys automatically.
+
+## Changing the database schema
+
+1. Edit `drizzle/schema.ts`.
+2. Run `npm run db:generate` locally and commit the new files in `drizzle/migrations/`.
+3. Push. The migration runs when the new deploy starts.
+
+## Checking a deploy
+
 ```bash
-npm install
+curl https://<your-domain>/api/projects
 ```
 
-### 2️⃣ Apply Database Migration (10 seconds)
-```bash
-npm run db:migrate
-```
+It should return `{"success":true,"data":[...]}`. If something fails, open the service's **Deployments → Logs** in Railway; migration and seed errors are logged at startup.
 
-### 3️⃣ Deploy to Vercel (1 minute)
-```bash
-npm run deploy
-```
+## Troubleshooting
 
----
-
-## ⚠️ CRITICAL: Add CRON_SECRET to Vercel
-
-**After deploying, you MUST add this environment variable:**
-
-1. Go to https://vercel.com/dashboard
-2. Click your project
-3. Go to **Settings** → **Environment Variables**
-4. Add:
-   - **Name**: `CRON_SECRET`
-   - **Value**: `<your-generated-secret>`
-5. Click **Save**
-6. **Redeploy**: `npm run deploy`
-
----
-
-## ✅ Expected Results
-
-| Metric | Before (Prisma) | After (Drizzle) | Improvement |
-|--------|----------------|-----------------|-------------|
-| Cold Start | 2-3 seconds | ~300ms | **90% faster** |
-| Bundle Size | ~15MB | ~10kb | **99.9% smaller** |
-| TTFB | High | Low | Significant |
-| Connection Errors | Common | None | Fixed |
-
----
-
-## 🔍 Verify It's Working
-
-### Test the API:
-```bash
-curl https://your-domain.vercel.app/api/projects
-```
-
-### Check Vercel Dashboard:
-1. Go to **Functions** tab → Look for **Cold Start** (should be <500ms)
-2. Go to **Cron Jobs** tab → Verify keep-warm runs every 4 minutes
-
----
-
-## 🛠 What's Already Done For You
-
-✅ **CRON_SECRET generated** (already in your .env file: `<your-generated-secret>`)  
-✅ **Drizzle ORM configured** (replaces heavy Prisma)  
-✅ **Database schema created**  
-✅ **Keep-warm cron job** (runs every 4 minutes to prevent autosuspend)  
-✅ **Optimized queries** (no N+1 patterns)  
-✅ **Neon HTTP driver** (no connection pooling issues)  
-
----
-
-## 🆘 Troubleshooting
-
-### Problem: Database migration fails
-**Solution**: 
-- Check your `DATABASE_URL` is correct in Vercel
-- Run: `npm run db:push` (alternative to migrate)
-
-### Problem: API returns 500 errors
-**Solution**: 
-- Check Vercel logs: `vercel logs --production`
-- Make sure all env vars are set in Vercel dashboard
-
-### Problem: Cron job not working
-**Solution**: 
-- Verify `CRON_SECRET` is set in Vercel environment variables
-- Check Vercel Cron Jobs tab for errors
-
----
-
-## 📚 Full Migration Guide
-
-See `DRIZZLE_MIGRATION.md` for detailed technical information.
-
----
-
-## 🎯 Summary
-
-**You literally just need to run:**
-```bash
-npm install && npm run db:migrate && npm run deploy
-```
-
-Then add `CRON_SECRET=<your-generated-secret>` to Vercel and redeploy.
-
-That's it! Your database will be warmed every 4 minutes automatically. 🎉
+- **API returns 500 / "relation does not exist":** migrations failed at startup. Check the logs and that `DATABASE_URL` points at the right database.
+- **Contact form fails:** `RESEND_API_KEY` is missing or the sender domain is not verified in Resend.
+- **Admin login says invalid password:** `ADMIN_PASSWORD` is not set on the service, or the service was not redeployed after setting it.

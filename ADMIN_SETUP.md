@@ -1,67 +1,41 @@
-# Portfolio Admin Panel
+# Admin panel
 
-Full-featured admin panel for managing portfolio projects dynamically.
+The admin panel lets you add, edit, reorder and delete portfolio projects and upload their images.
 
-## Features
+## Access
 
-- Admin Panel with secure login
-- CRUD operations for projects
-- Cloudinary image upload
-- Project status tracking
-- Featured projects
-- Technology tags
+- Production: `https://<your-domain>/admin/login`
+- Local: `http://localhost:5173/admin/login` (with `npm run dev` and `npm run dev:api` running)
 
-## Setup
+Log in with the value of `ADMIN_PASSWORD`. Sessions are signed with `SESSION_SECRET` (set at least 32 random characters in production). Login is limited to 5 attempts per 15 minutes. The session token is kept in the browser's `localStorage` until you log out.
 
-### 1. Environment Variables
+## What you can do
 
-Copy `.env.example` to `.env` and configure:
+- Create, edit and delete projects (title, category, description, website URL, technologies, AI prompt)
+- Set status: `COMPLETED`, `IN_PROGRESS` or `ON_HOLD`
+- Mark projects as featured and set their display order
+- Upload images; the first or primary image is used as the project thumbnail
 
-```env
-DATABASE_URL="postgresql://username:password@host.neon.tech/dbname?sslmode=require"
-CLOUDINARY_CLOUD_NAME="your_cloud_name"
-CLOUDINARY_API_KEY="your_api_key"
-CLOUDINARY_API_SECRET="your_api_secret"
-ADMIN_PASSWORD="your_secure_password"
-SESSION_SECRET="at_least_32_random_characters"
-```
+## Images
 
-### 2. Database Setup
+Uploaded images are stored in the `images` table in Postgres (base64) and served from `/api/images/:id`. Nothing goes to an external image service, so backing up the database backs up the images too.
 
-```bash
-npm run prisma:generate
-npm run prisma:migrate
-```
+## API endpoints
 
-### 3. Running Locally
+Public:
 
-**Terminal 1 - Backend:**
-```bash
-npm run dev:api
-```
+- `GET /api/projects` – list projects
+- `GET /api/projects/:id` – one project with its images
+- `GET /api/images/:id` – an uploaded image
+- `POST /api/contact` – contact and quote forms
 
-**Terminal 2 - Frontend:**
-```bash
-npm run dev
-```
+Admin (require `Authorization: Bearer <token>` from the login response):
 
-### 4. Access Admin Panel
-
-Navigate to: `http://localhost:5173/#/admin/login`
-
-Login with the password from your `.env` file.
-
-## API Endpoints
-
-- `GET /api/projects` - List all projects
-- `GET /api/projects/:id` - Get single project
-- `POST /api/admin/login` - Admin login
-- `GET /api/admin/projects` - List all projects (admin)
-- `POST /api/admin/projects` - Create project
-- `PUT /api/admin/projects/:id` - Update project
-- `DELETE /api/admin/projects/:id` - Delete project
-- `POST /api/admin/upload/images` - Upload images
-
-## Deployment
-
-For Vercel deployment, set environment variables in Vercel dashboard and use Prisma's postinstall hook.
+- `POST /api/admin/login`
+- `GET /api/admin/projects`
+- `POST /api/admin/projects`
+- `PUT /api/admin/projects/:id`
+- `PATCH /api/admin/projects/:id/status`
+- `PATCH /api/admin/projects/:id/featured`
+- `DELETE /api/admin/projects/:id`
+- `POST /api/admin/upload/images`

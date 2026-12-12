@@ -13,8 +13,8 @@ export default defineConfig({
     },
   },
   build: {
-    // Enable source maps for debugging
-    sourcemap: true,
+    // No source maps in production: keeps the original source out of the public bundle
+    sourcemap: false,
     // Optimize chunk splitting for better caching
     rollupOptions: {
       output: {
