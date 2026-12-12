@@ -43,7 +43,7 @@ export function Testimonials() {
   const single = testimonials.length === 1;
 
   return (
-    <section id="testimonials" className="border-t border-border py-24 lg:py-32">
+    <section id="testimonials" className="border-t border-border py-16 sm:py-24 lg:py-32">
       <div className="mx-auto max-w-6xl px-6 lg:px-8">
         <SectionHeader title="Co říkají klienti" />
 

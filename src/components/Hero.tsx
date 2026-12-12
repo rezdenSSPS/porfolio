@@ -64,7 +64,7 @@ export function Hero() {
 
             <h1
               data-hero-title
-              className="mt-6 text-4xl font-medium leading-[1.06] tracking-[-0.03em] text-foreground sm:text-5xl lg:text-[3.75rem]"
+              className="mt-6 text-[clamp(2rem,9vw,2.25rem)] font-medium leading-[1.06] tracking-[-0.03em] text-foreground sm:text-5xl lg:text-[3.75rem]"
             >
               Navrhuji a programuji weby a webové aplikace pro malé firmy
             </h1>
@@ -74,17 +74,17 @@ export function Hero() {
               a TypeScriptu, takže web je rychlý, spolehlivý a dá se dál rozšiřovat.
             </p>
 
-            <div data-hero-fade className="mt-10 flex flex-wrap items-center gap-3">
+            <div data-hero-fade className="mt-10 flex flex-col gap-3 sm:flex-row sm:items-center">
               <Link
                 to="/contact"
-                className="btn-press inline-flex h-12 items-center gap-2 rounded-lg bg-primary px-5 text-[15px] font-medium text-primary-foreground hover:bg-primary/90"
+                className="btn-press inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-primary px-5 text-[15px] font-medium text-primary-foreground hover:bg-primary/90"
               >
                 Zadat poptávku
                 <ArrowRight size={16} strokeWidth={1.5} aria-hidden="true" className="btn-arrow" />
               </Link>
               <Link
                 to="/projects"
-                className="btn-press inline-flex h-12 items-center rounded-lg border border-border bg-card px-5 text-[15px] font-medium text-foreground hover:bg-secondary"
+                className="btn-press inline-flex h-12 items-center justify-center rounded-lg border border-border bg-card px-5 text-[15px] font-medium text-foreground hover:bg-secondary"
               >
                 Zobrazit projekty
               </Link>

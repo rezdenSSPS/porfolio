@@ -69,7 +69,7 @@ export function Contact({ asPage = false }: { asPage?: boolean }) {
   ];
 
   const inputClass =
-    "w-full h-11 rounded-lg border border-input-border bg-input px-3.5 text-[15px] text-foreground placeholder:text-subtle-foreground transition-colors hover:border-foreground/60 focus:border-foreground focus:outline-none focus-visible:outline-none";
+    "w-full h-11 rounded-lg border border-input-border bg-input px-3.5 text-base sm:text-[15px] text-foreground placeholder:text-subtle-foreground transition-colors hover:border-foreground/60 focus:border-foreground focus:outline-none focus-visible:outline-none";
   const labelClass = "mb-2 block text-sm font-medium text-foreground";
 
   return (
@@ -77,7 +77,7 @@ export function Contact({ asPage = false }: { asPage?: boolean }) {
       id="contact"
       className={asPage ? "pt-16" : "border-t border-border"}
     >
-      <div className={`mx-auto max-w-6xl px-6 lg:px-8 ${asPage ? "py-20 lg:py-24" : "py-24 lg:py-32"}`}>
+      <div className={`mx-auto max-w-6xl px-6 lg:px-8 ${asPage ? "py-20 lg:py-24" : "py-16 sm:py-24 lg:py-32"}`}>
         <SectionHeader
           as={asPage ? "h1" : "h2"}
           label="Kontakt"

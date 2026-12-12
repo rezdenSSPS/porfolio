@@ -141,7 +141,7 @@ export function Projects() {
   return (
     <section
       id="projects"
-      className="border-t border-border py-24 lg:py-32"
+      className="border-t border-border py-16 sm:py-24 lg:py-32"
       aria-labelledby="projects-heading"
       aria-busy={loading}
     >
@@ -156,7 +156,7 @@ export function Projects() {
             {projects.length > 0 && (
               <Link
                 to="/projects"
-                className="-mt-6 mb-12 inline-flex items-center gap-2 text-sm font-medium text-foreground hover:text-accent-ink"
+                className="-mt-6 mb-4 inline-flex min-h-11 items-center gap-2 text-sm lg:mb-12 font-medium text-foreground hover:text-accent-ink"
               >
                 Všechny projekty
                 <ArrowRight size={16} strokeWidth={1.5} aria-hidden="true" className="btn-arrow" />
@@ -164,7 +164,7 @@ export function Projects() {
             )}
           </div>
           <div className="mb-8 lg:mb-10">
-            <Scene3D variant="projects" start="top 90%" end="top 30%" className="h-60 sm:h-72 lg:h-80" />
+            <Scene3D variant="projects" start="top 90%" end="top 30%" className="h-52 sm:h-72 lg:h-80" />
           </div>
         </div>
 
@@ -179,7 +179,7 @@ export function Projects() {
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-6 max-sm:[&>*:nth-child(n+4)]:hidden sm:grid-cols-2 lg:grid-cols-3">
             {loading
               ? Array.from({ length: HOME_LIMIT }).map((_, i) => <ProjectCardSkeleton key={i} />)
               : shown.map((project) => <ProjectCard key={project.id} project={project} />)}

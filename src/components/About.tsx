@@ -29,7 +29,7 @@ const skills = [
 
 export function About() {
   return (
-    <section id="about" className="border-t border-border py-24 lg:py-32">
+    <section id="about" className="border-t border-border py-16 sm:py-24 lg:py-32">
       <div className="mx-auto max-w-6xl px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-16 lg:grid-cols-2">
           <div>
