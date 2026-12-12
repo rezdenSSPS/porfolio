@@ -23,6 +23,7 @@ CLOUDINARY_CLOUD_NAME="your_cloud_name"
 CLOUDINARY_API_KEY="your_api_key"
 CLOUDINARY_API_SECRET="your_api_secret"
 ADMIN_PASSWORD="your_secure_password"
+SESSION_SECRET="at_least_32_random_characters"
 ```
 
 ### 2. Database Setup
