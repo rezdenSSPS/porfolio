@@ -1,9 +1,8 @@
-import { motion } from "framer-motion";
-import { Button } from "@/components/ui/button";
-import { Mail, Phone, MapPin, Send, Linkedin, Github } from "lucide-react";
+import { Mail, Phone, MapPin, Linkedin, Github, ArrowRight, Check } from "lucide-react";
 import { useState } from "react";
+import { SectionHeader } from "./SectionHeader";
 
-export function Contact() {
+export function Contact({ asPage = false }: { asPage?: boolean }) {
   const [formData, setFormData] = useState({
     name: "",
     phone: "",
@@ -46,145 +45,100 @@ export function Contact() {
         setFormStatus('error');
         setFormError(result.error || 'Nepodařilo se odeslat zprávu');
       }
-    } catch (error) {
+    } catch {
       setFormStatus('error');
       setFormError('Nepodařilo se odeslat zprávu. Zkuste to prosím znovu.');
     }
   };
 
   const contactInfo = [
-    {
-      icon: Mail,
-      label: "Email",
-      value: "Denis@Reznicek.xyz",
-      href: "mailto:denis@reznicek.xyz",
-      ariaLabel: "Poslat email na Denis@Reznicek.xyz",
-    },
-    {
-      icon: Phone,
-      label: "Telefon",
-      value: "+420 776 523 655",
-      href: "tel:+420776523655",
-      ariaLabel: "Zavolat na +420 776 523 655",
-    },
+    { icon: Mail, label: "Email", value: "denis@reznicek.xyz", href: "mailto:denis@reznicek.xyz" },
+    { icon: Phone, label: "Telefon", value: "+420 776 523 655", href: "tel:+420776523655" },
     {
       icon: MapPin,
       label: "Lokalita",
       value: "Praha, Česká republika",
       href: "https://maps.google.com/?q=Praha,Česká+republika",
-      ariaLabel: "Zobrazit lokaci Praha, Česká republika na mapě",
     },
   ];
 
+  const socials = [
+    { icon: Linkedin, label: "LinkedIn", href: "https://www.linkedin.com/in/denis-řezníček-151b6a3ab" },
+    { icon: Github, label: "GitHub", href: "https://github.com/rezdenSSPS" },
+  ];
+
+  const inputClass =
+    "w-full h-11 rounded-lg border border-input-border bg-input px-3.5 text-[15px] text-foreground placeholder:text-subtle-foreground transition-colors hover:border-foreground/60 focus:border-foreground focus:outline-none focus-visible:outline-none";
+  const labelClass = "mb-2 block text-sm font-medium text-foreground";
+
   return (
-    <section id="contact" className="py-24 bg-background">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Section Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-          className="text-center mb-16"
-        >
-          <p className="text-sm font-semibold tracking-widest text-accent uppercase mb-4">
-            Kontakt
-          </p>
-          <h2 className="text-4xl sm:text-5xl font-bold text-foreground mb-6">
-            Pojďme spolupracovat
-          </h2>
-          <p className="text-muted-foreground max-w-2xl mx-auto text-lg">
-            Máte nápad na projekt nebo potřebujete nový web? 
-            Ozvěte se mi a společně to dáme dohromady.
-          </p>
-        </motion.div>
+    <section
+      id="contact"
+      className={asPage ? "pt-16" : "border-t border-border"}
+    >
+      <div className={`mx-auto max-w-6xl px-6 lg:px-8 ${asPage ? "py-20 lg:py-24" : "py-24 lg:py-32"}`}>
+        <SectionHeader
+          as={asPage ? "h1" : "h2"}
+          label="Kontakt"
+          title="Pojďme spolu něco postavit"
+          description="Máte nápad na projekt nebo potřebujete nový web? Napište mi pár vět a do 24 hodin se vám ozvu."
+        />
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-16">
-          {/* Contact Info */}
-          <motion.div
-            initial={{ opacity: 0, x: -50 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-          >
-            <h3 className="text-2xl font-bold text-foreground mb-8">
-              Kontaktní informace
-            </h3>
+        <div className="grid grid-cols-1 gap-12 lg:grid-cols-[1fr_1.4fr] lg:gap-16">
+          {/* Contact info */}
+          <div>
+            <ul>
+              {contactInfo.map((item) => (
+                <li key={item.label} className="border-t border-border last:border-b">
+                  <a
+                    href={item.href}
+                    target={item.href.startsWith("http") ? "_blank" : undefined}
+                    rel={item.href.startsWith("http") ? "noopener noreferrer" : undefined}
+                    className="group flex items-center gap-4 py-5"
+                  >
+                    <item.icon size={18} strokeWidth={1.5} className="shrink-0 text-subtle-foreground" aria-hidden="true" />
+                    <span className="w-20 shrink-0 text-sm text-muted-foreground">{item.label}</span>
+                    <span className="text-foreground underline-offset-4 group-hover:underline">{item.value}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
 
-            <div className="space-y-6 mb-12">
-              {contactInfo.map((item, index) => (
-                <motion.a
-                  key={item.label}
-                  href={item.href}
-                  initial={{ opacity: 0, x: -20 }}
-                  whileInView={{ opacity: 1, x: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.4, delay: index * 0.1 }}
-                  className="flex items-center p-4 bg-secondary/50 rounded-xl border border-border hover:border-primary/50 transition-all group"
+            <div className="mt-8 flex items-center gap-2">
+              {socials.map(({ icon: Icon, label, href }) => (
+                <a
+                  key={label}
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex h-10 items-center gap-2 rounded-lg border border-border bg-card px-3.5 text-sm text-foreground transition-colors hover:bg-secondary"
                 >
-                  <div className="w-12 h-12 bg-primary/20 rounded-lg flex items-center justify-center mr-4 group-hover:bg-primary/30 transition-colors">
-                    <item.icon className="w-6 h-6 text-accent" />
-                  </div>
-                  <div>
-                    <p className="text-sm text-muted-foreground">{item.label}</p>
-                    <p className="text-foreground font-medium group-hover:text-accent transition-colors">
-                      {item.value}
-                    </p>
-                  </div>
-                </motion.a>
+                  <Icon size={16} strokeWidth={1.5} className="text-subtle-foreground" aria-hidden="true" />
+                  {label}
+                </a>
               ))}
             </div>
+          </div>
 
-            {/* Social Links */}
-            <div>
-              <p className="text-sm text-muted-foreground mb-4">Sledujte mě na</p>
-              <div className="flex space-x-4">
-                <a
-                  href="https://www.linkedin.com/in/denis-řezníček-151b6a3ab"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-12 h-12 bg-secondary/50 rounded-lg flex items-center justify-center border border-border hover:border-primary/50 hover:bg-secondary transition-all group"
-                  aria-label="Navštívit LinkedIn profil"
-                >
-                  <Linkedin className="w-5 h-5 text-muted-foreground group-hover:text-accent transition-colors" aria-hidden="true" />
-                </a>
-                <a
-                  href="https://github.com/rezdenSSPS"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-12 h-12 bg-secondary/50 rounded-lg flex items-center justify-center border border-border hover:border-primary/50 hover:bg-secondary transition-all group"
-                  aria-label="Navštívit GitHub profil"
-                >
-                  <Github className="w-5 h-5 text-muted-foreground group-hover:text-foreground transition-colors" aria-hidden="true" />
-                </a>
-              </div>
-            </div>
-          </motion.div>
-
-          {/* Contact Form */}
-          <motion.div
-            initial={{ opacity: 0, x: 50 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-          >
-            {formStatus === 'success' ? (
-              <div className="bg-green-500/10 border border-green-500/20 rounded-xl p-8 text-center">
-                <div className="w-16 h-16 bg-green-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <Send className="w-8 h-8 text-green-500" />
+          {/* Form */}
+          <div className="rounded-2xl border border-border bg-card p-6 sm:p-8">
+            {formStatus === "success" ? (
+              <div className="py-12 text-center" role="status">
+                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-secondary">
+                  <Check size={20} strokeWidth={1.5} className="text-positive" aria-hidden="true" />
                 </div>
-                <h3 className="text-xl font-bold text-foreground mb-2">Zpráva byla odeslána!</h3>
-                <p className="text-muted-foreground">Děkuji za váš zájem. Ozvu se vám co nejdříve.</p>
+                <h3 className="mt-5 text-xl font-medium text-foreground">Zpráva je odeslaná</h3>
+                <p className="mt-2 text-muted-foreground">Děkuji za zájem. Ozvu se vám do 24 hodin.</p>
                 <button
-                  onClick={() => setFormStatus('idle')}
-                  className="mt-6 text-accent hover:text-accent/80 font-medium"
+                  onClick={() => setFormStatus("idle")}
+                  className="mt-6 text-sm font-medium text-foreground underline underline-offset-4"
                 >
-                  Odeslat další zprávu
+                  Poslat další zprávu
                 </button>
               </div>
             ) : (
-              <form onSubmit={handleSubmit} className="space-y-6">
-                {/* Honeypot – skryté pole proti spam botům. Nezobrazuje se uživatelům. */}
+              <form onSubmit={handleSubmit} className="space-y-5">
+                {/* Honeypot against spam bots. Hidden from people. */}
                 <div className="absolute left-[-9999px]" aria-hidden="true">
                   <label htmlFor="website">Nevyplňujte toto pole</label>
                   <input
@@ -199,127 +153,100 @@ export function Contact() {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-muted-foreground mb-2">
-                    Jméno a příjmení *
-                  </label>
+                  <label htmlFor="contact-name" className={labelClass}>Jméno a příjmení</label>
                   <input
                     type="text"
                     name="name"
                     id="contact-name"
                     autoComplete="name"
                     value={formData.name}
-                    onChange={(e) =>
-                      setFormData({ ...formData, name: e.target.value })
-                    }
-                    className="w-full px-4 py-3 bg-secondary/50 border border-border rounded-lg text-foreground placeholder-muted-foreground focus:outline-none focus:border-primary/50 transition-colors"
+                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                    className={inputClass}
                     placeholder="Jan Novák"
                     required
                   />
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                   <div>
-                    <label className="block text-sm font-medium text-muted-foreground mb-2">
-                      Telefon *
-                    </label>
+                    <label htmlFor="contact-phone" className={labelClass}>Telefon</label>
                     <input
                       type="tel"
                       name="phone"
                       id="contact-phone"
                       autoComplete="tel"
                       value={formData.phone}
-                      onChange={(e) =>
-                        setFormData({ ...formData, phone: e.target.value })
-                      }
-                      className="w-full px-4 py-3 bg-secondary/50 border border-border rounded-lg text-foreground placeholder-muted-foreground focus:outline-none focus:border-primary/50 transition-colors"
-                      placeholder="+420 123 456 789"
+                      onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                      className={inputClass}
+                      placeholder="+420 777 123 456"
                       required
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-muted-foreground mb-2">
-                      Email *
-                    </label>
+                    <label htmlFor="contact-email" className={labelClass}>Email</label>
                     <input
                       type="email"
                       name="email"
                       id="contact-email"
                       autoComplete="email"
                       value={formData.email}
-                      onChange={(e) =>
-                        setFormData({ ...formData, email: e.target.value })
-                      }
-                      className="w-full px-4 py-3 bg-secondary/50 border border-border rounded-lg text-foreground placeholder-muted-foreground focus:outline-none focus:border-primary/50 transition-colors"
-                      placeholder="jan@email.cz"
+                      onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                      className={inputClass}
+                      placeholder="jan@firma.cz"
                       required
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-muted-foreground mb-2">
-                    Předmět
-                  </label>
+                  <label htmlFor="contact-subject" className={labelClass}>Předmět</label>
                   <input
                     type="text"
                     name="subject"
                     id="contact-subject"
                     autoComplete="off"
                     value={formData.subject}
-                    onChange={(e) =>
-                      setFormData({ ...formData, subject: e.target.value })
-                    }
-                    className="w-full px-4 py-3 bg-secondary/50 border border-border rounded-lg text-foreground placeholder-muted-foreground focus:outline-none focus:border-primary/50 transition-colors"
-                    placeholder="O čem je váš projekt?"
+                    onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
+                    className={inputClass}
+                    placeholder="Nový web pro autoservis"
                     required
                   />
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-muted-foreground mb-2">
-                    Zpráva
-                  </label>
+                  <label htmlFor="contact-message" className={labelClass}>Zpráva</label>
                   <textarea
                     name="message"
                     id="contact-message"
                     value={formData.message}
-                    onChange={(e) =>
-                      setFormData({ ...formData, message: e.target.value })
-                    }
+                    onChange={(e) => setFormData({ ...formData, message: e.target.value })}
                     rows={5}
-                    className="w-full px-4 py-3 bg-secondary/50 border border-border rounded-lg text-foreground placeholder-muted-foreground focus:outline-none focus:border-primary/50 transition-colors resize-none"
-                    placeholder="Popište svůj projekt..."
+                    className={`${inputClass} h-auto resize-none py-3 leading-[1.6]`}
+                    placeholder="Co má web umět, do kdy ho potřebujete a jaký máte rozpočet"
                     required
                   />
                 </div>
 
-                {formStatus === 'error' && (
-                  <div className="bg-red-500/10 border border-red-500/20 rounded-xl p-4 text-center">
-                    <p className="text-red-500">{formError}</p>
-                  </div>
+                {formStatus === "error" && (
+                  <p className="rounded-lg border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive" role="alert">
+                    {formError}
+                  </p>
                 )}
 
-                <Button
-                  type="submit"
-                  size="lg"
-                  disabled={formStatus === 'sending'}
-                  className="w-full bg-primary hover:bg-primary/90 text-primary-foreground disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  {formStatus === 'sending' ? (
-                    <>
-                      <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white mr-2"></div>
-                      Odesílám...
-                    </>
-                  ) : (
-                    <>
-                      <Send className="w-5 h-5 mr-2" />
-                      Odeslat zprávu
-                    </>
-                  )}
-                </Button>
+                <div className="flex flex-col-reverse items-start gap-4 pt-1 sm:flex-row sm:items-center sm:justify-between">
+                  <p className="text-xs text-subtle-foreground">Všechna pole jsou povinná</p>
+                  <button
+                    type="submit"
+                    disabled={formStatus === "sending"}
+                    className="inline-flex h-11 items-center gap-2 rounded-lg bg-primary px-5 text-sm font-medium text-primary-foreground transition-[background-color,transform] hover:bg-primary/90 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
+                  >
+                    {formStatus === "sending" ? "Odesílám" : "Odeslat zprávu"}
+                    {formStatus !== "sending" && <ArrowRight size={16} strokeWidth={1.5} aria-hidden="true" />}
+                  </button>
+                </div>
               </form>
             )}
-          </motion.div>
+          </div>
         </div>
       </div>
     </section>

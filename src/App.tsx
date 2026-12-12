@@ -6,7 +6,8 @@ import { Projects } from "@/components/Projects";
 import { About } from "@/components/About";
 import { Process } from "@/components/Process";
 import { Services } from "@/components/Services";
-import { Testimonials } from "@/components/Testimonials";
+// Testimonials are hidden until real client quotes replace the placeholders.
+// import { Testimonials } from "@/components/Testimonials";
 import { Contact } from "@/components/Contact";
 import { Footer } from "@/components/Footer";
 import { ThemeProvider } from "@/components/ThemeProvider";
@@ -28,7 +29,7 @@ const IndividualniProjektForm = lazy(() => import("@/pages/IndividualniProjektFo
 function LoadingFallback() {
   return (
     <div className="min-h-screen flex items-center justify-center">
-      <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-accent"></div>
+      <div className="h-6 w-6 animate-spin rounded-full border-2 border-border border-t-foreground" role="status" aria-label="Načítání" />
     </div>
   );
 }
@@ -48,7 +49,7 @@ function HomePage() {
         <About />
         <Process />
         <Services />
-        <Testimonials />
+        {/* <Testimonials /> */}
         <Contact />
       </main>
       <Footer />
