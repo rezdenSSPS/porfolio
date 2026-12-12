@@ -1,86 +1,80 @@
-# Web Portfolio
+# reznicek.xyz – portfolio
 
-Moderní portfolio webová stránka vytvořená pomocí React, TypeScript, Tailwind CSS a Framer Motion.
+Personal portfolio and quote site for freelance web, mobile and custom development. The public site is in Czech; it has project showcases, service pricing, quote request forms and a password-protected admin panel for managing projects.
 
-## 🚀 Funkce
+## Stack
 
-- **Responzivní design** - Perfektní zobrazení na všech zařízeních
-- **Animace** - Plynulé přechody a efekty pomocí Framer Motion
-- **Jednostránkový layout** - Všechny sekce na jedné stránce s plynulým scrollováním
-- **Tmavý motiv** - Moderní dark theme design
-- **Český jazyk** - Kompletně lokalizováno do češtiny
+- **Frontend:** React 19, TypeScript, Vite 7, Tailwind CSS 4, Framer Motion, React Router
+- **API:** [Hono](https://hono.dev) on Node 22 (`api/`)
+- **Database:** PostgreSQL with [Drizzle ORM](https://orm.drizzle.team) (`drizzle/`)
+- **Images:** stored in Postgres and served from `GET /api/images/:id`
+- **Email:** contact and quote forms send mail through [Resend](https://resend.com)
+- **Hosting:** [Railway](https://railway.com), one service that serves both the API and the built frontend
 
-## 📦 Struktura projektu
+## Project layout
 
 ```
+api/
+  server.ts        # entry point: runs migrations, seeds, mounts the API, serves dist/
+  local.ts         # all /api routes (public + admin)
+  lib/db.ts        # Drizzle + node-postgres connection
+  lib/contact.ts   # contact form handling and Resend emails
+  lib/seedData.ts  # initial projects, inserted only when the DB is empty
+drizzle/
+  schema.ts        # database schema
+  migrations/      # SQL migrations (applied automatically on startup)
+scripts/
+  seed.ts          # manual reseed (wipes all projects first)
 src/
-├── components/
-│   ├── Navbar.tsx      # Navigace
-│   ├── Hero.tsx        # Úvodní sekce
-│   ├── Projects.tsx    # Portfolio projektů
-│   ├── About.tsx       # O mně + dovednosti
-│   ├── Services.tsx    # Služby a ceník
-│   ├── Contact.tsx     # Kontaktní formulář
-│   └── Footer.tsx      # Patička
-├── lib/
-│   ├── utils.ts        # Pomocné funkce
-│   └── data.ts         # Data projektů
-└── App.tsx            # Hlavní komponenta
+  components/      # page sections, admin panel, forms
+  pages/           # route pages, incl. the quote forms (/poptavka/*)
+  lib/             # API client, form schemas, helpers
+public/            # static files, legal pages, sitemap
 ```
 
-## 🎨 AI Prompty pro obrázky projektů
+## Local development
 
-### Projekt 1: E-commerce Platforma
-
-**CZ:** Profesionální produktová fotografie elegantního stříbrného notebooku MacBook Pro na minimalistickém bílém mramorovém stole, obrazovka zobrazuje moderní e-commerce web s čistým bílým rozhraním ukazujícím mřížku produktů módních položek, měkké přirozené osvětlení z okna na levé straně, mělká hloubka ostrosti, teplé ambientní světlo, hrnek s kávou viditelný v rozostřeném pozadí, estetika vysoce kvalitní pracovní stanice, kvalita 4K, fotorealistické
-
-**EN:** Professional product photography of a sleek silver laptop MacBook Pro on a minimalist white marble desk, screen displaying a modern e-commerce website with clean white interface showing product grid of fashion items, soft natural lighting from window on left side, shallow depth of field, warm ambient light, coffee cup visible in blurred background, high-end workspace aesthetic, 4K quality, photorealistic
-
-### Projekt 2: Firemní Web
-
-**CZ:** Detailní záběr MacBooku Air na tmavém dřevěném stole v moderním kancelářském prostředí, obrazovka ukazuje firemní web s tmavým motivem a modrými akcentními barvami obsahující hero sekci s abstraktními technologickými grafikami, dramatické postranní osvětlení vytvářející měkké stíny, sukulentní rostlina a zápisník viditelné vedle notebooku, profesionální styl fotografie pracovního prostoru, bokeh pozadí, ultra ostré detaily
-
-**EN:** Close-up shot of a MacBook Air on dark wooden desk in modern office environment, screen showing corporate website with dark theme and blue accent colors featuring hero section with abstract tech graphics, dramatic side lighting creating soft shadows, succulent plant and notebook visible beside laptop, professional workspace photography style, bokeh background, ultra-sharp details
-
-### Projekt 3: Portfolio Web
-
-**CZ:** Pohled shora na pracovní prostor s MacBookem Pro v centru na betonovém stole, obrazovka zobrazuje fotografické portfolio web s černým pozadím a velkou hero fotografií krajinné fotografie, přirozené denní světlo z velkého okna vytvářející měkké stíny, objektiv fotoaparátu a fotografické tisky rozložené kolem notebooku, atmosféra moderního kreativního studia, minimalistická barevná paleta, profesionální styl komerční fotografie, rozlišení 8K
-
-**EN:** Overhead view of workspace with MacBook Pro centered on concrete desk, screen displaying photography portfolio website with black background and large hero image of landscape photography, natural daylight from large window creating soft shadows, camera lens and photography prints scattered around laptop, modern creative studio atmosphere, minimal color palette, professional commercial photography style, 8K resolution
-
-## 🛠 Technologie
-
-- React 18
-- TypeScript
-- Tailwind CSS
-- Framer Motion
-- Vite
-- Lucide React
-
-## 🚀 Spuštění projektu
+Requirements: Node 22 and a PostgreSQL database (local or a Railway database's public URL).
 
 ```bash
-# Instalace závislostí
 npm install
-
-# Vývojový server
-npm run dev
-
-# Build pro produkci
-npm run build
+cp .env.example .env   # then fill in the values
 ```
 
-## 📝 Personalizace
+Run the API and the frontend in two terminals:
 
-1. **Fotografie**: Nahraďte placeholder obrázek v `Hero.tsx` vlastní fotografií
-2. **Projekty**: Upravte data v `src/lib/data.ts`
-3. **Kontakt**: Aktualizujte kontaktní údaje v `Contact.tsx`
-4. **Ceny**: Upravte ceník v `Services.tsx`
+```bash
+npm run dev:api   # Hono API on http://localhost:3001 (applies migrations and seeds on start)
+npm run dev       # Vite on http://localhost:5173, proxies /api to the API
+```
 
-## 📄 Licence
+The admin panel is at `http://localhost:5173/admin/login`. See [ADMIN_SETUP.md](ADMIN_SETUP.md).
 
-MIT License - volně použitelné pro osobní i komerční účely.
+## Environment variables
 
----
+| Variable | Required | Purpose |
+|---|---|---|
+| `DATABASE_URL` | yes | PostgreSQL connection string |
+| `ADMIN_PASSWORD` | yes | Password for the admin panel |
+| `RESEND_API_KEY` | for email | Resend API key used by the contact and quote forms |
+| `RESEND_FROM` | no | Sender address (defaults to the site owner's address) |
+| `CONTACT_TO` | no | Where form submissions are delivered (defaults to the site owner's address) |
+| `PORT` | no | API port, default `3001`. Railway sets this automatically. |
 
-Vytvořeno s ❤️ v České republice
+## Scripts
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Vite dev server |
+| `npm run dev:api` | API server with migrations and seeding |
+| `npm run build` | Type-check and build the frontend into `dist/` |
+| `npm start` | Production server (API + `dist/`) |
+| `npm run lint` | ESLint |
+| `npm run db:generate` | Generate a new migration after changing `drizzle/schema.ts` |
+| `npm run db:migrate` | Apply migrations manually (the server also does this on start) |
+| `npm run db:studio` | Open Drizzle Studio |
+| `npm run db:seed` | **Deletes all projects** and inserts the initial set again |
+
+## Deployment
+
+The site deploys to Railway. See [DEPLOY.md](DEPLOY.md).

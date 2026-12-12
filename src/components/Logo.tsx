@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { useTheme } from "./ThemeProvider";
+import { useTheme } from "./themeContext";
 
 interface LogoProps {
   className?: string;

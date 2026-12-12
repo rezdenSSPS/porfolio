@@ -73,7 +73,7 @@ function AdminDashboard() {
       } else {
         setError('Failed to fetch projects');
       }
-    } catch (err) {
+    } catch {
       setError('An error occurred while fetching projects');
     } finally {
       setLoading(false);
@@ -117,7 +117,7 @@ function AdminDashboard() {
       const data = await response.json();
       console.log('Upload response:', data);
       if (data.success) {
-        const newImages = data.data.map((img: any, index: number) => ({
+        const newImages = data.data.map((img: { url: string }, index: number) => ({
           id: `temp-${Date.now()}-${index}`,
           imageUrl: img.url,
           isPrimary: uploadedImages.length === 0 && index === 0,
@@ -128,7 +128,7 @@ function AdminDashboard() {
       } else {
         setError(data.message || 'Failed to upload images');
       }
-    } catch (err) {
+    } catch {
       setError('An error occurred while uploading images');
     } finally {
       setUploadingImage(false);
@@ -212,7 +212,7 @@ function AdminDashboard() {
       } else {
         setError(data.message || 'Failed to save project');
       }
-    } catch (err) {
+    } catch {
       setError('An error occurred while saving project');
     }
   };
@@ -254,7 +254,7 @@ function AdminDashboard() {
       } else {
         setError('Failed to delete project');
       }
-    } catch (err) {
+    } catch {
       setError('An error occurred while deleting project');
     }
   };
@@ -277,7 +277,7 @@ function AdminDashboard() {
       } else {
         setError('Failed to update project status');
       }
-    } catch (err) {
+    } catch {
       setError('An error occurred while updating project status');
     }
   };
@@ -300,7 +300,7 @@ function AdminDashboard() {
       } else {
         setError('Failed to update featured status');
       }
-    } catch (err) {
+    } catch {
       setError('An error occurred while updating featured status');
     }
   };
@@ -664,7 +664,7 @@ function AdminDashboard() {
                   <td className="px-6 py-4 whitespace-nowrap">
                     <select
                       value={project.status}
-                      onChange={(e) => handleStatusChange(project.id, e.target.value as any)}
+                      onChange={(e) => handleStatusChange(project.id, e.target.value as Project['status'])}
                       className={`text-sm font-medium px-3 py-1 rounded-full border-0 ${getStatusColor(project.status)}`}
                     >
                       <option value="COMPLETED">Completed</option>

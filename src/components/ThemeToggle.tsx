@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion';
 import { Sun, Moon } from 'lucide-react';
-import { useTheme } from './ThemeProvider';
+import { useTheme } from './themeContext';
 
 export function ThemeToggle() {
   const { theme, toggleTheme } = useTheme();

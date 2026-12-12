@@ -16,20 +16,13 @@ interface Project {
   featured: boolean;
 }
 
-// Helper to optimize Cloudinary URLs (passes through non-Cloudinary URLs such
-// as the DB-served /api/images/:id paths).
-function getOptimizedCloudinaryUrl(url: string, width: number = 600): string {
-  if (!url || !url.includes('cloudinary.com')) return url;
-  return url.replace('/upload/', `/upload/f_auto,q_auto,w_${width}/`);
-}
-
 function ProjectCard({ project }: { project: Project }) {
   const navigate = useNavigate();
 
   const rawImageUrl =
     project.imageUrl || project.images?.[0]?.url || project.images?.[0]?.imageUrl || '';
   const hasImage = rawImageUrl !== '';
-  const displayImage = hasImage ? getOptimizedCloudinaryUrl(rawImageUrl, 600) : '';
+  const displayImage = rawImageUrl;
   const hasWebsite = project.websiteUrl && project.websiteUrl !== '#';
 
   return (
