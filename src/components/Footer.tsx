@@ -11,6 +11,7 @@ const footerLinks = [
   { label: "Audit webu zdarma", href: "/audit-webu" },
   { label: "Kolik vás stojí starý web", href: "/kalkulacka" },
   { label: "Kontakt", href: "/contact" },
+  { label: "Klientská zóna", href: "/klient" },
 ];
 
 const socialLinks = [

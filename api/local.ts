@@ -7,6 +7,7 @@ import { BookingError, createBooking, freeSlots, upcomingBookings } from './lib/
 import { isAuthorized, issueSessionToken, verifyAdminPassword } from './lib/auth.js'
 import { rateLimit } from './lib/rateLimit.js'
 import { AuditError, emailAudit, runAudit } from './lib/audit.js'
+import clientZone from './lib/clientZone.js'
 
 const app = new Hono().basePath('/api')
 
@@ -96,6 +97,9 @@ app.use('*', async (c, next) => {
   }
   await next()
 })
+
+// Client zone: /api/klient/* for clients, /api/admin/clients… behind the admin check above
+app.route('/', clientZone)
 
 app.get('/projects', async (c) => {
   try {

@@ -9,7 +9,7 @@ const SESSION_TTL_MS = 12 * 60 * 60 * 1000 // 12 hours
 
 let fallbackSecret: string | null = null
 
-const getSessionSecret = (): string => {
+export const getSessionSecret = (): string => {
   const configured = process.env.SESSION_SECRET
   if (configured && configured.length >= 32) return configured
 
