@@ -6,6 +6,7 @@ import { handleContactForm } from './lib/contact.js'
 import { BookingError, createBooking, freeSlots, upcomingBookings } from './lib/booking.js'
 import { isAuthorized, issueSessionToken, verifyAdminPassword } from './lib/auth.js'
 import { rateLimit } from './lib/rateLimit.js'
+import { AuditError, emailAudit, runAudit } from './lib/audit.js'
 import clientZone from './lib/clientZone.js'
 
 const app = new Hono().basePath('/api')
@@ -64,6 +65,18 @@ const bookingLimiter = rateLimit({
   windowMs: 60 * 60 * 1000,
   max: 5,
   message: 'Příliš mnoho rezervací. Zkuste to prosím později.',
+})
+
+// Free web audit: each run calls Google PageSpeed (about 20 s), so 6 per hour.
+const auditLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  max: 6,
+  message: 'Za hodinu můžete spustit nejvýš 6 auditů. Zkuste to prosím později.',
+})
+const auditEmailLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  max: 5,
+  message: 'Příliš mnoho e-mailů. Zkuste to prosím později.',
 })
 
 // Every /admin route except login requires a valid signed session token.
@@ -219,6 +232,39 @@ app.post('/booking', bookingLimiter, async (c) => {
     }
     console.error('Booking failed:', error)
     return c.json({ success: false, error: 'Rezervace se nepodařila. Zkuste to prosím znovu.' }, 500)
+  }
+})
+
+// Free mini audit of a website (speed, mobile, SEO)
+app.post('/audit', auditLimiter, async (c) => {
+  const body = await c.req.json().catch(() => ({}))
+  try {
+    const data = await runAudit(body?.url)
+    c.header('Cache-Control', 'no-store')
+    return c.json({ success: true, data })
+  } catch (error) {
+    if (error instanceof AuditError) {
+      return c.json({ success: false, error: error.message }, error.status as 400)
+    }
+    console.error('Audit failed:', error)
+    return c.json({ success: false, error: 'Audit se nepodařil. Zkuste to prosím znovu.' }, 500)
+  }
+})
+
+// Send the audit to the visitor's e-mail (and the lead to the owner)
+app.post('/audit/email', auditEmailLimiter, async (c) => {
+  const body = await c.req.json().catch(() => ({}))
+  // honeypot: bots fill the hidden field; pretend it worked
+  if (body?.website) return c.json({ success: true })
+  try {
+    await emailAudit(body ?? {})
+    return c.json({ success: true })
+  } catch (error) {
+    if (error instanceof AuditError) {
+      return c.json({ success: false, error: error.message }, error.status as 400)
+    }
+    console.error('Audit email failed:', error)
+    return c.json({ success: false, error: 'E-mail se nepodařilo odeslat. Zkuste to prosím znovu.' }, 500)
   }
 })
 

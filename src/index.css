@@ -222,6 +222,46 @@ h1, h2, h3 { text-wrap: balance; }
  * Micro-interactions (Emil Kowalski's rules): press feedback on every button,
  * hover motion only on devices that really hover, transform/opacity only.
  */
+/* sliders in the calculator */
+input[type="range"].range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 1.75rem;
+  background: transparent;
+  cursor: pointer;
+}
+input[type="range"].range::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(to right, var(--accent) var(--fill, 0%), var(--border) var(--fill, 0%));
+}
+input[type="range"].range::-moz-range-track {
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(to right, var(--accent) var(--fill, 0%), var(--border) var(--fill, 0%));
+}
+input[type="range"].range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  margin-top: -8px;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: var(--card);
+  border: 1.5px solid var(--foreground);
+}
+input[type="range"].range::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: var(--card);
+  border: 1.5px solid var(--foreground);
+}
+input[type="range"].range:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--foreground) 40%, transparent);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
 .btn-press {
   transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease, transform 160ms var(--ease);
 }

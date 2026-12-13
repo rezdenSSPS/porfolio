@@ -162,14 +162,14 @@ const icsFor = (b: schema.Booking, forOwner: boolean) => {
   ].join('\r\n')
 }
 
-const emailShell = (title: string, body: string) => `<!DOCTYPE html><html><head><meta charset="utf-8"></head>
+export const emailShell = (title: string, body: string) => `<!DOCTYPE html><html><head><meta charset="utf-8"></head>
 <body style="margin:0;padding:32px 16px;background:#f6f5f2;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;color:#1f1b16;line-height:1.6">
 <div style="max-width:560px;margin:0 auto;background:#fff;border:1px solid #e4dfd7;border-radius:12px;padding:32px">
 <h1 style="margin:0 0 16px;font-size:22px;font-weight:600">${title}</h1>${body}
 <p style="margin:28px 0 0;padding-top:20px;border-top:1px solid #e4dfd7;font-size:14px;color:#5e554a">Denis Řezníček · <a href="https://reznicek.xyz" style="color:#8a5f00">reznicek.xyz</a> · <a href="tel:+420776523655" style="color:#8a5f00">+420 776 523 655</a></p>
 </div></body></html>`
 
-const row = (label: string, value: string) =>
+export const row = (label: string, value: string) =>
   `<tr><td style="padding:6px 16px 6px 0;color:#5e554a;font-size:14px;vertical-align:top;white-space:nowrap">${label}</td><td style="padding:6px 0;font-size:15px">${value}</td></tr>`
 
 export class BookingError extends Error {

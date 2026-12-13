@@ -45,7 +45,9 @@ export type PageVariant =
   | "svc-web" | "svc-app" | "svc-system"
   | "ind-remeslnici" | "ind-gastro" | "ind-e-shopy" | "ind-prezentacni-weby" | "ind-realitni-makleri"
   | "ind-autoservisy" | "ind-doprava-a-kuryri" | "ind-salony-krasy" | "ind-ubytovani";
-export type SceneVariant = BaseVariant | PageVariant;
+/** the free tools: lost-leads calculator and web audit (toolScenes.ts) */
+export type ToolVariant = "leads" | "audit";
+export type SceneVariant = BaseVariant | PageVariant | ToolVariant;
 
 export interface SceneHandle {
   setProgress(p: number): void;
@@ -69,7 +71,7 @@ export interface Palette {
   shadow: string;
 }
 
-function readPalette(): Palette {
+export function readPalette(): Palette {
   const css = getComputedStyle(document.documentElement);
   const v = (name: string) => css.getPropertyValue(name).trim();
   const dark = document.documentElement.classList.contains("dark");
