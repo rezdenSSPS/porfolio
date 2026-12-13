@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { AdminBookings } from './AdminBookings';
 import './AdminDashboard.css';
 
 interface ProjectImage {
@@ -615,6 +616,8 @@ function AdminDashboard() {
             </form>
           </div>
         )}
+
+        <AdminBookings />
 
         {/* Projects Table */}
         <div className="bg-white rounded-xl shadow overflow-hidden">

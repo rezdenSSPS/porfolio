@@ -76,7 +76,7 @@ export function Hero() {
 
             <div data-hero-fade className="mt-10 flex flex-col gap-3 sm:flex-row sm:items-center">
               <Link
-                to="/contact"
+                to="/poptavka"
                 className="btn-press inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-primary px-5 text-[15px] font-medium text-primary-foreground hover:bg-primary/90"
               >
                 Zadat poptávku

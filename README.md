@@ -27,7 +27,7 @@ scripts/
   seed.ts          # manual reseed (wipes all projects first)
 src/
   components/      # page sections, admin panel, forms
-  pages/           # route pages, incl. the quote forms (/poptavka/*)
+  pages/           # route pages, incl. the inquiry wizard (/poptavka) and call booking (/rezervace)
   lib/             # API client, form schemas, helpers
 public/            # static files, legal pages, sitemap
 ```
@@ -59,6 +59,10 @@ The admin panel is at `http://localhost:5173/admin/login`. See [ADMIN_SETUP.md](
 | `RESEND_API_KEY` | for email | Resend API key used by the contact and quote forms |
 | `RESEND_FROM` | no | Sender address (defaults to the site owner's address) |
 | `CONTACT_TO` | no | Where form submissions are delivered (defaults to the site owner's address) |
+| `BOOKING_HOURS` | no | Hours when calls can be booked, Prague time (default `9-17`) |
+| `BOOKING_WEEKDAYS` | no | Bookable weekdays, 1 = Monday (default `1-5`); Czech public holidays are always off |
+| `BOOKING_DAYS` | no | How many days ahead people can book (default `21`) |
+| `BOOKING_LEAD_HOURS` | no | Minimum notice before a call (default `12`) |
 | `PORT` | no | API port, default `3001`. Railway sets this automatically. |
 
 ## Scripts

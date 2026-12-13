@@ -1,4 +1,4 @@
-import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
 import { lazy, Suspense, useEffect } from "react";
 import { Navbar } from "@/components/Navbar";
 import { Hero } from "@/components/Hero";
@@ -21,9 +21,8 @@ const AboutPage = lazy(() => import("@/pages/AboutPage").then(m => ({ default: m
 const ProjectsPage = lazy(() => import("@/pages/ProjectsPage").then(m => ({ default: m.ProjectsPage })));
 const ServicesPage = lazy(() => import("@/pages/ServicesPage").then(m => ({ default: m.ServicesPage })));
 const ContactPage = lazy(() => import("@/pages/ContactPage").then(m => ({ default: m.ContactPage })));
-const WebovaAplikaceForm = lazy(() => import("@/pages/WebovaAplikaceForm").then(m => ({ default: m.WebovaAplikaceForm })));
-const MobilniAplikaceForm = lazy(() => import("@/pages/MobilniAplikaceForm").then(m => ({ default: m.MobilniAplikaceForm })));
-const IndividualniProjektForm = lazy(() => import("@/pages/IndividualniProjektForm").then(m => ({ default: m.IndividualniProjektForm })));
+const InquiryPage = lazy(() => import("@/pages/InquiryPage").then(m => ({ default: m.InquiryPage })));
+const BookingPage = lazy(() => import("@/pages/BookingPage").then(m => ({ default: m.BookingPage })));
 
 function LoadingFallback() {
   return (
@@ -73,9 +72,12 @@ function App() {
             <Route path="/project/:id" element={<ProjectDetail />} />
             <Route path="/admin/login" element={<AdminLogin />} />
             <Route path="/admin" element={<AdminDashboard />} />
-            <Route path="/poptavka/web" element={<WebovaAplikaceForm />} />
-            <Route path="/poptavka/app" element={<MobilniAplikaceForm />} />
-            <Route path="/poptavka/custom" element={<IndividualniProjektForm />} />
+            <Route path="/poptavka" element={<InquiryPage />} />
+            <Route path="/rezervace" element={<BookingPage />} />
+            {/* the three old quote forms now open the wizard at the right type */}
+            <Route path="/poptavka/web" element={<Navigate to="/poptavka?typ=web" replace />} />
+            <Route path="/poptavka/app" element={<Navigate to="/poptavka?typ=app" replace />} />
+            <Route path="/poptavka/custom" element={<Navigate to="/poptavka?typ=system" replace />} />
             </Routes>
           </Suspense>
         </Router>

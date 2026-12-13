@@ -3,6 +3,7 @@ import { cors } from 'hono/cors'
 import { db, schema } from './lib/db.js'
 import { eq, desc, asc, sql } from 'drizzle-orm'
 import { handleContactForm } from './lib/contact.js'
+import { BookingError, createBooking, freeSlots, upcomingBookings } from './lib/booking.js'
 import { isAuthorized, issueSessionToken, verifyAdminPassword } from './lib/auth.js'
 import { rateLimit } from './lib/rateLimit.js'
 
@@ -55,6 +56,13 @@ const contactLimiter = rateLimit({
   windowMs: 60 * 60 * 1000,
   max: 5,
   message: 'Příliš mnoho odeslaných zpráv. Zkuste to prosím později.',
+})
+
+// Call bookings: 5 per hour per visitor.
+const bookingLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  max: 5,
+  message: 'Příliš mnoho rezervací. Zkuste to prosím později.',
 })
 
 // Every /admin route except login requires a valid signed session token.
@@ -171,6 +179,8 @@ app.get('/images/:id', async (c) => {
 app.post('/contact', contactLimiter, async (c) => {
   try {
     const body = await c.req.json()
+    // honeypot: bots fill the hidden field; pretend it worked
+    if (body?.website) return c.json({ success: true, message: 'OK' })
     const result = await handleContactForm(body)
     return c.json({ success: true, message: result.message })
   } catch (error) {
@@ -179,7 +189,50 @@ app.post('/contact', contactLimiter, async (c) => {
   }
 })
 
+// Free 15-minute call slots for the next few weeks
+app.get('/booking/slots', async (c) => {
+  try {
+    const days = await freeSlots()
+    c.header('Cache-Control', 'no-store')
+    return c.json({ success: true, data: { days, minutes: 15 } })
+  } catch (error) {
+    console.error('Error loading slots:', error)
+    return c.json({ success: false, error: 'Nepodařilo se načíst volné termíny.' }, 500)
+  }
+})
+
+// Book a call
+app.post('/booking', bookingLimiter, async (c) => {
+  const body = await c.req.json().catch(() => ({}))
+  // honeypot: bots fill the hidden field; pretend it worked
+  if (body?.website) return c.json({ success: true, data: { when: '' } })
+  try {
+    const data = await createBooking(body)
+    return c.json({ success: true, data })
+  } catch (error) {
+    if (error instanceof BookingError) {
+      return c.json({ success: false, error: error.message }, error.status as 400 | 409)
+    }
+    console.error('Booking failed:', error)
+    return c.json({ success: false, error: 'Rezervace se nepodařila. Zkuste to prosím znovu.' }, 500)
+  }
+})
+
 // === ADMIN ROUTES ===
+
+// GET /api/admin/bookings: upcoming calls
+app.get('/admin/bookings', async (c) => {
+  const data = await upcomingBookings()
+  return c.json({ success: true, data })
+})
+
+// DELETE /api/admin/bookings/:id: cancel a call and free its slot
+app.delete('/admin/bookings/:id', async (c) => {
+  const id = c.req.param('id')
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return c.json({ success: false, error: 'Invalid id' }, 400)
+  await db.delete(schema.bookings).where(eq(schema.bookings.id, id))
+  return c.json({ success: true })
+})
 
 // POST /api/admin/login
 app.post('/admin/login', loginLimiter, async (c) => {

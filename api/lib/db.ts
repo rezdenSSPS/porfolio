@@ -11,6 +11,9 @@ export const getDb = () => {
     poolInstance = new Pool({
       connectionString: process.env.DATABASE_URL!,
     })
+    // An idle client losing its connection (DB restart, network blip) must not
+    // crash the whole server; the pool replaces the client on the next query.
+    poolInstance.on('error', (err) => console.error('Postgres pool error:', err.message))
     dbInstance = drizzle(poolInstance, { schema })
   }
   return dbInstance
