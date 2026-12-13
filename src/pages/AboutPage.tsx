@@ -1,4 +1,6 @@
+import { useRef } from "react";
 import { ArrowRight } from "lucide-react";
+import { usePageReveal } from "@/hooks/usePageReveal";
 import { Link } from "react-router-dom";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
@@ -20,6 +22,8 @@ const sections = [
 ];
 
 export function AboutPage() {
+  const root = useRef<HTMLElement>(null);
+  usePageReveal(root);
   return (
     <>
       <Navbar />
@@ -28,11 +32,11 @@ export function AboutPage() {
         description="Poznejte Denis Řezníčka - web designera a developera s více než 3 lety zkušeností. Specializace na React, Next.js, TypeScript a moderní webové technologie."
         keywords="o mně, Denis Řezníček, web developer, React vývojář, Praha, zkušenosti"
       />
-      <main className="min-h-screen pt-16" role="main">
-        <div className="mx-auto max-w-6xl px-6 py-20 lg:px-8 lg:py-24">
+      <main ref={root} className="min-h-screen pt-16" role="main">
+        <div className="mx-auto max-w-6xl px-6 py-16 sm:py-20 lg:px-8 lg:py-24">
           <div className="grid grid-cols-1 gap-12 lg:grid-cols-[1fr_1.5fr] lg:gap-20">
             <div className="lg:sticky lg:top-28 lg:self-start">
-              <div className="overflow-hidden rounded-2xl border border-border bg-secondary">
+              <div data-reveal-photo className="max-w-[18rem] overflow-hidden rounded-2xl border border-border bg-secondary sm:max-w-sm lg:max-w-none">
                 <img
                   src="/denis.jpg"
                   alt="Denis Řezníček, web designer a developer"
@@ -41,20 +45,20 @@ export function AboutPage() {
                   className="aspect-[3/4] w-full object-cover"
                 />
               </div>
-              <p className="mt-4 text-sm text-muted-foreground">Denis Řezníček, Praha</p>
+              <p data-reveal className="mt-4 text-sm text-muted-foreground">Denis Řezníček, Praha</p>
             </div>
 
             <div>
-              <p className="text-sm text-subtle-foreground">O mně</p>
-              <h1 className="mt-3 text-4xl font-medium leading-[1.1] tracking-[-0.02em] text-foreground sm:text-5xl">
+              <p data-reveal className="text-sm text-subtle-foreground">O mně</p>
+              <h1 data-reveal-title className="mt-3 text-4xl font-medium leading-[1.1] tracking-[-0.02em] text-foreground sm:text-5xl">
                 Jsem Denis a stavím weby, které firmám fungují
               </h1>
-              <p className="mt-6 text-lg leading-[1.6] text-muted-foreground">
+              <p data-reveal className="mt-6 text-lg leading-[1.6] text-muted-foreground">
                 Web designer a developer z Prahy. Navrhuji a programuji weby a webové
                 aplikace na míru, od prvního návrhu po spuštění a další údržbu.
               </p>
 
-              <div className="mt-12">
+              <div data-reveal className="mt-12">
                 {sections.map((section) => (
                   <section key={section.title} className="border-t border-border py-8">
                     <h2 className="text-xl font-medium text-foreground">{section.title}</h2>

@@ -30,7 +30,19 @@ const pad = (n: number) => String(n).padStart(2, "0");
  * The active project's details sit below as normal text and links, so everything works
  * by keyboard and screen reader too. Without WebGL it shows `fallback` (the card grid).
  */
-export function ProjectGallery({ projects, fallback }: { projects: GalleryProject[]; fallback: ReactNode }) {
+export function ProjectGallery({
+  projects,
+  fallback,
+  showIndex = false,
+  headingLevel = "h3",
+}: {
+  /** h2 when the gallery sits right under the page's h1 */
+  headingLevel?: "h2" | "h3";
+  projects: GalleryProject[];
+  fallback: ReactNode;
+  /** List every project under the details; picking one turns the gallery to it. */
+  showIndex?: boolean;
+}) {
   const wrap = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const handle = useRef<GalleryHandle | null>(null);
@@ -106,6 +118,7 @@ export function ProjectGallery({ projects, fallback }: { projects: GalleryProjec
   const p = projects[Math.min(active, n - 1)];
   if (!p) return null;
   const hasWebsite = p.websiteUrl && p.websiteUrl !== "#";
+  const Heading = headingLevel;
 
   return (
     <div
@@ -153,9 +166,9 @@ export function ProjectGallery({ projects, fallback }: { projects: GalleryProjec
 
       <div key={p.id} className="gallery-info mx-auto mt-8 max-w-[38rem] text-center">
         <p className="font-mono text-xs text-subtle-foreground">{p.category}</p>
-        <h3 className="mt-2 text-balance text-2xl font-medium leading-snug tracking-[-0.01em] text-foreground">
+        <Heading className="mt-2 text-balance text-2xl font-medium leading-snug tracking-[-0.01em] text-foreground">
           {p.title}
-        </h3>
+        </Heading>
         <p className="mt-3 line-clamp-4 text-pretty text-[15px] leading-[1.6] text-muted-foreground sm:line-clamp-none">{p.description}</p>
         {p.technologies.length > 0 && (
           <p className="mt-4 font-mono text-xs text-subtle-foreground" aria-label="Použité technologie">
@@ -184,6 +197,35 @@ export function ProjectGallery({ projects, fallback }: { projects: GalleryProjec
           )}
         </div>
       </div>
+      {showIndex && n > 1 && (
+        <nav aria-label="Seznam projektů" className="mt-16 border-t border-border">
+          <ol className="grid grid-cols-1 sm:grid-cols-2 sm:gap-x-8 lg:grid-cols-3">
+            {projects.map((item, i) => (
+              <li key={item.id} className="border-b border-border">
+                <button
+                  type="button"
+                  onClick={() => {
+                    go(i);
+                    wrap.current?.scrollIntoView({ behavior: still ? "auto" : "smooth", block: "center" });
+                  }}
+                  aria-current={i === active ? "true" : undefined}
+                  className={`flex min-h-14 w-full items-baseline gap-4 py-3 text-left transition-colors ${
+                    i === active ? "text-foreground" : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  <span className={`font-mono text-xs tabular-nums ${i === active ? "text-accent-ink" : "text-subtle-foreground"}`}>
+                    {pad(i + 1)}
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block truncate text-[15px] font-medium">{item.title.split(" - ")[0]}</span>
+                    <span className="block truncate text-xs text-subtle-foreground">{item.category}</span>
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      )}
     </div>
   );
 }

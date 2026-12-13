@@ -4,7 +4,9 @@ import { Footer } from "@/components/Footer";
 import { fetchWithCache } from "@/lib/api";
 import { SEO } from "@/components/SEO";
 import { SectionHeader } from "@/components/SectionHeader";
-import { ProjectCard, ProjectCardSkeleton } from "@/components/Projects";
+import { ProjectCard } from "@/components/Projects";
+import { toGalleryProject } from "@/lib/projects";
+import { ProjectGallery } from "@/components/ProjectGallery";
 
 type Project = ComponentProps<typeof ProjectCard>["project"];
 
@@ -43,7 +45,7 @@ export function ProjectsPage() {
         keywords="portfolio, projekty, webová aplikace, React, Next.js, reference, realizace, práce"
       />
       <main className="min-h-screen pt-16" role="main" aria-busy={loading}>
-        <div className="mx-auto max-w-6xl px-6 py-20 lg:px-8 lg:py-24">
+        <div className="mx-auto max-w-6xl px-6 py-16 sm:py-20 lg:px-8 lg:py-24">
           <SectionHeader
             as="h1"
             label="Projekty"
@@ -62,12 +64,25 @@ export function ProjectsPage() {
             <p className="rounded-2xl border border-border bg-card p-8 text-center text-muted-foreground">
               Zatím tu nejsou žádné projekty
             </p>
-          ) : (
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {loading
-                ? Array.from({ length: 6 }).map((_, i) => <ProjectCardSkeleton key={i} />)
-                : projects.map((project) => <ProjectCard key={project.id} project={project} />)}
+          ) : loading ? (
+            <div aria-hidden="true">
+              <div className="flex h-60 items-center justify-center sm:h-[24rem] lg:h-[28rem]">
+                <div className="aspect-[16/10] w-[78%] rounded-2xl bg-secondary sm:w-[52%] lg:w-[44%]" />
+              </div>
+              <div className="mt-6 h-11" />
+              <div className="mx-auto mt-8 h-48 max-w-2xl" />
             </div>
+          ) : (
+            <ProjectGallery
+              showIndex
+              headingLevel="h2"
+              projects={[...projects].sort((a, b) => Number(b.featured) - Number(a.featured)).map(toGalleryProject)}
+              fallback={
+                <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                  {projects.map((project) => <ProjectCard key={project.id} project={project} />)}
+                </div>
+              }
+            />
           )}
         </div>
       </main>
