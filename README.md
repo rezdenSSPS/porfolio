@@ -63,6 +63,7 @@ The admin panel is at `http://localhost:5173/admin/login`. See [ADMIN_SETUP.md](
 | `BOOKING_WEEKDAYS` | no | Bookable weekdays, 1 = Monday (default `1-5`); Czech public holidays are always off |
 | `BOOKING_DAYS` | no | How many days ahead people can book (default `21`) |
 | `BOOKING_LEAD_HOURS` | no | Minimum notice before a call (default `12`) |
+| `SITE_URL` | no | Base URL used in client-zone login links (default `https://reznicek.xyz`) |
 | `PORT` | no | API port, default `3001`. Railway sets this automatically. |
 
 ## Scripts
