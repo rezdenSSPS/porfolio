@@ -9,7 +9,7 @@
   "scripts": {
     "dev": "vite",
     "dev:api": "tsx api/server.ts",
-    "build": "tsc -b && vite build",
+    "build": "tsx scripts/sitemap.ts && tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
     "start": "node --import tsx api/server.ts",

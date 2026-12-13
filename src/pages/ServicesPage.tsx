@@ -3,16 +3,14 @@ import { Footer } from "@/components/Footer";
 import { SEO } from "@/components/SEO";
 import { SectionHeader } from "@/components/SectionHeader";
 import { ServiceCards } from "@/components/Services";
+import { metaForPath } from "@/data/pages";
 
 export function ServicesPage() {
+  const meta = metaForPath("/services")!;
   return (
     <>
       <Navbar />
-      <SEO
-        title="Služby"
-        description="Nabízím tvorbu webových aplikací, mobilních aplikací a individuálních projektů na míru. React, Next.js, TypeScript, iOS, Android. Získejte profesionální webové řešení."
-        keywords="služby, tvorba webů, webová aplikace, mobilní aplikace, individuální projekt, cena, poptávka"
-      />
+      <SEO rawTitle title={meta.title} description={meta.description} ogImage={meta.ogImage} />
       <main className="min-h-screen pt-16" role="main">
         <div className="mx-auto max-w-6xl px-6 py-20 lg:px-8 lg:py-24">
           <SectionHeader
