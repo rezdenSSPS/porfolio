@@ -99,7 +99,7 @@ export const services: ServicePage[] = [
       { q: "Jak dlouho tvorba trvá?", a: "Záleží na rozsahu. Termín domluvíme hned na začátku a je součástí nabídky." },
     ],
     projects: ["Hodinový manžel", "Vojta Tuturil", "Autíčkadíly"],
-    inquiry: "/poptavka/web",
+    inquiry: "/poptavka?typ=web",
     industries: ["remeslnici", "prezentacni-weby", "realitni-makleri", "gastro"],
   },
   {
@@ -136,7 +136,7 @@ export const services: ServicePage[] = [
     ],
     projects: ["Šichtovnice"],
     projectsNote: "Hotovou aplikaci z obchodu zatím v portfoliu nemám. Nejbližší ukázka je webová aplikace se samostatnou verzí pro kurýry.",
-    inquiry: "/poptavka/app",
+    inquiry: "/poptavka?typ=app",
     industries: ["doprava-a-kuryri", "salony-krasy", "gastro"],
   },
   {
@@ -171,7 +171,7 @@ export const services: ServicePage[] = [
       { q: "Kde systém poběží?", a: "Na spolehlivém cloudovém hostingu, přístupný z prohlížeče v počítači i telefonu. Přístupy a data patří vám." },
     ],
     projects: ["Šichtovnice", "Sládek", "JPN Faktury"],
-    inquiry: "/poptavka/custom",
+    inquiry: "/poptavka?typ=system",
     industries: ["doprava-a-kuryri", "gastro", "autoservisy"],
   },
 ];

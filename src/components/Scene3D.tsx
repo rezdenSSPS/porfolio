@@ -21,6 +21,10 @@ interface Props {
   start?: string;
   end?: string;
   className?: string;
+  /** Drive the scene from React instead of scroll (0..1). */
+  progress?: number;
+  /** Scene-specific state, passed to the scene whenever it changes. */
+  data?: unknown;
 }
 
 /**
@@ -28,11 +32,13 @@ interface Props {
  * viewport (all scenes share one chunk), the space is reserved up front so nothing jumps,
  * and with reduced motion it renders a single still frame.
  */
-export function Scene3D({ variant, progressTarget, start = "top 85%", end = "bottom 55%", className = "h-72 sm:h-80 lg:h-[24rem]" }: Props) {
+export function Scene3D({ variant, progressTarget, start = "top 85%", end = "bottom 55%", className = "h-72 sm:h-80 lg:h-[24rem]", progress, data }: Props) {
   const wrap = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const handle = useRef<SceneHandle | null>(null);
-  const latest = useRef(0);
+  const latest = useRef(progress ?? 0);
+  const latestData = useRef(data);
+  const controlled = progress !== undefined;
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
   const [still, setStill] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -64,6 +70,7 @@ export function Scene3D({ variant, progressTarget, start = "top 85%", end = "bot
             if (cancelled || !canvas.current) return;
             handle.current = mountScene(canvas.current, { variant, still });
             handle.current.setProgress(latest.current);
+            if (latestData.current !== undefined) handle.current.setData(latestData.current);
             setReady(true);
           })
           .catch(() => setFailed(true));
@@ -89,8 +96,20 @@ export function Scene3D({ variant, progressTarget, start = "top 85%", end = "bot
     };
   }, [variant, still]);
 
+  // React state drives the scene
+  useEffect(() => {
+    if (progress === undefined) return;
+    latest.current = progress;
+    handle.current?.setProgress(progress);
+  }, [progress]);
+  useEffect(() => {
+    latestData.current = data;
+    if (data !== undefined) handle.current?.setData(data);
+  }, [data]);
+
   // Scroll drives the scene
   useEffect(() => {
+    if (controlled) return;
     // Below lg the target (e.g. a vertical list) may run long past the scene; follow the scene itself there.
     const wide = window.matchMedia("(min-width: 1024px)").matches;
     const target = (wide ? progressTarget?.current : null) ?? wrap.current;
@@ -105,7 +124,7 @@ export function Scene3D({ variant, progressTarget, start = "top 85%", end = "bot
       },
     });
     return () => st.kill();
-  }, [progressTarget, start, end]);
+  }, [progressTarget, start, end, controlled]);
 
   // A gentle tilt toward the mouse, only on devices with a real pointer
   useEffect(() => {

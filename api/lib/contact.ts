@@ -4,16 +4,51 @@ interface ContactFormData {
   email: string;
   subject: string;
   message: string;
+  company?: string;
+  /** Answers from the inquiry wizard, shown as a table in both emails. */
+  details?: { label: string; value: string }[];
+  /** The wizard's price range, e.g. "18 000 – 24 000 Kč". */
+  estimate?: string;
 }
+
+// Keep only well-formed, bounded wizard answers.
+const cleanDetails = (raw: unknown): { label: string; value: string }[] => {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .filter((d): d is { label: string; value: string } =>
+      !!d && typeof d.label === 'string' && typeof d.value === 'string')
+    .slice(0, 20)
+    .map((d) => ({ label: d.label.slice(0, 80), value: d.value.slice(0, 600) }))
+    .filter((d) => d.label && d.value);
+};
+
+const detailsHtml = (data: ContactFormData): string => {
+  const rows = [
+    ...(data.estimate ? [{ label: 'Orientační cena', value: data.estimate }] : []),
+    ...(data.details ?? []),
+  ];
+  if (!rows.length) return '';
+  return `<table style="width:100%;border-collapse:collapse;margin:16px 0">${rows
+    .map((d) => `<tr><td style="padding:8px 12px 8px 0;border-bottom:1px solid #e4dfd7;color:#5e554a;font-size:13px;vertical-align:top;width:40%">${esc(d.label)}</td><td style="padding:8px 0;border-bottom:1px solid #e4dfd7;font-size:15px;color:#1f1b16">${esc(d.value)}</td></tr>`)
+    .join('')}</table>`;
+};
+
+const detailsText = (data: ContactFormData): string => {
+  const rows = [
+    ...(data.estimate ? [`Orientační cena: ${data.estimate}`] : []),
+    ...(data.details ?? []).map((d) => `${d.label}: ${d.value}`),
+  ];
+  return rows.length ? `\n${rows.join('\n')}\n` : '';
+};
 
 // Sender + recipient are configurable; sender must be on a Resend-verified
 // domain (reznicek.xyz is verified via the resend._domainkey DNS records).
-const FROM_ADDRESS = process.env.RESEND_FROM || 'Denis Řezníček <denis@reznicek.xyz>';
-const OWNER_ADDRESS = process.env.CONTACT_TO || 'denis@reznicek.xyz';
+export const FROM_ADDRESS = process.env.RESEND_FROM || 'Denis Řezníček <denis@reznicek.xyz>';
+export const OWNER_ADDRESS = process.env.CONTACT_TO || 'denis@reznicek.xyz';
 const LOGO_URL = 'https://reznicek.xyz/logo-light.png';
 
 // Escape user-supplied values before interpolating into email HTML.
-const esc = (value: string): string =>
+export const esc = (value: string): string =>
   value
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
@@ -32,10 +67,11 @@ interface ResendPayload {
   reply_to?: string;
   // Extra SMTP headers (e.g. List-Unsubscribe) forwarded verbatim by Resend.
   headers?: Record<string, string>;
+  attachments?: { filename: string; content: string; content_type?: string }[];
 }
 
 // Send an email through the Resend HTTP API.
-const sendViaResend = async (payload: ResendPayload): Promise<void> => {
+export const sendViaResend = async (payload: ResendPayload): Promise<void> => {
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) {
     throw new Error('RESEND_API_KEY není nastaven. Nastavte ho v proměnných prostředí.');
@@ -144,6 +180,7 @@ const buildCustomerConfirmation = (data: ContactFormData): string => `
           <div class="content">
             <h2>Dobrý den ${esc(data.name)},</h2>
             <p>Děkuji za Váš zájem a zprávu. Vaši poptávku jsem obdržel a ozvu se Vám co nejdříve, obvykle do 24 hodin.</p>
+            ${detailsHtml(data)}
 
             <div class="contact-section">
               <h3>Přímý kontakt</h3>
@@ -211,6 +248,8 @@ const buildOwnerNotification = (data: ContactFormData): string => `
             <div class="label">Předmět</div>
             <div class="value">${esc(data.subject)}</div>
           </div>
+          ${data.company ? `<div class="field"><div class="label">Firma</div><div class="value">${esc(data.company)}</div></div>` : ''}
+          ${detailsHtml(data) ? `<div class="field">${detailsHtml(data)}</div>` : ''}
           <div class="field">
             <div class="label">Zpráva</div>
             <div class="value">${esc(data.message).replace(/\n/g, '<br>')}</div>
@@ -230,7 +269,7 @@ const buildCustomerConfirmationText = (data: ContactFormData): string =>
   `Dobrý den ${data.name},
 
 děkuji za Váš zájem a zprávu. Vaši poptávku jsem obdržel a ozvu se Vám co nejdříve, obvykle do 24 hodin.
-
+${detailsText(data)}
 Přímý kontakt:
 E-mail: denis@reznicek.xyz
 Telefon: +420 776 523 655
@@ -249,13 +288,25 @@ Jméno a příjmení: ${data.name}
 Telefon: ${data.phone}
 Email: ${data.email}
 Předmět: ${data.subject}
-
+${data.company ? `Firma: ${data.company}\n` : ''}${detailsText(data)}
 Zpráva:
 ${data.message}
 
 Čas odeslání: ${new Date().toLocaleString('cs-CZ')}`;
 
-export const handleContactForm = async (data: ContactFormData) => {
+export const handleContactForm = async (raw: ContactFormData) => {
+  const text = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
+  const data: ContactFormData = {
+    name: text(raw?.name, 200),
+    phone: text(raw?.phone, 50),
+    email: text(raw?.email, 320),
+    subject: text(raw?.subject, 200),
+    message: text(raw?.message, 5000),
+    company: text(raw?.company, 200) || undefined,
+    details: cleanDetails(raw?.details),
+    estimate: text(raw?.estimate, 80) || undefined,
+  };
+
   // Validate required fields
   if (!data.name || !data.phone || !data.email || !data.subject || !data.message) {
     throw new Error('Chybí povinné údaje (jméno, telefon, email, předmět, zpráva)');

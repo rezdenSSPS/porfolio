@@ -11,7 +11,7 @@ const services = [
     features: ["Responzivní design", "React a TypeScript", "Správa obsahu (CMS)", "SEO optimalizace", "Rychlé načítání", "Podpora a údržba"],
     price: "od 8 000 Kč",
     popular: true,
-    link: "/poptavka/web",
+    link: "/poptavka?typ=web",
     page: "/sluzby/weby",
   },
   {
@@ -20,7 +20,7 @@ const services = [
     features: ["iOS a Android", "Nativní výkon", "Offline režim", "Push notifikace", "Integrace API", "Publikování v App Store"],
     price: "od 25 000 Kč",
     popular: false,
-    link: "/poptavka/app",
+    link: "/poptavka?typ=app",
     page: "/sluzby/mobilni-aplikace",
   },
   {
@@ -29,7 +29,7 @@ const services = [
     features: ["Analýza potřeb", "Návrh na míru", "Škálovatelné řešení", "Dlouhodobá spolupráce", "Technická podpora", "Rozšiřování funkcí"],
     price: "Cena na míru",
     popular: false,
-    link: "/poptavka/custom",
+    link: "/poptavka?typ=system",
     page: "/sluzby/interni-systemy",
   },
 ];
@@ -79,7 +79,7 @@ export function ServiceCards() {
                   : "border border-border bg-card text-foreground hover:bg-secondary"
               }`}
             >
-              Zadat poptávku
+              Spočítat cenu
               <ArrowRight size={16} strokeWidth={1.5} aria-hidden="true" className="btn-arrow" />
             </Link>
             <Link

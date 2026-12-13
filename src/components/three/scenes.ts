@@ -6,6 +6,8 @@
  *   projects  three finished sites fan out like a hand of cards
  *   services  a website, a phone and building blocks rise into place
  *   contact   an envelope opens and a letter slides out
+ *   estimate  the inquiry wizard: a project sheet that collects one block per chosen feature
+ *   booking   a tear-off desk calendar and a clock that follow the picked date and time
  *
  * Plain three.js and render-on-demand: a frame is drawn only while something is easing,
  * so an idle page costs nothing.
@@ -13,6 +15,8 @@
 import {
   BoxGeometry,
   BufferGeometry,
+  CircleGeometry,
+  CylinderGeometry,
   CanvasTexture,
   Color,
   DirectionalLight,
@@ -36,7 +40,7 @@ import {
   WebGLRenderer,
 } from "three";
 
-export type BaseVariant = "process" | "projects" | "services" | "contact";
+export type BaseVariant = "process" | "projects" | "services" | "contact" | "estimate" | "booking";
 export type PageVariant =
   | "svc-web" | "svc-app" | "svc-system"
   | "ind-remeslnici" | "ind-gastro" | "ind-e-shopy" | "ind-prezentacni-weby" | "ind-realitni-makleri"
@@ -46,6 +50,8 @@ export type SceneVariant = BaseVariant | PageVariant;
 export interface SceneHandle {
   setProgress(p: number): void;
   setPointer(x: number, y: number): void;
+  /** Scene-specific state from React (the wizard's answers, the picked slot). */
+  setData(data: unknown): void;
   refreshTheme(): void;
   resize(): void;
   dispose(): void;
@@ -288,7 +294,10 @@ export const seg = (p: number, a: number, b: number) => clamp01((p - a) / (b - a
 export interface Built {
   root: Group;
   camera: { pos: [number, number, number]; look: [number, number, number]; fov: number; zoom: number };
-  layout(p: number, tilt: { x: number; y: number }): void;
+  /** Returns true while it still has its own easing to finish. */
+  layout(p: number, tilt: { x: number; y: number }): boolean | void;
+  update?(data: unknown): void;
+  theme?(p: Palette): void;
   /** extra light from the camera side, for faces that stand upright */
   frontLight?: number;
   shadow?: { size: [number, number]; y: number };
@@ -302,6 +311,7 @@ export interface Kit {
   /** a solid in the ink colour (follows the theme) */
   inkMat(): MeshStandardMaterial;
   track<T extends BufferGeometry>(g: T): T;
+  material<T extends Material>(m: T): T;
 }
 
 function buildProcess(k: Kit): Built {
@@ -459,11 +469,300 @@ function buildContact(k: Kit): Built {
   };
 }
 
+/* ---------- estimate: the inquiry wizard ---------- */
+
+export type EstimateKind = "web" | "eshop" | "app" | "system";
+export interface EstimateData {
+  kind: EstimateKind | null;
+  /** chosen features, 0..9 */
+  blocks: number;
+  /** scope multiplier step, 0..3 */
+  size: number;
+  /** wizard step, 0..1 */
+  step: number;
+}
+
+function buildEstimate(k: Kit): Built {
+  const root = new Group();
+  let kind: EstimateKind | null = null;
+  const drawFor = (kd: EstimateKind | null) =>
+    kd === "eshop" ? drawSite("listing") : kd === "system" ? drawSite("table") : kd === "app" ? drawPhone : kd === "web" ? drawSite("hero") : drawStep(0);
+  const face = k.face(960, 640, drawFor(null));
+  const sheetEdge = k.edgeMat();
+  const sheet = new Mesh(k.track(slab(2.6, 1.7, 0.05, 0.1)), [k.faceMat(face), sheetEdge]);
+  root.add(sheet);
+  // a second, third and fourth sheet below for a bigger scope
+  const under = [0, 1, 2].map(() => {
+    const m = new Mesh(sheet.geometry, [k.faceMat(k.face(64, 64, (c, p, w, h) => page(c, p, w, h))), k.edgeMat()]);
+    root.add(m);
+    return m;
+  });
+  const cube = k.track(new BoxGeometry(0.34, 0.34, 0.34));
+  const plain = k.edgeMat();
+  const amber = k.edgeMat();
+  const spots = [
+    [-0.85, 0.45], [-0.42, 0.45], [0.01, 0.45], [0.44, 0.45], [0.87, 0.45],
+    [-0.64, 0.45, 1], [-0.21, 0.45, 1], [0.22, 0.45, 1], [0.65, 0.45, 1],
+  ];
+  const blocks = spots.map(([x, z, layer], i) => {
+    const m = new Mesh(cube, i % 4 === 3 ? amber : plain);
+    m.userData = { x, z: z + (layer ? -0.02 : 0), y: layer ? 0.34 : 0, shown: 0, target: 0 };
+    m.visible = false;
+    root.add(m);
+    return m;
+  });
+  let size = 0, sizeShown = 0;
+  return {
+    root,
+    camera: { pos: [3.6, 5.2, 6.6], look: [0, 0.35, 0], fov: 28, zoom: 1.45 },
+    frontLight: 0.5,
+    shadow: { size: [5.2, 3.8], y: -0.02 },
+    update(d) {
+      const data = d as EstimateData;
+      if (data.kind !== kind) {
+        kind = data.kind;
+        face.draw = drawFor(kind);
+        face.paint(readPalette());
+      }
+      blocks.forEach((b, i) => (b.userData.target = i < data.blocks ? 1 : 0));
+      size = data.size;
+    },
+    layout(p, tilt) {
+      let moving = false;
+      sizeShown += (size - sizeShown) * 0.14;
+      if (Math.abs(size - sizeShown) > 0.002) moving = true;
+      const lift = 0.16 * sizeShown;
+      under.forEach((m, i) => {
+        const t = clamp01(sizeShown - i);
+        m.visible = t > 0.01;
+        m.position.y = lift - (i + 1) * 0.16 * t;
+        m.scale.setScalar(0.96 + 0.04 * t);
+      });
+      sheet.position.y = lift;
+      k.accentEdge(sheetEdge, kind ? 1 : 0);
+      blocks.forEach((b) => {
+        const u = b.userData;
+        u.shown += (u.target - u.shown) * 0.16;
+        if (Math.abs(u.target - u.shown) > 0.002) moving = true;
+        const t = ease(clamp01(u.shown));
+        b.visible = u.shown > 0.01;
+        b.position.set(u.x, lift + 0.05 + 0.17 + u.y + (1 - t) * 1.1, u.z);
+        b.scale.setScalar(0.5 + 0.5 * t);
+      });
+      k.accentEdge(amber, 1);
+      root.rotation.y = -0.22 + tilt.x * 0.2 + ease(p) * 0.12;
+      root.rotation.x = tilt.y * 0.06;
+      return moving;
+    },
+  };
+}
+
+/* ---------- booking: desk calendar + clock ---------- */
+
+export interface BookingData {
+  /** ISO instant of the picked slot, or the picked day at noon, or null */
+  date: string | null;
+  /** whether a time is chosen (the clock hands follow it) */
+  hasTime: boolean;
+  confirmed: boolean;
+}
+
+const MONTHS = ["leden", "únor", "březen", "duben", "květen", "červen", "červenec", "srpen", "září", "říjen", "listopad", "prosinec"];
+const WEEKDAYS = ["neděle", "pondělí", "úterý", "středa", "čtvrtek", "pátek", "sobota"];
+
+function pragueDate(iso: string) {
+  const d = new Date(iso);
+  const f = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Prague", year: "numeric", month: "numeric", day: "numeric", weekday: "short", hour: "numeric", minute: "numeric", hourCycle: "h23" });
+  const p = Object.fromEntries(f.formatToParts(d).map((x) => [x.type, x.value]));
+  const wd = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(p.weekday);
+  return { day: +p.day, month: +p.month - 1, weekday: wd, h: +p.hour, m: +p.minute };
+}
+
+function drawCalendarSheet(iso: string | null, confirmed: boolean) {
+  return (c: Ctx, p: Palette, w: number, h: number) => {
+    page(c, p, w, h);
+    // binding strip with rings
+    rr(c, 0, 0, w, h * 0.2, 0, p.accent);
+    for (let i = 0; i < 6; i++) rr(c, w * (0.14 + i * 0.145) - 9, h * 0.07, 18, h * 0.07, 9, p.paper);
+    c.textAlign = "center";
+    c.textBaseline = "alphabetic";
+    if (!iso) {
+      c.fillStyle = p.line;
+      c.font = "500 300px 'Geist Variable', system-ui, sans-serif";
+      c.fillText("?", w / 2, h * 0.78);
+      return;
+    }
+    const d = pragueDate(iso);
+    c.fillStyle = p.muted;
+    c.font = "500 54px 'Geist Variable', system-ui, sans-serif";
+    c.fillText(WEEKDAYS[d.weekday], w / 2, h * 0.33);
+    c.fillStyle = p.ink;
+    c.font = "500 300px 'Geist Variable', system-ui, sans-serif";
+    c.fillText(String(d.day), w / 2, h * 0.74);
+    c.fillStyle = p.muted;
+    c.font = "500 50px 'Geist Variable', system-ui, sans-serif";
+    c.fillText(MONTHS[d.month], w / 2, h * 0.88);
+    if (confirmed) {
+      c.strokeStyle = p.positive;
+      c.lineWidth = 18;
+      c.lineCap = "round";
+      c.beginPath();
+      c.moveTo(w * 0.73, h * 0.36); c.lineTo(w * 0.79, h * 0.42); c.lineTo(w * 0.9, h * 0.28);
+      c.stroke();
+    }
+  };
+}
+
+function drawClockFace(c: Ctx, p: Palette, w: number) {
+  c.fillStyle = p.paper;
+  c.beginPath(); c.arc(w / 2, w / 2, w / 2, 0, Math.PI * 2); c.fill();
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * Math.PI * 2;
+    const r1 = w * (i % 3 ? 0.4 : 0.36), r2 = w * 0.45;
+    c.strokeStyle = i % 3 ? p.line : p.muted;
+    c.lineWidth = i % 3 ? 5 : 9;
+    c.lineCap = "round";
+    c.beginPath();
+    c.moveTo(w / 2 + Math.sin(a) * r1, w / 2 - Math.cos(a) * r1);
+    c.lineTo(w / 2 + Math.sin(a) * r2, w / 2 - Math.cos(a) * r2);
+    c.stroke();
+  }
+}
+
+function buildBooking(k: Kit): Built {
+  const root = new Group();
+  const W = 1.7, D = 1.9;
+  // the pad: a stack of sheets lying on a slanted stand
+  const pad = new Group();
+  pad.position.set(-0.55, 0, 0);
+  root.add(pad);
+  const base = new Mesh(k.track(slab(W, D, 0.22, 0.08)), [k.faceMat(k.face(64, 64, (c, p, w, h) => page(c, p, w, h))), k.edgeMat()]);
+  pad.add(base);
+  let iso: string | null = null;
+  let confirmed = false;
+  const topFace = k.face(600, 670, drawCalendarSheet(null, false));
+  const topEdge = k.edgeMat();
+  const sheetGeo = k.track(slab(W, D, 0.012, 0.08));
+  const top = new Mesh(sheetGeo, [k.faceMat(topFace), topEdge]);
+  top.position.y = 0.222;
+  pad.add(top);
+  // the sheet being torn off: hinged at the far (binding) edge
+  const flipFace = k.face(600, 670, drawCalendarSheet(null, false));
+  const flipMat = k.faceMat(flipFace);
+  flipMat.transparent = true;
+  const flipEdge = k.edgeMat();
+  flipEdge.transparent = true;
+  const flip = new Mesh(sheetGeo, [flipMat, flipEdge]);
+  flip.position.set(0, 0, D / 2);
+  const hinge = new Group();
+  hinge.position.set(0, 0.236, -D / 2);
+  hinge.add(flip);
+  hinge.visible = false;
+  pad.add(hinge);
+  let flipT = 1;
+
+  // the clock: a short cylinder with a paper face and two hands
+  const clock = new Group();
+  clock.position.set(1.05, 0, 0.35);
+  root.add(clock);
+  const R = 0.62;
+  const body = new Mesh(k.track(new CylinderGeometry(R, R, 0.16, 48)), k.edgeMat());
+  body.position.y = 0.08;
+  clock.add(body);
+  const faceGeo = k.track(new CircleGeometry(R * 0.94, 48));
+  faceGeo.rotateX(-Math.PI / 2);
+  const dial = new Mesh(faceGeo, k.faceMat(k.face(256, 256, (c, p, w) => drawClockFace(c, p, w))));
+  dial.position.y = 0.162;
+  clock.add(dial);
+  const handMat = k.material(new MeshStandardMaterial({ color: 0x222222, roughness: 0.6 }));
+  const handGeo = (len: number, wd: number) => {
+    const g = k.track(new BoxGeometry(wd, 0.02, len));
+    g.translate(0, 0, -len / 2 + 0.05);
+    return g;
+  };
+  const hourHand = new Mesh(handGeo(R * 0.5, 0.06), handMat);
+  const minHand = new Mesh(handGeo(R * 0.78, 0.04), handMat);
+  hourHand.position.y = 0.18;
+  minHand.position.y = 0.2;
+  const pinMat = k.edgeMat();
+  const pin = new Mesh(k.track(new CylinderGeometry(0.05, 0.05, 0.06, 20)), pinMat);
+  pin.position.y = 0.2;
+  clock.add(hourHand, minHand, pin);
+  // hands rest at 10:10 until a time is picked
+  let handTarget = 10 * 60 + 10, handShown = handTarget;
+  let hasTime = false;
+
+  handMat.color.set(readPalette().ink);
+
+  return {
+    root,
+    camera: { pos: [2.6, 5.4, 6.2], look: [0.2, 0.3, 0], fov: 28, zoom: 1.35 },
+    frontLight: 0.55,
+    shadow: { size: [5, 3.6], y: -0.02 },
+    theme(p) {
+      handMat.color.set(p.ink);
+    },
+    update(d) {
+      const data = d as BookingData;
+      const dayKey = (x: string | null) => (x ? new Date(x).toDateString() : "");
+      if (dayKey(data.date) !== dayKey(iso)) {
+        // tear the old sheet off, show the new date underneath
+        flipFace.draw = drawCalendarSheet(iso, false);
+        flipFace.paint(readPalette());
+        flipT = 0;
+        hinge.visible = true;
+      }
+      if (dayKey(data.date) !== dayKey(iso) || data.confirmed !== confirmed) {
+        topFace.draw = drawCalendarSheet(data.date, data.confirmed);
+        topFace.paint(readPalette());
+      }
+      iso = data.date;
+      confirmed = data.confirmed;
+      hasTime = data.hasTime;
+      if (iso && hasTime) {
+        const t = pragueDate(iso);
+        let target = t.h * 60 + t.m;
+        // turn forward or backward, whichever is shorter on a 12-hour dial
+        while (target - handShown > 360) target -= 720;
+        while (handShown - target > 360) target += 720;
+        handTarget = target;
+      }
+    },
+    layout(p, tilt) {
+      let moving = false;
+      if (flipT < 1) {
+        flipT = Math.min(1, flipT + 0.035);
+        moving = true;
+        const e = ease(flipT);
+        hinge.rotation.x = -Math.PI * 0.85 * e;
+        hinge.position.y = 0.236 + e * 0.3;
+        flipMat.opacity = flipEdge.opacity = 1 - seg(flipT, 0.55, 1);
+        if (flipT >= 1) hinge.visible = false;
+      }
+      handShown += (handTarget - handShown) * 0.1;
+      if (Math.abs(handTarget - handShown) > 0.05) moving = true;
+      minHand.rotation.y = -((handShown % 60) / 60) * Math.PI * 2;
+      hourHand.rotation.y = -((handShown / 60) % 12 / 12) * Math.PI * 2;
+      k.accentEdge(topEdge, iso ? 1 : 0);
+      k.accentEdge(pinMat, 1);
+      const e = ease(p);
+      pad.rotation.x = 0;
+      pad.rotation.y = 0.12;
+      clock.position.y = -0.4 * (1 - e);
+      root.rotation.y = -0.15 + tilt.x * 0.2;
+      root.rotation.x = tilt.y * 0.06;
+      return moving;
+    },
+  };
+}
+
 const builders: Partial<Record<SceneVariant, (k: Kit) => Built>> = {
   process: buildProcess,
   projects: buildProjects,
   services: buildServices,
   contact: buildContact,
+  estimate: buildEstimate,
+  booking: buildBooking,
 };
 
 /** More scenes (the service and industry pages) register here, so this file stays the shared kit. */
@@ -528,6 +827,10 @@ export function mountScene(canvas: HTMLCanvasElement, opts: { variant: SceneVari
       geometries.push(g);
       return g;
     },
+    material(m) {
+      materials.push(m);
+      return m;
+    },
   };
 
   const build = builders[opts.variant] ?? buildServices;
@@ -567,8 +870,9 @@ export function mountScene(canvas: HTMLCanvasElement, opts: { variant: SceneVari
   let raf = 0;
   let disposed = false;
 
+  let busy = false;
   const draw = () => {
-    built.layout(shown, tilt);
+    busy = !!built.layout(shown, tilt);
     renderer.render(scene, camera);
   };
 
@@ -579,7 +883,7 @@ export function mountScene(canvas: HTMLCanvasElement, opts: { variant: SceneVari
     tilt.x += (pointer.x - tilt.x) * 0.08;
     tilt.y += (pointer.y - tilt.y) * 0.08;
     draw();
-    if (Math.abs(progress - shown) > 0.0005 || Math.abs(pointer.x - tilt.x) > 0.0005 || Math.abs(pointer.y - tilt.y) > 0.0005)
+    if (busy || Math.abs(progress - shown) > 0.0005 || Math.abs(pointer.x - tilt.x) > 0.0005 || Math.abs(pointer.y - tilt.y) > 0.0005)
       raf = requestAnimationFrame(frame);
   }
   const kick = () => {
@@ -604,6 +908,7 @@ export function mountScene(canvas: HTMLCanvasElement, opts: { variant: SceneVari
     faces.forEach((f) => f.paint(palette));
     shadowFace?.paint(palette);
     edges.forEach((e) => e.m.color.copy(base).lerp(accent, e.amount));
+    built.theme?.(palette);
     inks.forEach((m) => m.color.set(palette.ink));
     draw();
   }
@@ -616,6 +921,14 @@ export function mountScene(canvas: HTMLCanvasElement, opts: { variant: SceneVari
       if (opts.still) return;
       progress = clamp01(p);
       kick();
+    },
+    setData(data) {
+      built.update?.(data);
+      if (opts.still) {
+        // no easing with reduced motion: jump straight to the end state
+        for (let i = 0; i < 200 && built.layout(shown, tilt); i++);
+        draw();
+      } else kick();
     },
     setPointer(x, y) {
       if (opts.still) return;

@@ -15,6 +15,13 @@
       "when": 1787056772714,
       "tag": "0001_add_images_table",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797119781469,
+      "tag": "0002_add_bookings",
+      "breakpoints": true
     }
   ]
 }

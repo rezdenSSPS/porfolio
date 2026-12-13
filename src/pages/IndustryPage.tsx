@@ -18,6 +18,8 @@ export function IndustryPage() {
   const meta = metaForPath(`/obory/${ind.slug}`)!;
   const main = serviceBySlug(ind.services[0])!;
   const others = industries.filter((o) => o.slug !== ind.slug);
+  // the wizard opens at the right project type and carries the industry into the email
+  const inquiry = `/poptavka?typ=${ind.slug === "e-shopy" ? "eshop" : new URLSearchParams(main.inquiry.split("?")[1]).get("typ") ?? "web"}&obor=${encodeURIComponent(ind.name)}`;
 
   return (
     <>
@@ -33,7 +35,7 @@ export function IndustryPage() {
               </h1>
               <p className="mt-5 max-w-xl text-lg leading-[1.6] text-muted-foreground">{ind.intro}</p>
               <div className="mt-8 flex flex-wrap gap-3">
-                <Link to={main.inquiry} className={btnPrimary}>
+                <Link to={inquiry} className={btnPrimary}>
                   Zadat poptávku
                   <ArrowRight size={16} strokeWidth={1.5} aria-hidden="true" className="btn-arrow" />
                 </Link>
@@ -112,7 +114,7 @@ export function IndustryPage() {
         <ClosingCta
           title="Řekněte mi, jak to máte vy"
           text="Krátký hovor stačí. Do 24 hodin se vám ozvu s orientační cenou."
-          to={main.inquiry}
+          to={inquiry}
           label="Zadat poptávku"
         />
       </main>

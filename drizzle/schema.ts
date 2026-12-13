@@ -7,7 +7,8 @@ import {
   integer, 
   timestamp, 
   pgEnum,
-  index
+  index,
+  uniqueIndex
 } from 'drizzle-orm/pg-core'
 import { relations } from 'drizzle-orm'
 
@@ -69,6 +70,21 @@ export const projectImages = pgTable('project_images', {
   projectIdIdx: index('project_images_project_id_idx').on(table.projectId),
 }))
 
+// 15-minute calls booked on the site. One row per taken slot: the unique index
+// on start_at is what stops two people booking the same time.
+export const bookings = pgTable('bookings', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  startAt: timestamp('start_at', { withTimezone: true }).notNull(),
+  name: varchar('name', { length: 200 }).notNull(),
+  email: varchar('email', { length: 320 }).notNull(),
+  phone: varchar('phone', { length: 50 }).notNull(),
+  channel: varchar('channel', { length: 20 }).notNull().default('phone'),
+  topic: text('topic').notNull().default(''),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+}, (table) => ({
+  startAtIdx: uniqueIndex('bookings_start_at_idx').on(table.startAt),
+}))
+
 // Define relations
 export const projectsRelations = relations(projects, ({ many }) => ({
   images: many(projectImages),
@@ -88,3 +104,5 @@ export type ProjectImage = typeof projectImages.$inferSelect
 export type NewProjectImage = typeof projectImages.$inferInsert
 export type Image = typeof images.$inferSelect
 export type NewImage = typeof images.$inferInsert
+export type Booking = typeof bookings.$inferSelect
+export type NewBooking = typeof bookings.$inferInsert

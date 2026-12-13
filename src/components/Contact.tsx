@@ -1,5 +1,6 @@
 import { Mail, Phone, MapPin, Linkedin, Github, ArrowRight, Check } from "lucide-react";
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { SectionHeader } from "./SectionHeader";
 import { Scene3D } from "./Scene3D";
 
@@ -119,6 +120,23 @@ export function Contact({ asPage = false }: { asPage?: boolean }) {
                 </a>
               ))}
             </div>
+
+            <ul className="mt-10 border-t border-border">
+              {[
+                { to: "/rezervace", title: "Rezervovat 15minutový hovor", text: "Vyberte si čas, zavolám vám" },
+                { to: "/poptavka", title: "Spočítat orientační cenu", text: "Pět otázek, cena hned" },
+              ].map((l) => (
+                <li key={l.to} className="border-b border-border">
+                  <Link to={l.to} className="group flex items-center justify-between gap-4 py-4">
+                    <span>
+                      <span className="block font-medium text-foreground underline-offset-4 group-hover:underline">{l.title}</span>
+                      <span className="block text-sm text-muted-foreground">{l.text}</span>
+                    </span>
+                    <ArrowRight size={16} strokeWidth={1.5} aria-hidden="true" className="btn-arrow shrink-0 text-subtle-foreground" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
 
             <div className="mt-10 hidden sm:block">
               <Scene3D variant="contact" start="top 95%" end="center 45%" className="h-64 lg:h-72" />
