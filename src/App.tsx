@@ -13,6 +13,7 @@ import { ThemeProvider } from "@/components/ThemeProvider";
 import { JsonLd } from "@/components/JsonLd";
 import { Analytics } from "@/components/Analytics";
 import { prefetch } from "@/lib/api";
+import { useHtmlLang, useLang } from "@/lib/i18n";
 
 const ProjectDetail = lazy(() => import("@/components/ProjectDetail").then(m => ({ default: m.ProjectDetail })));
 const AdminLogin = lazy(() => import("@/components/AdminLogin").then(m => ({ default: m.default })));
@@ -35,9 +36,10 @@ const ClientLinkPage = lazy(() => import("@/pages/ClientZonePage").then(m => ({ 
 const BookingPage = lazy(() => import("@/pages/BookingPage").then(m => ({ default: m.BookingPage })));
 
 function LoadingFallback() {
+  const en = useLang() === "en";
   return (
     <div className="min-h-screen flex items-center justify-center">
-      <div className="h-6 w-6 animate-spin rounded-full border-2 border-border border-t-foreground" role="status" aria-label="Načítání" />
+      <div className="h-6 w-6 animate-spin rounded-full border-2 border-border border-t-foreground" role="status" aria-label={en ? "Loading" : "Načítání"} />
     </div>
   );
 }
@@ -65,6 +67,12 @@ function HomePage() {
   );
 }
 
+/** Sets <html lang> from the URL; lives inside the router. */
+function HtmlLang() {
+  useHtmlLang();
+  return null;
+}
+
 function App() {
   return (
     <ThemeProvider>
@@ -72,6 +80,7 @@ function App() {
         <JsonLd />
         <Analytics />
         <Router>
+          <HtmlLang />
           <Suspense fallback={<LoadingFallback />}>
             <Routes>
             <Route path="/" element={<HomePage />} />
@@ -94,6 +103,14 @@ function App() {
             <Route path="/audit-webu" element={<AuditPage />} />
             <Route path="/klient" element={<ClientZonePage />} />
             <Route path="/klient/prihlaseni" element={<ClientLinkPage />} />
+            {/* English pages (keys: switching language remounts the page instead of reusing its state) */}
+            <Route path="/en" element={<HomePage key="en" />} />
+            <Route path="/en/about" element={<AboutPage key="en" />} />
+            <Route path="/en/projects" element={<ProjectsPage key="en" />} />
+            <Route path="/en/services" element={<ServicesPage key="en" />} />
+            <Route path="/en/contact" element={<ContactPage key="en" />} />
+            <Route path="/en/project/:id" element={<ProjectDetail key="en" />} />
+            <Route path="/en/*" element={<Navigate to="/en" replace />} />
             {/* the three old quote forms now open the wizard at the right type */}
             <Route path="/poptavka/web" element={<Navigate to="/poptavka?typ=web" replace />} />
             <Route path="/poptavka/app" element={<Navigate to="/poptavka?typ=app" replace />} />

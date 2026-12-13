@@ -9,6 +9,8 @@ interface ContactFormData {
   details?: { label: string; value: string }[];
   /** The wizard's price range, e.g. "18 000 – 24 000 Kč". */
   estimate?: string;
+  /** Which site the message came from: the English one (/en) gets an English reply. */
+  lang?: 'cs' | 'en';
 }
 
 // Keep only well-formed, bounded wizard answers.
@@ -210,6 +212,34 @@ const buildCustomerConfirmation = (data: ContactFormData): string => `
     </html>
   `;
 
+// The English site's confirmation: same layout as the Czech one, English copy, email first.
+const buildCustomerConfirmationEn = (data: ContactFormData): string =>
+  buildCustomerConfirmation(data)
+    .replace('Děkuji za Vaši zprávu!', 'Thanks for your message!')
+    .replace(`Dobrý den ${esc(data.name)},`, `Hi ${esc(data.name)},`)
+    .replace(
+      'Děkuji za Váš zájem a zprávu. Vaši poptávku jsem obdržel a ozvu se Vám co nejdříve, obvykle do 24 hodin.',
+      "Thanks for getting in touch. I've received your message and will get back to you within 24 hours (I'm in Prague, 6 hours ahead of New York).",
+    )
+    .replace('Přímý kontakt', 'Reach me directly')
+    .replace('Telefon:', 'Phone:')
+    .replace('Těším se na naši spolupráci!', 'Looking forward to working with you!');
+
+const buildCustomerConfirmationTextEn = (data: ContactFormData): string =>
+  `Hi ${data.name},
+
+thanks for getting in touch. I've received your message and will get back to you within 24 hours (I'm in Prague, 6 hours ahead of New York).
+
+Reach me directly:
+Email: denis@reznicek.xyz
+Phone: +420 776 523 655
+
+Looking forward to working with you!
+
+Denis Řezníček
+Web & Mobile Developer
+https://reznicek.xyz/en`;
+
 // HTML for the notification email sent to the site owner.
 const buildOwnerNotification = (data: ContactFormData): string => `
     <!DOCTYPE html>
@@ -238,7 +268,7 @@ const buildOwnerNotification = (data: ContactFormData): string => `
           </div>
           <div class="field">
             <div class="label">Telefon</div>
-            <div class="value"><a href="tel:${esc(data.phone)}">${esc(data.phone)}</a></div>
+            <div class="value">${data.phone ? `<a href="tel:${esc(data.phone)}">${esc(data.phone)}</a>` : '(nevyplněno)'}</div>
           </div>
           <div class="field">
             <div class="label">Email</div>
@@ -248,6 +278,7 @@ const buildOwnerNotification = (data: ContactFormData): string => `
             <div class="label">Předmět</div>
             <div class="value">${esc(data.subject)}</div>
           </div>
+          ${data.lang === 'en' ? `<div class="field"><div class="label">Jazyk</div><div class="value">Anglická verze webu, odpovídej anglicky</div></div>` : ''}
           ${data.company ? `<div class="field"><div class="label">Firma</div><div class="value">${esc(data.company)}</div></div>` : ''}
           ${detailsHtml(data) ? `<div class="field">${detailsHtml(data)}</div>` : ''}
           <div class="field">
@@ -282,10 +313,10 @@ https://reznicek.xyz`;
 
 // Plain-text version of the owner notification.
 const buildOwnerNotificationText = (data: ContactFormData): string =>
-  `Nová zpráva z portfolia
+  `Nová zpráva z portfolia${data.lang === 'en' ? ' (anglická verze webu, odpovídej anglicky)' : ''}
 
 Jméno a příjmení: ${data.name}
-Telefon: ${data.phone}
+Telefon: ${data.phone || '(nevyplněno)'}
 Email: ${data.email}
 Předmět: ${data.subject}
 ${data.company ? `Firma: ${data.company}\n` : ''}${detailsText(data)}
@@ -305,17 +336,19 @@ export const handleContactForm = async (raw: ContactFormData) => {
     company: text(raw?.company, 200) || undefined,
     details: cleanDetails(raw?.details),
     estimate: text(raw?.estimate, 80) || undefined,
+    lang: raw?.lang === 'en' ? 'en' : 'cs',
   };
+  const en = data.lang === 'en';
 
-  // Validate required fields
-  if (!data.name || !data.phone || !data.email || !data.subject || !data.message) {
-    throw new Error('Chybí povinné údaje (jméno, telefon, email, předmět, zpráva)');
+  // Validate required fields (the English form leaves the phone optional)
+  if (!data.name || (!data.phone && !en) || !data.email || !data.subject || !data.message) {
+    throw new Error(en ? 'Missing required fields (name, email, subject, message)' : 'Chybí povinné údaje (jméno, telefon, email, předmět, zpráva)');
   }
 
   // Validate email format
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   if (!emailRegex.test(data.email)) {
-    throw new Error('Neplatný formát emailu');
+    throw new Error(en ? 'Invalid email address' : 'Neplatný formát emailu');
   }
 
   // Notify the owner first (most important); confirmation to the visitor second.
@@ -323,7 +356,7 @@ export const handleContactForm = async (raw: ContactFormData) => {
     from: FROM_ADDRESS,
     to: OWNER_ADDRESS,
     reply_to: data.email,
-    subject: `Nová zpráva - ${data.name} | ${data.subject}`,
+    subject: `${en ? '[EN] ' : ''}Nová zpráva - ${data.name} | ${data.subject}`,
     html: buildOwnerNotification(data),
     text: buildOwnerNotificationText(data),
   });
@@ -332,16 +365,16 @@ export const handleContactForm = async (raw: ContactFormData) => {
     from: FROM_ADDRESS,
     to: data.email,
     reply_to: OWNER_ADDRESS,
-    subject: 'Potvrzení přijetí zprávy | Denis Řezníček',
-    html: buildCustomerConfirmation(data),
-    text: buildCustomerConfirmationText(data),
+    subject: en ? 'We got your message | Denis Řezníček' : 'Potvrzení přijetí zprávy | Denis Řezníček',
+    html: en ? buildCustomerConfirmationEn(data) : buildCustomerConfirmation(data),
+    text: en ? buildCustomerConfirmationTextEn(data) : buildCustomerConfirmationText(data),
     // One-click unsubscribe – required signal for Gmail/Yahoo bulk rules (2024)
     // and expected by spam filters. Improves inbox placement.
     headers: {
-      'List-Unsubscribe': '<mailto:denis@reznicek.xyz?subject=Odhl%C3%A1sit>',
+      'List-Unsubscribe': en ? '<mailto:denis@reznicek.xyz?subject=Unsubscribe>' : '<mailto:denis@reznicek.xyz?subject=Odhl%C3%A1sit>',
       'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
     },
   });
 
-  return { success: true, message: 'Zpráva byla úspěšně odeslána' };
+  return { success: true, message: en ? 'Message sent' : 'Zpráva byla úspěšně odeslána' };
 };
