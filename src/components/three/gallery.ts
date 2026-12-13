@@ -123,12 +123,12 @@ function cover(tex: Texture) {
 /* ---------- 3D headline ---------- */
 
 const FONT = `"Geist Variable", Geist, system-ui, sans-serif`;
-const LAYERS = 10; // extrusion slices behind the white face
-const STEP = 0.008; // depth between slices
 
 interface Headline {
   group: Group;
-  glyphs: Group[];
+  glyphs: { mesh: Mesh; mat: MeshBasicMaterial }[];
+  rule: Mesh;
+  sub: { mesh: Mesh; mat: MeshBasicMaterial } | null;
   scrim: Mesh;
   scrimMat: MeshBasicMaterial;
   dispose(): void;
@@ -142,8 +142,9 @@ function scrimTexture() {
   const ctx = c.getContext("2d")!;
   const g = ctx.createLinearGradient(0, 0, 0, 256);
   g.addColorStop(0, "rgba(12,10,8,0)");
-  g.addColorStop(0.45, "rgba(12,10,8,0)");
-  g.addColorStop(1, "rgba(12,10,8,0.66)");
+  g.addColorStop(0.4, "rgba(12,10,8,0)");
+  g.addColorStop(0.75, "rgba(12,10,8,0.42)");
+  g.addColorStop(1, "rgba(12,10,8,0.72)");
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, 4, 256);
   const t = new CanvasTexture(c);
@@ -152,84 +153,143 @@ function scrimTexture() {
 }
 
 /**
- * The project name as extruded 3D letters: one canvas atlas of the word, one small plane per
- * letter, stacked in amber slices behind a white face. Each letter is hinged at its baseline
- * so it can flip up into place.
+ * The project name as a lower third: white Geist set tight, one plane per letter so the
+ * letters can rise into place, a short amber rule above it and the project type under it.
+ * Letters float a little in front of the card, so the tilt on hover gives real parallax.
  */
 function buildHeadline(title: string, scrimGeo: ShapeGeometry, scrimTex: Texture, accent: string): Headline {
-  const name = title.split(" - ")[0].trim();
+  const [name, ...rest] = title.split(" - ").map((t) => t.trim());
+  const subtitle = rest.join(" - ");
   const px = 160;
+  const track = -0.025 * px; // tight, like the page headings
+  const font = `500 ${px}px ${FONT}`;
+  const pad = 36; // room for the soft shadow around each letter
+  const ctx0 = document.createElement("canvas").getContext("2d")!;
+  ctx0.font = font;
+  const chars = [...name];
+  // advance of each letter, kerning kept by measuring prefixes
+  const xs: number[] = [];
+  let prefix = "";
+  chars.forEach((ch, i) => {
+    xs.push(ctx0.measureText(prefix).width + i * track);
+    prefix += ch;
+  });
+  const totalW = ctx0.measureText(name).width + (chars.length - 1) * track;
+  const widths = chars.map((ch) => ctx0.measureText(ch).width);
+
+  // atlas: every letter in its own cell so neighbours never bleed into each other
+  const cellH = Math.ceil(px * 1.3 + pad * 2);
+  const base = Math.round(pad + px * 0.98);
+  const cellW = widths.map((w) => Math.ceil(w + pad * 2));
   const c = document.createElement("canvas");
+  c.width = Math.max(1, cellW.reduce((s, w) => s + w, 0));
+  c.height = cellH;
   const ctx = c.getContext("2d")!;
-  const font = `600 ${px}px ${FONT}`;
   ctx.font = font;
-  const pad = 24;
-  const total = ctx.measureText(name).width;
-  c.width = Math.ceil(total + pad * 2);
-  c.height = Math.ceil(px * 1.32);
-  ctx.font = font;
-  ctx.fillStyle = "#ffffff";
   ctx.textBaseline = "alphabetic";
-  const base = Math.round(px * 1.02);
-  ctx.fillText(name, pad, base);
+  ctx.fillStyle = "#ffffff";
+  ctx.shadowColor = "rgba(0,0,0,0.32)";
+  ctx.shadowBlur = 22;
+  ctx.shadowOffsetY = 4;
+  const cellX: number[] = [];
+  let cx = 0;
+  chars.forEach((ch, i) => {
+    cellX.push(cx);
+    ctx.fillText(ch, cx + pad, base);
+    cx += cellW[i];
+  });
   const tex = new CanvasTexture(c);
   tex.colorSpace = SRGBColorSpace;
 
   // Fit the word inside the card
-  const maxW = W * 0.84;
-  const unit = Math.min(0.34 / c.height, maxW / c.width); // world units per canvas px
-  const gh = c.height * unit;
-
-  const mats: MeshBasicMaterial[] = [];
-  const front = new MeshBasicMaterial({ map: tex, alphaTest: 0.5 });
-  mats.push(front);
-  const a = new Color(accent), dark = new Color("#3b2a08");
-  for (let l = 1; l <= LAYERS; l++) {
-    mats.push(new MeshBasicMaterial({ map: tex, alphaTest: 0.5, color: a.clone().lerp(dark, (l - 1) / LAYERS) }));
-  }
+  const unit = Math.min(0.22 / px, (W * 0.8) / totalW); // world units per canvas px
+  const gh = cellH * unit;
 
   const group = new Group();
-  const glyphs: Group[] = [];
+  const glyphs: Headline["glyphs"] = [];
   const geos: PlaneGeometry[] = [];
-  let prefix = "";
-  for (const ch of name) {
-    const x0 = pad + ctx.measureText(prefix).width;
-    prefix += ch;
-    const x1 = pad + ctx.measureText(prefix).width;
-    if (ch.trim() === "") continue;
-    const l = Math.max(0, x0 - 14), r = Math.min(c.width, x1 + 14);
-    const gw = (r - l) * unit;
+  const mats: MeshBasicMaterial[] = [];
+  chars.forEach((ch, i) => {
+    if (ch.trim() === "") return;
+    const gw = cellW[i] * unit;
     const geo = new PlaneGeometry(gw, gh);
     const uv = geo.attributes.uv;
-    for (let i = 0; i < uv.count; i++) uv.setX(i, (uv.getX(i) ? r : l) / c.width);
+    for (let k = 0; k < uv.count; k++) uv.setX(k, (cellX[i] + (uv.getX(k) ? cellW[i] : 0)) / c.width);
     uv.needsUpdate = true;
-    // hinge on the baseline
-    geo.translate(0, gh / 2 - (c.height - base) * unit, 0);
+    // origin on the baseline, at the letter's left edge
+    geo.translate(gw / 2 - pad * unit, gh / 2 - (cellH - base) * unit, 0);
     geos.push(geo);
-    const glyph = new Group();
-    for (let k = LAYERS; k >= 0; k--) {
-      const m = new Mesh(geo, mats[k]);
-      m.position.z = -k * STEP;
-      glyph.add(m);
-    }
-    glyph.position.x = ((l + r) / 2) * unit;
-    glyph.userData.rest = glyph.position.x;
-    group.add(glyph);
-    glyphs.push(glyph);
+    const mat = new MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, opacity: 0 });
+    mats.push(mat);
+    const mesh = new Mesh(geo, mat);
+    mesh.renderOrder = 2; // always over the scrim
+    mesh.position.x = xs[i] * unit;
+    group.add(mesh);
+    glyphs.push({ mesh, mat });
+  });
+
+  // short amber rule above the name, drawn from the left
+  const capH = px * 0.72 * unit;
+  const ruleGeo = new PlaneGeometry(0.16, 0.007);
+  ruleGeo.translate(0.08, 0, 0);
+  geos.push(ruleGeo);
+  const ruleMat = new MeshBasicMaterial({ color: new Color(accent) });
+  mats.push(ruleMat);
+  const rule = new Mesh(ruleGeo, ruleMat);
+  rule.renderOrder = 2;
+  rule.position.set(0.004, capH + 0.075, 0);
+  rule.scale.x = 0.0001;
+  group.add(rule);
+
+  // project type under the name
+  let sub: Headline["sub"] = null;
+  let subTex: CanvasTexture | null = null;
+  if (subtitle) {
+    const spx = 56;
+    const sc = document.createElement("canvas");
+    const sctx = sc.getContext("2d")!;
+    const sfont = `400 ${spx}px ${FONT}`;
+    sctx.font = sfont;
+    sc.width = Math.ceil(sctx.measureText(subtitle).width + pad * 2);
+    sc.height = Math.ceil(spx * 1.4 + pad * 2);
+    sctx.font = sfont;
+    sctx.fillStyle = "#ffffff";
+    sctx.shadowColor = "rgba(0,0,0,0.35)";
+    sctx.shadowBlur = 16;
+    sctx.fillText(subtitle, pad, pad + spx);
+    subTex = new CanvasTexture(sc);
+    subTex.colorSpace = SRGBColorSpace;
+    const su = Math.min(0.062 / spx, (W * 0.8) / sc.width);
+    const sgeo = new PlaneGeometry(sc.width * su, sc.height * su);
+    sgeo.translate((sc.width * su) / 2 - pad * su, -(sc.height * su) / 2 + pad * su, 0);
+    geos.push(sgeo);
+    const smat = new MeshBasicMaterial({ map: subTex, transparent: true, depthWrite: false, opacity: 0 });
+    mats.push(smat);
+    const smesh = new Mesh(sgeo, smat);
+    smesh.renderOrder = 2;
+    smesh.position.set(0.002, -0.045, 0);
+    group.add(smesh);
+    sub = { mesh: smesh, mat: smat };
   }
-  group.position.set(-W / 2 + 0.17, -H / 2 + 0.2 + (c.height - base) * unit, LAYERS * STEP + 0.03);
+
+  const bottom = subtitle ? 0.24 : 0.17;
+  group.position.set(-W / 2 + 0.2, -H / 2 + bottom, 0.04);
 
   const scrimMat = new MeshBasicMaterial({ map: scrimTex, transparent: true, depthWrite: false, opacity: 0 });
   const scrim = new Mesh(scrimGeo, scrimMat);
   scrim.position.z = 0.003;
+  scrim.renderOrder = 1;
 
   return {
     group,
     glyphs,
+    rule,
+    sub,
     scrim,
     scrimMat,
     dispose() {
       tex.dispose();
+      subTex?.dispose();
       mats.forEach((m) => m.dispose());
       geos.forEach((g) => g.dispose());
       scrimMat.dispose();
@@ -343,20 +403,27 @@ export function mountGallery(canvas: HTMLCanvasElement, opts: Options): GalleryH
       if (!h) return;
       h.scrimMat.opacity = ease(Math.min(1, p.reveal * 1.6));
       h.scrim.visible = p.reveal > 0.001;
+      const r = p.reveal;
+      // amber rule draws first, letters rise one after another, then the project type
+      h.rule.scale.x = Math.max(0.0001, ease(Math.min(1, r * 2.2)));
       const m = h.glyphs.length;
-      h.glyphs.forEach((glyph, j) => {
-        // letters flip up one after another, hinged on the baseline
-        const t = Math.min(1, Math.max(0, p.reveal * 1.7 - (j / Math.max(1, m)) * 0.7));
+      h.glyphs.forEach(({ mesh, mat }, j) => {
+        const t = Math.min(1, Math.max(0, r * 1.8 - 0.15 - (j / Math.max(1, m)) * 0.45));
         const e = ease(t);
-        glyph.visible = t > 0.001;
-        glyph.rotation.x = -(1 - e) * Math.PI * 0.5;
-        glyph.rotation.y = (1 - e) * 0.5;
-        glyph.position.y = -(1 - e) * 0.12;
-        glyph.position.z = (1 - e) * 0.25;
+        mesh.visible = t > 0.001;
+        mat.opacity = e;
+        mesh.position.y = -(1 - e) * 0.05;
+        mesh.rotation.x = -(1 - e) * 0.35;
       });
-      // the word leans a little, so its depth always shows
-      h.group.rotation.y = -0.14 + hover.x * 0.1;
-      h.group.rotation.x = 0.1 + hover.y * 0.08;
+      if (h.sub) {
+        const e = ease(Math.min(1, Math.max(0, r * 2 - 1)));
+        h.sub.mat.opacity = e * 0.78;
+        h.sub.mesh.visible = e > 0.001;
+        h.sub.mesh.position.y = -0.045 - (1 - e) * 0.02;
+      }
+      // a touch of parallax against the card on hover
+      h.group.rotation.y = hover.x * 0.06;
+      h.group.rotation.x = hover.y * 0.05;
     });
   }
 
@@ -528,8 +595,8 @@ export function mountGallery(canvas: HTMLCanvasElement, opts: Options): GalleryH
     kick();
   };
   if (document.fonts) {
-    // make sure the semibold face is loaded before letters are cut from it
-    document.fonts.load(`600 160px ${FONT}`).then(fontsDone, fontsDone);
+    // make sure the medium face is loaded before letters are cut from it
+    document.fonts.load(`500 160px ${FONT}`).then(fontsDone, fontsDone);
   } else fontsDone();
   document.fonts?.ready.then(() => {
     if (disposed) return;
