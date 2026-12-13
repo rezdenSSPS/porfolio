@@ -25,6 +25,8 @@ const IndustryPage = lazy(() => import("@/pages/IndustryPage").then(m => ({ defa
 const IndustriesPage = lazy(() => import("@/pages/IndustriesPage").then(m => ({ default: m.IndustriesPage })));
 const ContactPage = lazy(() => import("@/pages/ContactPage").then(m => ({ default: m.ContactPage })));
 const InquiryPage = lazy(() => import("@/pages/InquiryPage").then(m => ({ default: m.InquiryPage })));
+const ClientZonePage = lazy(() => import("@/pages/ClientZonePage").then(m => ({ default: m.ClientZonePage })));
+const ClientLinkPage = lazy(() => import("@/pages/ClientZonePage").then(m => ({ default: m.ClientLinkPage })));
 const BookingPage = lazy(() => import("@/pages/BookingPage").then(m => ({ default: m.BookingPage })));
 
 function LoadingFallback() {
@@ -80,6 +82,8 @@ function App() {
             <Route path="/admin" element={<AdminDashboard />} />
             <Route path="/poptavka" element={<InquiryPage />} />
             <Route path="/rezervace" element={<BookingPage />} />
+            <Route path="/klient" element={<ClientZonePage />} />
+            <Route path="/klient/prihlaseni" element={<ClientLinkPage />} />
             {/* the three old quote forms now open the wizard at the right type */}
             <Route path="/poptavka/web" element={<Navigate to="/poptavka?typ=web" replace />} />
             <Route path="/poptavka/app" element={<Navigate to="/poptavka?typ=app" replace />} />

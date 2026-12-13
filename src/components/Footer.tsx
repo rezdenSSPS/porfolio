@@ -9,6 +9,7 @@ const footerLinks = [
   { label: "Poptávka", href: "/poptavka" },
   { label: "Rezervace hovoru", href: "/rezervace" },
   { label: "Kontakt", href: "/contact" },
+  { label: "Klientská zóna", href: "/klient" },
 ];
 
 const socialLinks = [
