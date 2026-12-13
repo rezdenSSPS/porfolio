@@ -4,12 +4,12 @@ import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { SEO } from "@/components/SEO";
 import { Scene3D } from "@/components/Scene3D";
+import { ToolShelf } from "@/components/ToolShelf";
 import type { SceneVariant } from "@/components/three/scenes";
 import {
   Breadcrumbs, CheckList, ClosingCta, ExampleProjects, FaqList, H2, Steps,
   btnPrimary, btnSecondary, container, sectionY,
 } from "@/components/landing";
-import { CARE_PATH, carePlans, formatMonthly, priceOf } from "@/data/carePlan";
 import { industryBySlug, metaForPath, serviceBySlug, services, type ServiceSlug } from "@/data/pages";
 
 const sceneFor: Record<ServiceSlug, SceneVariant> = {
@@ -69,6 +69,16 @@ export function ServiceDetailPage() {
           </div>
         </section>
 
+        <section className={sectionY} aria-labelledby="try">
+          <div className={container}>
+            <H2 id="try">Než se rozhodnete</H2>
+            <p className="mt-4 max-w-xl text-lg leading-[1.6] text-muted-foreground">
+              Proklikejte si hotové ukázky, nechte si zdarma změřit současný web nebo si rovnou vyberte čas na hovor.
+            </p>
+            <ToolShelf className="mt-10" label="Ukázky, nástroje a péče o web" items={["ukazky", "audit", "rezervace", "pece"]} />
+          </div>
+        </section>
+
         <section className={sectionY} aria-labelledby="examples">
           <div className={container}>
             <H2 id="examples">Ukázky z praxe</H2>
@@ -117,15 +127,6 @@ export function ServiceDetailPage() {
                   </Link>
                 </li>
               ))}
-              <li className="border-t border-border">
-                <Link to={CARE_PATH} className="group flex min-h-16 items-center justify-between gap-4 py-4">
-                  <span className="font-medium text-foreground underline-offset-4 group-hover:underline">Péče o web</span>
-                  <span className="flex items-center gap-3 text-sm tabular-nums text-muted-foreground">
-                    od {formatMonthly(priceOf(carePlans[0]))} měsíčně
-                    <ArrowRight size={16} strokeWidth={1.5} aria-hidden="true" className="btn-arrow" />
-                  </span>
-                </Link>
-              </li>
             </ul>
           </div>
         </section>

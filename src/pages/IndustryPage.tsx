@@ -4,6 +4,7 @@ import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { SEO } from "@/components/SEO";
 import { Scene3D } from "@/components/Scene3D";
+import { ToolShelf } from "@/components/ToolShelf";
 import type { SceneVariant } from "@/components/three/scenes";
 import {
   Breadcrumbs, CheckList, ClosingCta, ExampleProjects, FaqList, H2, Steps,
@@ -126,6 +127,20 @@ export function IndustryPage() {
                 </li>
               ))}
             </ul>
+          </div>
+        </section>
+
+        <section className={sectionY} aria-labelledby="try">
+          <div className={container}>
+            <H2 id="try">Zdarma a bez závazku</H2>
+            <p className="mt-4 max-w-xl text-lg leading-[1.6] text-muted-foreground">
+              Zjistěte, jak si stojí váš současný web a kolik vás stojí, nebo si vyberte čas na krátký hovor.
+            </p>
+            <ToolShelf
+              className="mt-10"
+              label="Nástroje zdarma, hovor a péče o web"
+              items={demo ? ["audit", "kalkulacka", "rezervace", "pece"] : ["ukazky", "audit", "kalkulacka", "rezervace"]}
+            />
           </div>
         </section>
 
