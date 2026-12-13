@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { prefetch } from "@/lib/api";
+import { lp, useLang } from "@/lib/i18n";
 import type { StreamHandle } from "./three/projectStream";
 
 export interface StreamProject {
@@ -50,6 +51,8 @@ export function ProjectStream({ projects, fallback }: { projects: StreamProject[
   const handle = useRef<StreamHandle | null>(null);
   const jump = useRef<(i: number) => void>(() => {});
   const navigate = useNavigate();
+  const lang = useLang();
+  const en = lang === "en";
   const [ready, setReady] = useState(false);
   const [failed] = useState(() => !hasWebGL());
   const [still, setStill] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -172,7 +175,7 @@ export function ProjectStream({ projects, fallback }: { projects: StreamProject[
             url: p.websiteUrl,
             technologies: p.technologies,
           })),
-          onSelect: (i) => navigate(`/project/${projects[i].id}`),
+          onSelect: (i) => navigate(lp(`/project/${projects[i].id}`, lang)),
         });
         handle.current.setPosition(shown, n > 1 && shown >= START);
         setReady(true);
@@ -241,11 +244,11 @@ export function ProjectStream({ projects, fallback }: { projects: StreamProject[
                   </p>
                   <div className="mt-5 flex flex-wrap items-center gap-3">
                     <Link
-                      to={`/project/${p.id}`}
+                      to={lp(`/project/${p.id}`, lang)}
                       onMouseEnter={() => prefetch(`/api/projects/${p.id}`)}
                       className="btn-press inline-flex h-11 items-center gap-2 rounded-lg bg-primary px-5 text-sm font-medium text-primary-foreground hover:bg-primary/90"
                     >
-                      Detail projektu
+                      {en ? "Project details" : "Detail projektu"}
                       <ArrowRight size={16} strokeWidth={1.5} aria-hidden="true" className="btn-arrow" />
                     </Link>
                     {hasWebsite && (
@@ -255,7 +258,7 @@ export function ProjectStream({ projects, fallback }: { projects: StreamProject[
                         rel="noopener noreferrer"
                         className="btn-press inline-flex h-11 items-center gap-1.5 rounded-lg border border-border bg-card/80 px-5 text-sm font-medium text-foreground backdrop-blur hover:bg-secondary"
                       >
-                        Otevřít web
+                        {en ? "Visit website" : "Otevřít web"}
                         <ArrowUpRight size={16} strokeWidth={1.5} aria-hidden="true" />
                       </a>
                     )}
@@ -268,7 +271,7 @@ export function ProjectStream({ projects, fallback }: { projects: StreamProject[
 
         {/* where you are in the loop; each mark jumps to its project */}
         <nav
-          aria-label="Projekty"
+          aria-label={en ? "Projects" : "Projekty"}
           className="absolute right-6 top-1/2 hidden -translate-y-1/2 flex-col items-end gap-1 sm:flex"
         >
           <span className="mb-2 font-mono text-xs tabular-nums text-subtle-foreground">

@@ -6,7 +6,77 @@ import { Footer } from "@/components/Footer";
 import { SEO } from "./SEO";
 import { CaseScene3D } from "./CaseScene3D";
 import { fetchWithCache } from "@/lib/api";
-import { findCaseStudy } from "@/data/caseStudies";
+import { findLocalizedCaseStudy, localizeProject } from "@/data/caseStudies.en";
+import { lp, useLang } from "@/lib/i18n";
+
+const copy = {
+  cs: {
+    loading: "Načítání",
+    notFound: "Projekt nebyl nalezen",
+    loadFailed: "Projekt se nepodařilo načíst",
+    back: "Zpět na projekty",
+    client: "Klient",
+    field: "Obor",
+    year: "Rok",
+    role: "Moje role",
+    category: "Kategorie",
+    caseStudy: "Případová studie",
+    keywords: "případová studie, realizace",
+    openSite: "Otevřít web",
+    similar: "Chci něco podobného",
+    problem: "Výchozí situace",
+    built: "Co jsem postavil",
+    how: "Jak to funguje",
+    tech: "Technologie",
+    result: "Výsledek",
+    about: "O projektu",
+    shots: "Ukázky",
+    prevImg: "Předchozí obrázek",
+    nextImg: "Další obrázek",
+    img: "Obrázek",
+    nextSteps: "Další kroky",
+    nextProject: "Další projekt",
+    moreWork: "Další práce",
+    allProjects: "Všechny projekty",
+    askKicker: "Máte podobný problém?",
+    ask: "Napište mi, ozvu se do 24 hodin",
+    quoteOpen: "„",
+    quoteClose: "“",
+  },
+  en: {
+    loading: "Loading",
+    notFound: "Project not found",
+    loadFailed: "Couldn't load the project",
+    back: "Back to projects",
+    client: "Client",
+    field: "Industry",
+    year: "Year",
+    role: "My role",
+    category: "Category",
+    caseStudy: "Case study",
+    keywords: "case study, web development",
+    openSite: "Visit website",
+    similar: "I want something like this",
+    problem: "The challenge",
+    built: "What I built",
+    how: "How it works",
+    tech: "Technologies",
+    result: "Results",
+    about: "About the project",
+    shots: "Screenshots",
+    prevImg: "Previous image",
+    nextImg: "Next image",
+    img: "Image",
+    nextSteps: "Next steps",
+    nextProject: "Next project",
+    moreWork: "More work",
+    allProjects: "All projects",
+    askKicker: "Facing a similar problem?",
+    ask: "Write to me, I'll reply within 24 hours",
+    quoteOpen: "“",
+    quoteClose: "”",
+  },
+};
 
 interface ProjectImage {
   id: string;
@@ -46,6 +116,8 @@ function Chapter({ n, title, children }: { n: string; title: string; children: R
 
 export function ProjectDetail() {
   const { id } = useParams<{ id: string }>();
+  const lang = useLang();
+  const t = copy[lang];
   const navigate = useNavigate();
   const [project, setProject] = useState<Project | null>(null);
   const [all, setAll] = useState<Project[]>([]);
@@ -64,9 +136,9 @@ export function ProjectDetail() {
       .then((data) => {
         if (cancelled) return;
         if (data.success) setProject(data.data);
-        else setError("Projekt nebyl nalezen");
+        else setError(t.notFound);
       })
-      .catch(() => !cancelled && setError("Projekt se nepodařilo načíst"))
+      .catch(() => !cancelled && setError(t.loadFailed))
       .finally(() => !cancelled && setLoading(false));
     // the list is only for the "next project" link; failing it changes nothing else
     fetchWithCache<{ success: boolean; data: Project[] }>("/api/projects")
@@ -75,10 +147,11 @@ export function ProjectDetail() {
     return () => {
       cancelled = true;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
   const goBack = () => {
-    navigate("/");
+    navigate(lp("/", lang));
     setTimeout(() => {
       document.getElementById("projects")?.scrollIntoView({ behavior: "smooth" });
     }, 100);
@@ -111,7 +184,7 @@ export function ProjectDetail() {
       <>
         <Navbar />
         <div className="min-h-screen bg-background flex items-center justify-center">
-          <div className="h-6 w-6 animate-spin rounded-full border-2 border-border border-t-foreground" role="status" aria-label="Načítání" />
+          <div className="h-6 w-6 animate-spin rounded-full border-2 border-border border-t-foreground" role="status" aria-label={t.loading} />
         </div>
         <Footer />
       </>
@@ -124,13 +197,13 @@ export function ProjectDetail() {
         <Navbar />
         <div className="min-h-screen bg-background flex items-center justify-center">
           <div className="text-center">
-            <p className="mb-6 text-muted-foreground">{error || "Projekt nebyl nalezen"}</p>
+            <p className="mb-6 text-muted-foreground">{error || t.notFound}</p>
             <button
               onClick={goBack}
               className="inline-flex h-11 items-center gap-2 rounded-lg border border-border bg-card px-4 text-sm font-medium text-foreground transition-colors hover:bg-secondary"
             >
               <ArrowLeft size={16} strokeWidth={1.5} aria-hidden="true" />
-              Zpět na projekty
+              {t.back}
             </button>
           </div>
         </div>
@@ -139,7 +212,8 @@ export function ProjectDetail() {
     );
   }
 
-  const cs = findCaseStudy(project.id, project.title);
+  const cs = findLocalizedCaseStudy(project.id, project.title, lang);
+  const shown = localizeProject(project, lang);
   const rawWebsite = cs && cs.website !== undefined ? cs.website : project.websiteUrl;
   const website = rawWebsite && rawWebsite !== "#" ? rawWebsite : null;
   const heroImage = project.imageUrl || images[0]?.url || null;
@@ -150,12 +224,12 @@ export function ProjectDetail() {
 
   const meta: { label: string; value: string }[] = cs
     ? [
-        { label: "Klient", value: cs.client },
-        { label: "Obor", value: cs.field },
-        ...(cs.year ? [{ label: "Rok", value: cs.year }] : []),
-        { label: "Moje role", value: cs.role },
+        { label: t.client, value: cs.client },
+        { label: t.field, value: cs.field },
+        ...(cs.year ? [{ label: t.year, value: cs.year }] : []),
+        { label: t.role, value: cs.role },
       ]
-    : [{ label: "Kategorie", value: project.category }];
+    : [{ label: t.category, value: shown.category }];
 
   let chapter = 0;
   const num = () => String(++chapter).padStart(2, "0");
@@ -164,9 +238,9 @@ export function ProjectDetail() {
     <>
       <Navbar />
       <SEO
-        title={`${project.title} - Případová studie`}
-        description={cs?.summary ?? project.description}
-        keywords={`${project.title}, ${project.category}, ${project.technologies.join(", ")}, případová studie, realizace`}
+        title={`${shown.title} - ${t.caseStudy}`}
+        description={cs?.summary ?? shown.description}
+        keywords={`${shown.title}, ${shown.category}, ${project.technologies.join(", ")}, ${t.keywords}`}
         ogImage={project.imageUrl || undefined}
         ogType="article"
       />
@@ -178,18 +252,18 @@ export function ProjectDetail() {
               className="-ml-2 inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
             >
               <ArrowLeft size={16} strokeWidth={1.5} aria-hidden="true" />
-              Zpět na projekty
+              {t.back}
             </button>
           </div>
 
           {/* Header: story on the left, the build in 3D on the right */}
           <header className="grid grid-cols-1 items-center gap-8 pb-12 lg:grid-cols-12 lg:gap-10 lg:pb-16">
             <div className="lg:col-span-5">
-              <p className="text-sm text-subtle-foreground">{cs?.kind ?? project.category}</p>
+              <p className="text-sm text-subtle-foreground">{cs?.kind ?? shown.category}</p>
               <h1 className="mt-3 text-4xl font-medium leading-[1.1] tracking-[-0.02em] text-foreground sm:text-5xl">
-                {project.title}
+                {shown.title}
               </h1>
-              <p className="mt-5 text-lg leading-[1.6] text-muted-foreground">{cs?.summary ?? project.description}</p>
+              <p className="mt-5 text-lg leading-[1.6] text-muted-foreground">{cs?.summary ?? shown.description}</p>
 
               <dl className="mt-8 grid grid-cols-2 gap-x-6 gap-y-5 border-t border-border pt-6">
                 {meta.map((m) => (
@@ -208,19 +282,19 @@ export function ProjectDetail() {
                     rel="noopener noreferrer"
                     className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-primary px-5 text-sm font-medium text-primary-foreground hover:bg-primary/90 btn-press"
                   >
-                    Otevřít web
+                    {t.openSite}
                     <ExternalLink size={16} strokeWidth={1.5} aria-hidden="true" />
                   </a>
                 )}
                 <Link
-                  to="/contact"
+                  to={lp("/contact", lang)}
                   className={`inline-flex h-11 items-center justify-center gap-2 rounded-lg px-5 text-sm font-medium btn-press ${
                     website
                       ? "border border-border bg-card text-foreground hover:bg-secondary"
                       : "bg-primary text-primary-foreground hover:bg-primary/90"
                   }`}
                 >
-                  Chci něco podobného
+                  {t.similar}
                   <ArrowRight size={16} strokeWidth={1.5} className="btn-arrow transition-transform" aria-hidden="true" />
                 </Link>
               </div>
@@ -233,7 +307,7 @@ export function ProjectDetail() {
 
           {cs ? (
             <>
-              <Chapter n={num()} title="Výchozí situace">
+              <Chapter n={num()} title={t.problem}>
                 <div className="max-w-2xl space-y-4 text-lg leading-[1.7] text-muted-foreground">
                   {cs.problem.map((p) => (
                     <p key={p}>{p}</p>
@@ -241,7 +315,7 @@ export function ProjectDetail() {
                 </div>
               </Chapter>
 
-              <Chapter n={num()} title="Co jsem postavil">
+              <Chapter n={num()} title={t.built}>
                 <ul className="grid grid-cols-1 gap-x-10 sm:grid-cols-2">
                   {cs.built.map((b) => (
                     <li key={b.title} className="border-t border-border py-5 first:border-t-0 sm:[&:nth-child(2)]:border-t-0 first:pt-0 sm:[&:nth-child(2)]:pt-0">
@@ -252,10 +326,10 @@ export function ProjectDetail() {
                 </ul>
               </Chapter>
 
-              <Chapter n={num()} title="Jak to funguje">
+              <Chapter n={num()} title={t.how}>
                 <p className="max-w-2xl text-lg leading-[1.7] text-muted-foreground">{cs.how}</p>
                 {project.technologies.length > 0 && (
-                  <ul className="mt-6 flex flex-wrap gap-1.5" aria-label="Technologie">
+                  <ul className="mt-6 flex flex-wrap gap-1.5" aria-label={t.tech}>
                     {project.technologies.map((tech) => (
                       <li key={tech} className="rounded-md border border-border bg-secondary px-2 py-0.5 font-mono text-xs text-foreground">
                         {tech}
@@ -265,7 +339,7 @@ export function ProjectDetail() {
                 )}
               </Chapter>
 
-              <Chapter n={num()} title="Výsledek">
+              <Chapter n={num()} title={t.result}>
                 <dl className="grid grid-cols-1 gap-8 sm:grid-cols-3">
                   {cs.results.map((r) => (
                     <div key={r.label}>
@@ -290,9 +364,9 @@ export function ProjectDetail() {
                     </figcaption>
                     <blockquote className="lg:col-span-8">
                       <p className="text-2xl font-medium leading-[1.4] tracking-[-0.01em] text-foreground sm:text-[1.75rem]">
-                        <span className="text-accent-ink">„</span>
+                        <span className="text-accent-ink">{t.quoteOpen}</span>
                         {cs.quote.text}
-                        <span className="text-accent-ink">“</span>
+                        <span className="text-accent-ink">{t.quoteClose}</span>
                       </p>
                     </blockquote>
                   </figure>
@@ -300,10 +374,10 @@ export function ProjectDetail() {
               )}
             </>
           ) : (
-            <Chapter n={num()} title="O projektu">
-              <p className="max-w-2xl text-lg leading-[1.7] text-muted-foreground">{project.description}</p>
+            <Chapter n={num()} title={t.about}>
+              <p className="max-w-2xl text-lg leading-[1.7] text-muted-foreground">{shown.description}</p>
               {project.technologies.length > 0 && (
-                <ul className="mt-6 flex flex-wrap gap-1.5" aria-label="Technologie">
+                <ul className="mt-6 flex flex-wrap gap-1.5" aria-label={t.tech}>
                   {project.technologies.map((tech) => (
                     <li key={tech} className="rounded-md border border-border bg-secondary px-2 py-0.5 font-mono text-xs text-foreground">
                       {tech}
@@ -316,8 +390,8 @@ export function ProjectDetail() {
 
           {/* Screenshots, flat and full size */}
           {images.length > 0 && (
-            <section className="border-t border-border py-12 sm:py-16" aria-label="Ukázky">
-              <h2 className="mb-6 text-2xl font-medium tracking-[-0.01em] text-foreground">Ukázky</h2>
+            <section className="border-t border-border py-12 sm:py-16" aria-label={t.shots}>
+              <h2 className="mb-6 text-2xl font-medium tracking-[-0.01em] text-foreground">{t.shots}</h2>
               <div className="relative aspect-[16/10] overflow-hidden rounded-2xl border border-border bg-secondary">
                 <img
                   src={images[currentImageIndex].url}
@@ -330,14 +404,14 @@ export function ProjectDetail() {
                     <button
                       onClick={prevImage}
                       className="absolute left-4 top-1/2 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-lg border border-border bg-card/90 text-foreground backdrop-blur transition-colors hover:bg-card"
-                      aria-label="Předchozí obrázek"
+                      aria-label={t.prevImg}
                     >
                       <ChevronLeft size={18} strokeWidth={1.5} aria-hidden="true" />
                     </button>
                     <button
                       onClick={nextImage}
                       className="absolute right-4 top-1/2 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-lg border border-border bg-card/90 text-foreground backdrop-blur transition-colors hover:bg-card"
-                      aria-label="Další obrázek"
+                      aria-label={t.nextImg}
                     >
                       <ChevronRight size={18} strokeWidth={1.5} aria-hidden="true" />
                     </button>
@@ -356,7 +430,7 @@ export function ProjectDetail() {
                       className={`h-16 w-24 flex-shrink-0 overflow-hidden rounded-lg border transition-[border-color,opacity] ${
                         index === currentImageIndex ? "border-foreground/50" : "border-border opacity-60 hover:opacity-100"
                       }`}
-                      aria-label={`Obrázek ${index + 1}`}
+                      aria-label={`${t.img} ${index + 1}`}
                       aria-current={index === currentImageIndex}
                     >
                       <img src={img.url} alt="" loading="lazy" className="h-full w-full object-cover" />
@@ -368,37 +442,37 @@ export function ProjectDetail() {
           )}
 
           {/* Next project and the ask */}
-          <nav className="grid grid-cols-1 gap-4 border-t border-border py-12 sm:py-16 md:grid-cols-2" aria-label="Další kroky">
+          <nav className="grid grid-cols-1 gap-4 border-t border-border py-12 sm:py-16 md:grid-cols-2" aria-label={t.nextSteps}>
             {next ? (
               <Link
-                to={`/project/${next.id}`}
+                to={lp(`/project/${next.id}`, lang)}
                 className="group flex min-h-32 flex-col justify-between rounded-2xl border border-border bg-card p-6 transition-colors hover:bg-secondary"
               >
-                <span className="text-sm text-subtle-foreground">Další projekt</span>
+                <span className="text-sm text-subtle-foreground">{t.nextProject}</span>
                 <span className="mt-6 flex items-end justify-between gap-4">
-                  <span className="text-xl font-medium text-foreground">{next.title}</span>
+                  <span className="text-xl font-medium text-foreground">{localizeProject(next, lang).title}</span>
                   <ArrowRight size={20} strokeWidth={1.5} className="shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
                 </span>
               </Link>
             ) : (
               <Link
-                to="/projects"
+                to={lp("/projects", lang)}
                 className="group flex min-h-32 flex-col justify-between rounded-2xl border border-border bg-card p-6 transition-colors hover:bg-secondary"
               >
-                <span className="text-sm text-subtle-foreground">Další práce</span>
+                <span className="text-sm text-subtle-foreground">{t.moreWork}</span>
                 <span className="mt-6 flex items-end justify-between gap-4">
-                  <span className="text-xl font-medium text-foreground">Všechny projekty</span>
+                  <span className="text-xl font-medium text-foreground">{t.allProjects}</span>
                   <ArrowRight size={20} strokeWidth={1.5} className="shrink-0 text-muted-foreground" aria-hidden="true" />
                 </span>
               </Link>
             )}
             <Link
-              to="/contact"
+              to={lp("/contact", lang)}
               className="group flex min-h-32 flex-col justify-between rounded-2xl bg-primary p-6 text-primary-foreground transition-colors hover:bg-primary/90"
             >
-              <span className="text-sm opacity-70">Máte podobný problém?</span>
+              <span className="text-sm opacity-70">{t.askKicker}</span>
               <span className="mt-6 flex items-end justify-between gap-4">
-                <span className="text-xl font-medium">Napište mi, ozvu se do 24 hodin</span>
+                <span className="text-xl font-medium">{t.ask}</span>
                 <ArrowRight size={20} strokeWidth={1.5} className="shrink-0 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
               </span>
             </Link>

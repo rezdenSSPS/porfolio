@@ -1,4 +1,6 @@
 import { useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
+import { alternatesFor, langOfPath } from '@/lib/langPaths';
 
 export interface SEOProps {
   title?: string;
@@ -15,16 +17,28 @@ export interface SEOProps {
 }
 
 const SITE_NAME = 'Denis Řezníček';
-const DEFAULT_TITLE = 'Denis Řezníček | Web Designer & Developer';
-const DEFAULT_DESCRIPTION = 'Profesionální tvorba moderních webových stránek a aplikací na míru. React, Next.js, TypeScript. Pomáhám firmám růst v digitálním světě.';
-const DEFAULT_KEYWORDS = 'web designer, web developer, tvorba webových stránek, React, Next.js, TypeScript, Praha';
+const DEFAULTS = {
+  cs: {
+    title: 'Denis Řezníček | Web Designer & Developer',
+    description: 'Profesionální tvorba moderních webových stránek a aplikací na míru. React, Next.js, TypeScript. Pomáhám firmám růst v digitálním světě.',
+    keywords: 'web designer, web developer, tvorba webových stránek, React, Next.js, TypeScript, Praha',
+    locale: 'cs_CZ',
+  },
+  en: {
+    title: 'Denis Řezníček | Freelance Web Designer & Developer for Small Businesses',
+    description: 'Custom websites and web apps for US small businesses, built with React and TypeScript. Fixed price up front, websites from $800. You work directly with the developer.',
+    keywords: 'freelance web developer, small business website, custom web app, React developer, TypeScript, website design',
+    locale: 'en_US',
+  },
+};
+const DEFAULT_TITLE = DEFAULTS.cs.title;
 const DEFAULT_OG_IMAGE = '/og/home.png';
 const SITE_URL = 'https://www.reznicek.xyz';
 
 export function SEO({
   title,
-  description = DEFAULT_DESCRIPTION,
-  keywords = DEFAULT_KEYWORDS,
+  description,
+  keywords,
   canonical,
   ogImage = DEFAULT_OG_IMAGE,
   ogType = 'website',
@@ -32,9 +46,14 @@ export function SEO({
   jsonLd,
   rawTitle = false,
 }: SEOProps) {
+  const { pathname } = useLocation();
+  const lang = langOfPath(pathname);
   useEffect(() => {
-    const fullTitle = title ? (rawTitle ? title : `${title} | ${SITE_NAME}`) : DEFAULT_TITLE;
-    const canonicalUrl = canonical || `${SITE_URL}${window.location.pathname}`;
+    const d = DEFAULTS[lang];
+    const desc = description ?? d.description;
+    const kw = keywords ?? d.keywords;
+    const fullTitle = title ? (rawTitle ? title : `${title} | ${SITE_NAME}`) : d.title;
+    const canonicalUrl = canonical || `${SITE_URL}${pathname === '/' ? '/' : pathname.replace(/\/+$/, '')}`;
     const fullOgImage = ogImage.startsWith('http') ? ogImage : `${SITE_URL}${ogImage}`;
 
     document.title = fullTitle;
@@ -55,18 +74,19 @@ export function SEO({
       meta.setAttribute('content', content);
     };
 
-    updateMeta('description', description);
-    updateMeta('keywords', keywords);
+    updateMeta('description', desc);
+    updateMeta('keywords', kw);
     updateMeta('robots', noindex ? 'noindex, nofollow' : 'index, follow');
     
     updateMeta('og:title', fullTitle, true);
-    updateMeta('og:description', description, true);
+    updateMeta('og:description', desc, true);
     updateMeta('og:image', fullOgImage, true);
     updateMeta('og:url', canonicalUrl, true);
     updateMeta('og:type', ogType, true);
+    updateMeta('og:locale', d.locale, true);
     
     updateMeta('twitter:title', fullTitle);
-    updateMeta('twitter:description', description);
+    updateMeta('twitter:description', desc);
     updateMeta('twitter:image', fullOgImage);
 
     let canonicalLink = document.querySelector('link[rel="canonical"]') as HTMLLinkElement;
@@ -76,6 +96,16 @@ export function SEO({
       document.head.appendChild(canonicalLink);
     }
     canonicalLink.setAttribute('href', canonicalUrl);
+
+    // hreflang pairs for pages that exist in both languages
+    document.querySelectorAll('link[rel="alternate"][hreflang]').forEach((el) => el.remove());
+    alternatesFor(pathname).forEach(({ hreflang, path }) => {
+      const link = document.createElement('link');
+      link.rel = 'alternate';
+      link.hreflang = hreflang;
+      link.href = `${SITE_URL}${path}`;
+      document.head.appendChild(link);
+    });
 
     // Page structured data: replaces whatever the server rendered for this page
     document.querySelectorAll('script[type="application/ld+json"][data-page]').forEach((el) => el.remove());
@@ -91,7 +121,7 @@ export function SEO({
       document.title = DEFAULT_TITLE;
       document.querySelectorAll('script[type="application/ld+json"][data-page]').forEach((el) => el.remove());
     };
-  }, [title, description, keywords, canonical, ogImage, ogType, noindex, jsonLd, rawTitle]);
+  }, [title, description, keywords, canonical, ogImage, ogType, noindex, jsonLd, rawTitle, lang, pathname]);
 
   return null;
 }

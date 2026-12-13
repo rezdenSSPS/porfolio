@@ -1,5 +1,6 @@
 import { Star } from "lucide-react";
 import { SectionHeader } from "./SectionHeader";
+import { useLang } from "@/lib/i18n";
 
 type Testimonial = {
   quote: string;
@@ -22,9 +23,22 @@ const testimonials: Testimonial[] = [
   },
 ];
 
+// English translation of the same reviews, in the same order. Marked as translated on the page.
+const testimonialsEn: Testimonial[] = [
+  {
+    quote:
+      "Working with Denis was great. He handled everything right away, even when I swamped him with tasks and requests. The final result was exactly what I had in mind and I was completely satisfied. I can only recommend him. His websites look modern and clean, and he'll show you how to combine design and text so the site meets every standard, even the ones you don't understand yourself.",
+    name: "Vojta Tuturil",
+    role: "Real estate agent, Prague",
+    project: "Real estate agent website, translated from Czech",
+    rating: 5,
+  },
+];
+
 function Rating({ value }: { value: number }) {
+  const en = useLang() === "en";
   return (
-    <div className="flex gap-0.5" role="img" aria-label={`Hodnocení ${value} z 5`}>
+    <div className="flex gap-0.5" role="img" aria-label={en ? `Rated ${value} out of 5` : `Hodnocení ${value} z 5`}>
       {Array.from({ length: 5 }).map((_, i) => (
         <Star
           key={i}
@@ -39,16 +53,18 @@ function Rating({ value }: { value: number }) {
 }
 
 export function Testimonials() {
-  if (testimonials.length === 0) return null;
-  const single = testimonials.length === 1;
+  const en = useLang() === "en";
+  const list = en ? testimonialsEn : testimonials;
+  if (list.length === 0) return null;
+  const single = list.length === 1;
 
   return (
     <section id="testimonials" className="border-t border-border py-16 sm:py-24 lg:py-32">
       <div className="mx-auto max-w-6xl px-6 lg:px-8">
-        <SectionHeader title="Co říkají klienti" />
+        <SectionHeader title={en ? "What clients say" : "Co říkají klienti"} />
 
         <div className={single ? "" : "grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3"}>
-          {testimonials.map((item) => (
+          {list.map((item) => (
             <figure
               key={item.name}
               className={`flex flex-col rounded-2xl border border-border bg-card ${
@@ -68,7 +84,7 @@ export function Testimonials() {
                   single ? "text-xl leading-[1.6] sm:text-2xl sm:leading-[1.5] tracking-[-0.01em]" : "leading-[1.7]"
                 }`}
               >
-                „{item.quote}“
+                {en ? `“${item.quote}”` : `„${item.quote}“`}
               </blockquote>
             </figure>
           ))}

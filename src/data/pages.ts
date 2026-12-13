@@ -9,6 +9,7 @@
  */
 
 import { CARE_PATH, careFaq, careMeta, carePlans, priceOf } from "./carePlan";
+import { enRouteMeta } from "./pages.en";
 
 export interface Faq {
   q: string;
@@ -604,6 +605,7 @@ export const routeMeta: RouteMeta[] = [
       breadcrumbs([{ name: "Úvod", path: "/" }, { name: "Obory", path: "/obory" }, { name: i.name, path: `/obory/${i.slug}` }]),
     ],
   })),
+  ...enRouteMeta(SITE_URL),
 ];
 
 export const metaForPath = (path: string) => {

@@ -4,6 +4,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { SectionHeader } from "./SectionHeader";
 import { Scene3D } from "./Scene3D";
+import { useLang } from "@/lib/i18n";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
@@ -30,6 +31,29 @@ const steps = [
   },
 ];
 
+const stepsEn = [
+  {
+    title: "Inquiry and call",
+    description:
+      "Send a message or book a video call. We go over goals, scope and timeline. Within 24 hours you get a ballpark price.",
+  },
+  {
+    title: "Proposal and quote",
+    description:
+      "I put together a proposal and a fixed-price quote. We agree on everything before any work starts.",
+  },
+  {
+    title: "Build",
+    description:
+      "I build the website or app on a modern stack. You see progress along the way and can give feedback at every step.",
+  },
+  {
+    title: "Launch and support",
+    description:
+      "We go live, you get every login and all the code, and I'm still here for changes and maintenance.",
+  },
+];
+
 /**
  * The one scroll moment on the page: an amber rule fills across the four steps as the
  * section passes through the viewport, so the sequence reads as progress. Scrubbed, so it
@@ -37,6 +61,7 @@ const steps = [
  */
 export function Process() {
   const list = useRef<HTMLOListElement>(null);
+  const en = useLang() === "en";
 
   useGSAP(
     () => {
@@ -75,9 +100,9 @@ export function Process() {
       <div className="mx-auto max-w-6xl px-6 lg:px-8">
         <div className="grid grid-cols-1 items-end gap-4 lg:grid-cols-[1fr_1.1fr] lg:gap-12">
           <SectionHeader
-            label="Jak spolupráce probíhá"
-            title="Od prvního hovoru po spuštění"
-            description="Čtyři kroky. V každém víte, co se děje a co vás čeká dál."
+            label={en ? "How we'll work" : "Jak spolupráce probíhá"}
+            title={en ? "From the first call to launch" : "Od prvního hovoru po spuštění"}
+            description={en ? "Four steps. At each one you know what's happening and what comes next." : "Čtyři kroky. V každém víte, co se děje a co vás čeká dál."}
           />
           <div className="mb-8 lg:mb-6">
             <Scene3D variant="process" progressTarget={list} />
@@ -85,7 +110,7 @@ export function Process() {
         </div>
 
         <ol ref={list} className="grid grid-cols-1 gap-x-8 sm:grid-cols-2 lg:grid-cols-4">
-          {steps.map((step, index) => (
+          {(en ? stepsEn : steps).map((step, index) => (
             <li key={step.title} data-step className="relative border-t border-border pt-6 pb-8">
               <span
                 data-step-bar

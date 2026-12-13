@@ -1,14 +1,39 @@
 import { Link } from "react-router-dom";
 import { Github, Linkedin } from "lucide-react";
 import { Logo } from "./Logo";
+import { lp, useLang } from "@/lib/i18n";
 
 // Only the key pages: the tools and side pages are linked from the pages themselves (ToolShelf).
-const footerLinks = [
-  { label: "Projekty", href: "/projects" },
-  { label: "Služby", href: "/services" },
-  { label: "Kontakt", href: "/contact" },
-  { label: "Klientská zóna", href: "/klient" },
-];
+const copy = {
+  cs: {
+    links: [
+      { label: "Projekty", href: "/projects" },
+      { label: "Služby", href: "/services" },
+      { label: "Kontakt", href: "/contact" },
+      { label: "Klientská zóna", href: "/klient" },
+    ],
+    home: "Denis Řezníček, domovská stránka",
+    footerNav: "Odkazy v patičce",
+    profiles: "Profily",
+    profile: "profil",
+    place: "Praha",
+    legalNav: "Právní dokumenty",
+  },
+  en: {
+    links: [
+      { label: "Work", href: "/en/projects" },
+      { label: "Services", href: "/en/services" },
+      { label: "Contact", href: "/en/contact" },
+      { label: "Česky", href: "/" },
+    ],
+    home: "Denis Řezníček, home page",
+    footerNav: "Footer links",
+    profiles: "Profiles",
+    profile: "profile",
+    place: "Prague, Czech Republic",
+    legalNav: "Legal documents, in Czech",
+  },
+};
 
 const socialLinks = [
   { href: "https://www.linkedin.com/in/denis-řezníček-151b6a3ab", label: "LinkedIn", icon: Linkedin },
@@ -22,15 +47,25 @@ const legalLinks = [
   { href: "/gdpr-informace.html", label: "GDPR" },
 ];
 
+// The legal documents exist in Czech only; the English labels say so.
+const legalLinksEn = [
+  { href: "/zasady-ochrany-osobnich-udaju.html", label: "Privacy (CZ)" },
+  { href: "/obchodni-podminky.html", label: "Terms (CZ)" },
+  { href: "/zasady-pouzivani-cookies.html", label: "Cookies (CZ)" },
+];
+
 export function Footer() {
   const currentYear = new Date().getFullYear();
+  const lang = useLang();
+  const t = copy[lang];
+  const footerLinks = t.links;
 
   return (
     <footer className="border-t border-border" role="contentinfo">
       <div className="mx-auto max-w-6xl px-6 py-10 lg:px-8">
         <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
           <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
-            <Link to="/" aria-label="Denis Řezníček, domovská stránka" className="inline-flex min-h-11 items-center">
+            <Link to={lp("/", lang)} aria-label={t.home} className="inline-flex min-h-11 items-center">
               <Logo height={24} />
             </Link>
             <a href="mailto:denis@reznicek.xyz" className="inline-flex min-h-11 items-center text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
@@ -39,7 +74,7 @@ export function Footer() {
           </div>
 
           <div className="flex flex-wrap items-center gap-x-6 gap-y-1">
-            <nav aria-label="Odkazy v patičce">
+            <nav aria-label={t.footerNav}>
               <ul className="flex flex-wrap gap-x-6">
                 {footerLinks.map((link) => (
                   <li key={link.label}>
@@ -50,14 +85,14 @@ export function Footer() {
                 ))}
               </ul>
             </nav>
-            <ul className="-mx-2 flex items-center" aria-label="Profily">
+            <ul className="-mx-2 flex items-center" aria-label={t.profiles}>
               {socialLinks.map(({ href, label, icon: Icon }) => (
                 <li key={label}>
                   <a
                     href={href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    aria-label={`${label} profil`}
+                    aria-label={`${label} ${t.profile}`}
                     className="inline-flex h-11 w-11 items-center justify-center rounded-md text-muted-foreground transition-colors hover:text-foreground"
                   >
                     <Icon size={18} strokeWidth={1.5} aria-hidden="true" />
@@ -69,10 +104,10 @@ export function Footer() {
         </div>
 
         <div className="mt-6 flex flex-col gap-2 border-t border-border pt-6 md:flex-row md:items-center md:justify-between">
-          <p className="text-sm text-subtle-foreground">© {currentYear} Denis Řezníček, Praha</p>
-          <nav className="flex flex-wrap gap-x-5" aria-label="Právní dokumenty">
-            {legalLinks.map((l) => (
-              <a key={l.href} href={l.href} className="inline-flex min-h-11 items-center text-sm text-subtle-foreground transition-colors hover:text-foreground md:min-h-0">
+          <p className="text-sm text-subtle-foreground">© {currentYear} Denis Řezníček, {t.place}</p>
+          <nav className="flex flex-wrap gap-x-5" aria-label={t.legalNav}>
+            {(lang === "en" ? legalLinksEn : legalLinks).map((l) => (
+              <a key={l.href} href={l.href} hrefLang="cs" className="inline-flex min-h-11 items-center text-sm text-subtle-foreground transition-colors hover:text-foreground md:min-h-0">
                 {l.label}
               </a>
             ))}

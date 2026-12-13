@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import { prefetch } from "@/lib/api";
+import { lp, useLang } from "@/lib/i18n";
 import type { GalleryHandle } from "./three/gallery";
 
 export interface GalleryProject {
@@ -47,6 +48,8 @@ export function ProjectGallery({
   const canvas = useRef<HTMLCanvasElement>(null);
   const handle = useRef<GalleryHandle | null>(null);
   const navigate = useNavigate();
+  const lang = useLang();
+  const en = lang === "en";
   const [active, setActive] = useState(0);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(() => !hasWebGL());
@@ -80,7 +83,7 @@ export function ProjectGallery({
               start: activeRef.current,
               still,
               onActive: setActive,
-              onSelect: (i) => navigate(`/project/${projects[i].id}`),
+              onSelect: (i) => navigate(lp(`/project/${projects[i].id}`, lang)),
             });
             setReady(true);
           })
@@ -124,7 +127,7 @@ export function ProjectGallery({
     <div
       role="region"
       aria-roledescription="carousel"
-      aria-label="Projekty"
+      aria-label={en ? "Projects" : "Projekty"}
       onKeyDown={(e) => {
         if (e.key === "ArrowLeft") go(active - 1);
         if (e.key === "ArrowRight") go(active + 1);
@@ -144,7 +147,7 @@ export function ProjectGallery({
           type="button"
           onClick={() => go(active - 1)}
           disabled={active === 0}
-          aria-label="Předchozí projekt"
+          aria-label={en ? "Previous project" : "Předchozí projekt"}
           className="btn-press inline-flex h-11 w-11 items-center justify-center rounded-full border border-border bg-card text-foreground transition-colors hover:bg-secondary disabled:opacity-40"
         >
           <ArrowLeft size={18} strokeWidth={1.5} aria-hidden="true" />
@@ -157,7 +160,7 @@ export function ProjectGallery({
           type="button"
           onClick={() => go(active + 1)}
           disabled={active === n - 1}
-          aria-label="Další projekt"
+          aria-label={en ? "Next project" : "Další projekt"}
           className="btn-press inline-flex h-11 w-11 items-center justify-center rounded-full border border-border bg-card text-foreground transition-colors hover:bg-secondary disabled:opacity-40"
         >
           <ArrowRight size={18} strokeWidth={1.5} aria-hidden="true" />
@@ -171,17 +174,17 @@ export function ProjectGallery({
         </Heading>
         <p className="mt-3 line-clamp-4 text-pretty text-[15px] leading-[1.6] text-muted-foreground sm:line-clamp-none">{p.description}</p>
         {p.technologies.length > 0 && (
-          <p className="mt-4 font-mono text-xs text-subtle-foreground" aria-label="Použité technologie">
+          <p className="mt-4 font-mono text-xs text-subtle-foreground" aria-label={en ? "Technologies used" : "Použité technologie"}>
             {p.technologies.join(", ")}
           </p>
         )}
         <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
           <Link
-            to={`/project/${p.id}`}
+            to={lp(`/project/${p.id}`, lang)}
             onMouseEnter={() => prefetch(`/api/projects/${p.id}`)}
             className="btn-press inline-flex h-11 items-center gap-2 rounded-lg bg-primary px-5 text-sm font-medium text-primary-foreground hover:bg-primary/90"
           >
-            Detail projektu
+            {en ? "Project details" : "Detail projektu"}
             <ArrowRight size={16} strokeWidth={1.5} aria-hidden="true" className="btn-arrow" />
           </Link>
           {hasWebsite && (
@@ -191,14 +194,14 @@ export function ProjectGallery({
               rel="noopener noreferrer"
               className="btn-press inline-flex h-11 items-center gap-1.5 rounded-lg border border-border bg-card px-5 text-sm font-medium text-foreground hover:bg-secondary"
             >
-              Otevřít web
+              {en ? "Visit website" : "Otevřít web"}
               <ArrowUpRight size={16} strokeWidth={1.5} aria-hidden="true" />
             </a>
           )}
         </div>
       </div>
       {showIndex && n > 1 && (
-        <nav aria-label="Seznam projektů" className="mt-16 border-t border-border">
+        <nav aria-label={en ? "Project list" : "Seznam projektů"} className="mt-16 border-t border-border">
           <ol className="grid grid-cols-1 sm:grid-cols-2 sm:gap-x-8 lg:grid-cols-3">
             {projects.map((item, i) => (
               <li key={item.id} className="border-b border-border">
