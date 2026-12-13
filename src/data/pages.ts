@@ -414,6 +414,8 @@ export interface RouteMeta {
   ogImage: string;
   changefreq: "weekly" | "monthly";
   priority: number;
+  /** the page's H1, also served in the initial HTML so crawlers and audits see it without JavaScript */
+  h1?: string;
   /** schema.org objects for this page, without @context */
   jsonLd?: object[];
 }
@@ -437,6 +439,7 @@ function faqPage(faq: Faq[]) {
 export const routeMeta: RouteMeta[] = [
   {
     path: "/",
+    h1: "Navrhuji a programuji weby a webové aplikace pro malé firmy",
     title: "Denis Řezníček | Weby a aplikace na míru pro firmy",
     description: "Weby, mobilní aplikace a interní systémy na míru pro malé firmy. Pevná cena předem, web od 8 000 Kč. Praha a celá ČR.",
     ogImage: "/og/home.png",
@@ -445,6 +448,7 @@ export const routeMeta: RouteMeta[] = [
   },
   {
     path: "/services",
+    h1: "Co pro vás můžu postavit",
     title: "Služby a ceny | Denis Řezníček",
     description: "Weby od 8 000 Kč, mobilní aplikace od 25 000 Kč a interní systémy na míru. Podívejte se, s čím vám mohu pomoci.",
     ogImage: "/og/services.png",
@@ -453,6 +457,7 @@ export const routeMeta: RouteMeta[] = [
   },
   {
     path: "/obory",
+    h1: "Weby a aplikace podle oboru",
     title: "Weby a aplikace podle oboru | Denis Řezníček",
     description: "Weby a aplikace pro řemeslníky, gastro, e-shopy, realitní makléře, autoservisy, dopravu, salony a ubytování. S ukázkami z praxe.",
     ogImage: "/og/obory.png",
@@ -461,6 +466,7 @@ export const routeMeta: RouteMeta[] = [
   },
   {
     path: "/ukazky",
+    h1: "Klikací ukázky webů podle oboru",
     title: "Klikací ukázky webů podle oboru | Denis Řezníček",
     description: "Vyzkoušejte si web pro řemeslníka, hospodu, e-shop, makléře, autoservis, salon nebo penzion. Rezervace, košík i kalkulačka fungují, firmy jsou smyšlené.",
     ogImage: "/og/obory.png",
@@ -469,6 +475,7 @@ export const routeMeta: RouteMeta[] = [
   },
   {
     path: "/projects",
+    h1: "Weby a aplikace, které jsem postavil",
     title: "Projekty | Denis Řezníček",
     description: "Hotové weby a aplikace: web realitního makléře, docházka pro Prokopský pivovar, plánování směn pro kurýry a další.",
     ogImage: "/og/home.png",
@@ -477,6 +484,7 @@ export const routeMeta: RouteMeta[] = [
   },
   {
     path: "/about",
+    h1: "Jsem Denis a stavím weby, které firmám fungují",
     title: "O mně | Denis Řezníček",
     description: "Web developer z Prahy se zaměřením na React, Next.js a TypeScript. Jak pracuji a proč spolupracovat přímo se mnou.",
     ogImage: "/og/home.png",
@@ -485,6 +493,7 @@ export const routeMeta: RouteMeta[] = [
   },
   {
     path: "/contact",
+    h1: "Pojďme spolu něco postavit",
     title: "Kontakt | Denis Řezníček",
     description: "Napište nebo zavolejte. Do 24 hodin se vám ozvu s orientační cenou.",
     ogImage: "/og/home.png",
@@ -493,6 +502,7 @@ export const routeMeta: RouteMeta[] = [
   },
   {
     path: "/audit-webu",
+    h1: "Audit webu zdarma",
     title: "Audit webu zdarma: rychlost, mobil a SEO | Denis Řezníček",
     description: "Zadejte adresu webu a za půl minuty uvidíte, jak rychlý je na mobilu, jak se zobrazí na telefonu a co mu chybí pro Google. Zdarma, bez registrace.",
     ogImage: "/og/audit-webu.png",
@@ -512,6 +522,7 @@ export const routeMeta: RouteMeta[] = [
   },
   {
     path: "/kalkulacka",
+    h1: "Kolik vás stojí starý web?",
     title: "Kolik vás stojí starý web? Kalkulačka ušlých poptávek | Denis Řezníček",
     description: "Zadejte návštěvnost a počet poptávek a spočítejte si, kolik poptávek a tržeb vám zastaralý web odhadem bere. Zdarma, bez registrace.",
     ogImage: "/og/kalkulacka.png",
@@ -520,6 +531,7 @@ export const routeMeta: RouteMeta[] = [
   },
   ...services.map<RouteMeta>((s) => ({
     path: `/sluzby/${s.slug}`,
+    h1: s.h1,
     title: `${s.metaTitle} | ${SITE_NAME}`,
     description: s.description,
     ogImage: `/og/sluzby-${s.slug}.png`,
@@ -544,6 +556,7 @@ export const routeMeta: RouteMeta[] = [
   })),
   {
     path: CARE_PATH,
+    h1: careMeta.h1,
     title: `${careMeta.metaTitle} | ${SITE_NAME}`,
     description: careMeta.description,
     ogImage: "/og/sluzby-pece-o-web.png",
@@ -571,6 +584,7 @@ export const routeMeta: RouteMeta[] = [
   },
   ...industries.map<RouteMeta>((i) => ({
     path: `/obory/${i.slug}`,
+    h1: i.h1,
     title: `${i.metaTitle} | ${SITE_NAME}`,
     description: i.description,
     ogImage: `/og/obory-${i.slug}.png`,

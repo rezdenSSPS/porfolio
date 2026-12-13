@@ -188,6 +188,15 @@ export const basicChecks = (page: Fetched): AuditCheck[] => {
   const imgs = [...html.matchAll(/<img\b[^>]*>/gi)].map((m) => attrs(m[0]))
   const noAlt = imgs.filter((a) => !('alt' in a)).length
   const https = page.finalUrl.startsWith('https:')
+  // A site built only in the browser (React, Vue…) sends an almost empty page; headings and
+  // images appear once JavaScript runs, which this fetch does not do. Don't report those as missing.
+  const bodyText = (html.match(/<body[^>]*>([\s\S]*)<\/body>/i)?.[1] ?? html)
+    .replace(/<(script|style|noscript|template)[^>]*>[\s\S]*?<\/\1>/gi, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&[a-z#0-9]+;/gi, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+  const jsOnly = bodyText.length < 120 && /<script\b/i.test(html)
 
   const c = (id: string, label: string, state: CheckState, detail: string): AuditCheck => ({ id, label, state, detail })
   return [
@@ -203,14 +212,23 @@ export const basicChecks = (page: Fetched): AuditCheck[] => {
     c('description', 'Popis pro Google', !description ? 'bad' : description.length < 70 || description.length > 170 ? 'warn' : 'good',
       !description ? 'Chybí. Google si pod odkaz vybere náhodný kus textu.'
         : `${chars(description.length)}${description.length > 170 ? ', Google ho zkrátí' : description.length < 70 ? ', mohl by říct víc' : ', délka sedí'}.`),
-    c('h1', 'Hlavní nadpis (H1)', h1 === 1 ? 'good' : h1 === 0 ? 'bad' : 'warn',
-      h1 === 1 ? 'Stránka má jeden hlavní nadpis.' : h1 === 0 ? 'Stránka nemá hlavní nadpis.' : `Stránka má ${h1} hlavní nadpisy, má mít jeden.`),
+    ...(jsOnly
+      ? [c('render', 'Obsah bez JavaScriptu', 'warn',
+          'Stránka se skládá až v prohlížeči, bez JavaScriptu je prázdná. Google ji obvykle vykreslí, ale náhledy při sdílení, AI asistenti a některé vyhledávače vidí prázdnou stránku. Nadpisy a obrázky proto tady nehodnotím.')]
+      : [
+          c('h1', 'Hlavní nadpis (H1)', h1 === 1 ? 'good' : h1 === 0 ? 'bad' : 'warn',
+            h1 === 1 ? 'Stránka má jeden hlavní nadpis.' : h1 === 0 ? 'Stránka nemá hlavní nadpis.' : `Stránka má ${h1} hlavní nadpisy, má mít jeden.`),
+        ]),
     c('lang', 'Jazyk stránky', lang ? 'good' : 'warn',
       lang ? `Nastaven jazyk „${lang}“.` : 'Jazyk není nastaven. Čtečky a překladače hádají.'),
     c('og', 'Náhled při sdílení', ogImage ? 'good' : 'warn',
       ogImage ? 'Při sdílení na Facebooku nebo WhatsAppu se ukáže obrázek.' : 'Při sdílení odkazu se neukáže žádný obrázek.'),
-    c('alt', 'Popisky obrázků', noAlt === 0 ? 'good' : noAlt <= 2 ? 'warn' : 'bad',
-      imgs.length === 0 ? 'Na stránce nejsou žádné obrázky.' : noAlt === 0 ? 'Všechny obrázky mají popisek.' : `Bez popisku (alt): ${noAlt} z ${imgs.length} obrázků.`),
+    ...(jsOnly && imgs.length === 0
+      ? []
+      : [
+          c('alt', 'Popisky obrázků', noAlt === 0 ? 'good' : noAlt <= 2 ? 'warn' : 'bad',
+            imgs.length === 0 ? 'V HTML stránky nejsou žádné obrázky.' : noAlt === 0 ? 'Všechny obrázky mají popisek.' : `Bez popisku (alt): ${noAlt} z ${imgs.length} obrázků.`),
+        ]),
     c('server', 'Odezva serveru', page.ttfbMs < 600 ? 'good' : page.ttfbMs < 1500 ? 'warn' : 'bad',
       `Server odpověděl za ${ms(page.ttfbMs)}, HTML má ${kb(page.bytes)}.`),
   ]
