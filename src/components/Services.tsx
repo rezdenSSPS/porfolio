@@ -1,7 +1,7 @@
 import { Check, ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { SectionHeader } from "./SectionHeader";
-import { CARE_PATH, carePlans, formatMonthly } from "@/data/carePlan";
+import { CARE_PATH, carePlans, formatMonthly, priceOf } from "@/data/carePlan";
 import { Scene3D } from "./Scene3D";
 
 // Most-chosen first. Prices are the site's existing starting prices.
@@ -103,7 +103,7 @@ export function ServiceCards() {
         <span className="mt-1 block text-sm text-muted-foreground">Hosting, zálohy, aktualizace a úpravy za měsíční paušál, bez závazku.</span>
       </span>
       <span className="flex items-center gap-3 text-sm tabular-nums text-muted-foreground">
-        od {formatMonthly(carePlans[0].price)} měsíčně
+        od {formatMonthly(priceOf(carePlans[0]))} měsíčně
         <ArrowRight size={16} strokeWidth={1.5} aria-hidden="true" className="btn-arrow" />
       </span>
     </Link>

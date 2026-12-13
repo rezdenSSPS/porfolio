@@ -8,7 +8,7 @@
  * named is one from the portfolio (matched by the start of its title).
  */
 
-import { CARE_PATH, careFaq, careMeta, carePlans } from "./carePlan";
+import { CARE_PATH, careFaq, careMeta, carePlans, priceOf } from "./carePlan";
 
 export interface Faq {
   q: string;
@@ -527,7 +527,7 @@ export const routeMeta: RouteMeta[] = [
           "@type": "Offer",
           name: p.name,
           priceCurrency: "CZK",
-          priceSpecification: { "@type": "UnitPriceSpecification", price: p.price, priceCurrency: "CZK", unitCode: "MON" },
+          priceSpecification: { "@type": "UnitPriceSpecification", price: priceOf(p), priceCurrency: "CZK", unitCode: "MON" },
         })),
       },
       faqPage(careFaq),

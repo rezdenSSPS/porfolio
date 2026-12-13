@@ -6,7 +6,7 @@ import { Footer } from "@/components/Footer";
 import { SEO } from "@/components/SEO";
 import { Breadcrumbs, FaqList, H2, Steps, btnSecondary, container, sectionY } from "@/components/landing";
 import { metaForPath } from "@/data/pages";
-import { CARE_PATH, careFaq, careMeta, careProcess, carePlans, formatMonthly, type CarePlan } from "@/data/carePlan";
+import { CARE_PATH, careFaq, careMeta, careProcess, carePlans, CARE_DISCOUNT, formatMonthly, priceOf, type CarePlan } from "@/data/carePlan";
 
 const inputClass =
   "w-full h-11 rounded-lg border border-input-border bg-input px-3.5 text-base sm:text-[15px] text-foreground placeholder:text-subtle-foreground transition-colors hover:border-foreground/60 focus:border-foreground focus:outline-none";
@@ -26,6 +26,7 @@ export function CarePlanPage() {
   const urlRef = useRef<HTMLInputElement>(null);
 
   const chosen = carePlans.find((p) => p.id === plan)!;
+  const discountPct = Math.round(CARE_DISCOUNT * 100);
 
   const pick = (id: CarePlan["id"]) => {
     setPlan(id);
@@ -41,7 +42,7 @@ export function CarePlanPage() {
     }
     setStatus("sending");
     setError("");
-    const price = `${formatMonthly(chosen.price)} měsíčně`;
+    const price = `${formatMonthly(priceOf(chosen))} měsíčně${CARE_DISCOUNT ? ` (po slevě ${discountPct} %, běžně ${formatMonthly(chosen.price)})` : ""}`;
     try {
       const res = await fetch("/api/contact", {
         method: "POST",
@@ -87,6 +88,12 @@ export function CarePlanPage() {
                 <p className="mt-5 max-w-xl text-lg leading-[1.6] text-muted-foreground">{careMeta.intro}</p>
               </div>
               <p className="text-sm leading-[1.6] text-muted-foreground lg:pb-1.5 lg:text-right">
+                {CARE_DISCOUNT > 0 && (
+                  <span className="mb-3 inline-block rounded-full bg-accent/15 px-2.5 py-0.5 text-xs font-medium text-accent-ink">
+                    Teď sleva {discountPct} % na všechny balíčky
+                  </span>
+                )}
+                <br />
                 Měsíční platba, bez závazku.
                 <br />
                 Zrušit jde kdykoli.
@@ -107,9 +114,15 @@ export function CarePlanPage() {
                     )}
                   </div>
                   <p className="mt-2 min-h-[3rem] text-sm leading-[1.6] text-muted-foreground">{p.forWho}</p>
-                  <p className="mt-6 flex items-baseline gap-2">
-                    <span className="text-4xl font-medium tracking-[-0.02em] tabular-nums text-foreground">{formatMonthly(p.price)}</span>
+                  <p className="mt-6 flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                    <span className="text-4xl font-medium tracking-[-0.02em] tabular-nums text-foreground">{formatMonthly(priceOf(p))}</span>
                     <span className="text-sm text-muted-foreground">měsíčně</span>
+                    {CARE_DISCOUNT > 0 && (
+                      <span className="text-sm tabular-nums text-subtle-foreground">
+                        <span className="sr-only">Běžná cena </span>
+                        <s>{formatMonthly(p.price)}</s>
+                      </span>
+                    )}
                   </p>
                   <p className="mt-2 text-sm text-subtle-foreground">{p.summary}</p>
                   <ul className="mt-6 flex-1 space-y-3" aria-label={`Co obsahuje balíček ${p.name}`}>
@@ -159,7 +172,7 @@ export function CarePlanPage() {
               <div className="border-t border-border pt-6" role="status">
                 <p className="text-2xl font-medium text-foreground">Děkuji, objednávka je u mě.</p>
                 <p className="mt-3 max-w-lg leading-[1.6] text-muted-foreground">
-                  Balíček {chosen.name} za {formatMonthly(chosen.price)} měsíčně. Do 24 hodin se vám ozvu na {form.email || "váš e-mail"}.
+                  Balíček {chosen.name} za {formatMonthly(priceOf(chosen))} měsíčně. Do 24 hodin se vám ozvu na {form.email || "váš e-mail"}.
                 </p>
                 <Link to="/" className={`${btnSecondary} mt-6`}>Zpět na úvod</Link>
               </div>
@@ -177,7 +190,7 @@ export function CarePlanPage() {
                       >
                         <input type="radio" name="plan" value={p.id} checked={plan === p.id} onChange={() => setPlan(p.id)} className="sr-only" />
                         <span className="font-medium text-foreground">{p.name}</span>
-                        <span className="text-sm tabular-nums text-muted-foreground">{formatMonthly(p.price)}</span>
+                        <span className="text-sm tabular-nums text-muted-foreground">{formatMonthly(priceOf(p))}</span>
                       </label>
                     ))}
                   </div>
@@ -231,7 +244,7 @@ export function CarePlanPage() {
 
                 <div className="mt-8 flex flex-col gap-4 border-t border-border pt-6 sm:flex-row sm:items-center sm:justify-between">
                   <p className="text-sm text-muted-foreground">
-                    {chosen.name}, <span className="tabular-nums text-foreground">{formatMonthly(chosen.price)}</span> měsíčně
+                    {chosen.name}, <span className="tabular-nums text-foreground">{formatMonthly(priceOf(chosen))}</span> měsíčně{CARE_DISCOUNT > 0 && ` po slevě ${discountPct} %`}
                   </p>
                   <button
                     type="submit"

@@ -9,7 +9,7 @@ import type { Faq, Step } from "./pages";
 export interface CarePlan {
   id: "zaklad" | "firma" | "rust";
   name: string;
-  /** Monthly price in CZK */
+  /** Regular monthly price in CZK, before CARE_DISCOUNT */
   price: number;
   forWho: string;
   /** Short line under the price: response time and edit hours */
@@ -19,6 +19,12 @@ export interface CarePlan {
 }
 
 export const CARE_PATH = "/sluzby/pece-o-web";
+
+/** Launch discount on every plan. Set to 0 to show regular prices only. */
+export const CARE_DISCOUNT = 0.5;
+
+/** What the customer pays now, after the discount. */
+export const priceOf = (p: Pick<CarePlan, "price">) => Math.round(p.price * (1 - CARE_DISCOUNT));
 
 export const carePlans: CarePlan[] = [
   {
@@ -80,13 +86,17 @@ export const careFaq: Faq[] = [
   { q: "Co když web spadne v noci nebo o víkendu?", a: "Dostupnost webu hlídá automatická kontrola každých pár minut. O výpadku se dozvím hned a řeším ho co nejdřív, i mimo pracovní dobu." },
 ];
 
+const from = () => formatMonthly(priceOf(carePlans[0]));
+
 export const careMeta = {
   h1: "Péče o web, ať se nemusíte starat",
-  metaTitle: "Správa a údržba webu od 790 Kč měsíčně",
+  metaTitle: `Správa a údržba webu od ${from()} měsíčně`,
   description:
-    "Měsíční péče o web od 790 Kč: hosting, zálohy, aktualizace, hlídání výpadků a úpravy obsahu. Bez závazku, i pro weby od jiných dodavatelů.",
+    `Měsíční péče o web od ${from()}${CARE_DISCOUNT ? `, teď se slevou ${Math.round(CARE_DISCOUNT * 100)} %` : ""}: hosting, zálohy, aktualizace, hlídání výpadků a úpravy obsahu. Bez závazku, i pro weby od jiných dodavatelů.`,
   intro:
     "Hosting, zálohy, aktualizace a drobné úpravy za pevnou měsíční cenu. Když je s webem něco potřeba, napíšete mi a já to vyřeším. Klidně i u webu, který jsem nedělal.",
 };
 
-export const formatMonthly = (n: number) => `${n.toLocaleString("cs-CZ")} Kč`;
+export function formatMonthly(n: number) {
+  return `${n.toLocaleString("cs-CZ")} Kč`;
+}
