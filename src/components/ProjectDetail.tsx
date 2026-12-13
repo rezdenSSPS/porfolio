@@ -1,10 +1,12 @@
-import { ArrowLeft, ExternalLink, ChevronLeft, ChevronRight } from "lucide-react";
-import { useState, useEffect } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { ArrowLeft, ArrowRight, ExternalLink, ChevronLeft, ChevronRight } from "lucide-react";
+import { useState, useEffect, type ReactNode } from "react";
+import { Link, useParams, useNavigate } from "react-router-dom";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { SEO } from "./SEO";
+import { CaseScene3D } from "./CaseScene3D";
 import { fetchWithCache } from "@/lib/api";
+import { findCaseStudy } from "@/data/caseStudies";
 
 interface ProjectImage {
   id: string;
@@ -25,90 +27,84 @@ interface Project {
   websiteUrl: string | null;
   technologies: string[];
   featured: boolean;
+  order?: number;
   images: ProjectImage[];
+}
+
+/** One numbered block of the case study: heading on the left, content on the right. */
+function Chapter({ n, title, children }: { n: string; title: string; children: ReactNode }) {
+  return (
+    <section className="grid grid-cols-1 gap-6 border-t border-border py-12 sm:py-16 lg:grid-cols-12 lg:gap-12">
+      <div className="lg:col-span-4">
+        <p className="font-mono text-xs text-subtle-foreground">{n}</p>
+        <h2 className="mt-2 text-2xl font-medium tracking-[-0.01em] text-foreground">{title}</h2>
+      </div>
+      <div className="lg:col-span-8">{children}</div>
+    </section>
+  );
 }
 
 export function ProjectDetail() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const [project, setProject] = useState<Project | null>(null);
+  const [all, setAll] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
 
   useEffect(() => {
-    // Scroll to top when component mounts
     window.scrollTo(0, 0);
-    
-    if (id) {
-      fetchProject(id);
-    }
+    if (!id) return;
+    let cancelled = false;
+    setLoading(true);
+    setError(null);
+    setCurrentImageIndex(0);
+    fetchWithCache<{ success: boolean; data: Project }>(`/api/projects/${id}`)
+      .then((data) => {
+        if (cancelled) return;
+        if (data.success) setProject(data.data);
+        else setError("Projekt nebyl nalezen");
+      })
+      .catch(() => !cancelled && setError("Projekt se nepodařilo načíst"))
+      .finally(() => !cancelled && setLoading(false));
+    // the list is only for the "next project" link; failing it changes nothing else
+    fetchWithCache<{ success: boolean; data: Project[] }>("/api/projects")
+      .then((data) => !cancelled && data.success && setAll(data.data))
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
   }, [id]);
 
-  const fetchProject = async (projectId: string) => {
-    try {
-      const data = await fetchWithCache<{success: boolean, data: Project}>(
-        `/api/projects/${projectId}`
-      );
-      
-      if (data.success) {
-        setProject(data.data);
-      } else {
-        setError('Projekt nebyl nalezen');
-      }
-    } catch {
-      setError('Projekt se nepodařilo načíst');
-    } finally {
-      setLoading(false);
-    }
-  };
-
   const goBack = () => {
-    navigate('/');
-    // Scroll to projects section after navigation
+    navigate("/");
     setTimeout(() => {
-      const projectsSection = document.getElementById('projects');
-      if (projectsSection) {
-        projectsSection.scrollIntoView({ behavior: 'smooth' });
-      }
+      document.getElementById("projects")?.scrollIntoView({ behavior: "smooth" });
     }, 100);
   };
 
-  // Get all images including main image
   const getAllImages = () => {
     if (!project) return [];
     const images: { url: string; alt: string }[] = [];
     const seen = new Set<string>();
-
     const add = (url: string | undefined | null, alt: string) => {
       if (!url || seen.has(url)) return;
       seen.add(url);
       images.push({ url, alt });
     };
-
-    // Gallery images first, in order. The API returns them with `imageUrl`.
     if (project.images && project.images.length > 0) {
       [...project.images]
         .sort((a, b) => a.order - b.order)
         .forEach((img) => add(img.imageUrl || img.url, img.alt || project.title));
     }
-
-    // Include the primary image if it isn't already part of the gallery
-    // (deduped by URL, so no "ghost" duplicate slide).
     add(project.imageUrl, project.title);
-
     return images;
   };
 
   const images = getAllImages();
-
-  const nextImage = () => {
-    setCurrentImageIndex((prev) => (prev + 1) % images.length);
-  };
-
-  const prevImage = () => {
-    setCurrentImageIndex((prev) => (prev - 1 + images.length) % images.length);
-  };
+  const nextImage = () => setCurrentImageIndex((prev) => (prev + 1) % images.length);
+  const prevImage = () => setCurrentImageIndex((prev) => (prev - 1 + images.length) % images.length);
 
   if (loading) {
     return (
@@ -128,10 +124,10 @@ export function ProjectDetail() {
         <Navbar />
         <div className="min-h-screen bg-background flex items-center justify-center">
           <div className="text-center">
-            <p className="mb-6 text-muted-foreground">{error || 'Projekt nebyl nalezen'}</p>
+            <p className="mb-6 text-muted-foreground">{error || "Projekt nebyl nalezen"}</p>
             <button
               onClick={goBack}
-              className="inline-flex h-10 items-center gap-2 rounded-lg border border-border bg-card px-4 text-sm font-medium text-foreground transition-colors hover:bg-secondary"
+              className="inline-flex h-11 items-center gap-2 rounded-lg border border-border bg-card px-4 text-sm font-medium text-foreground transition-colors hover:bg-secondary"
             >
               <ArrowLeft size={16} strokeWidth={1.5} aria-hidden="true" />
               Zpět na projekty
@@ -143,139 +139,270 @@ export function ProjectDetail() {
     );
   }
 
-  const hasWebsite = project.websiteUrl && project.websiteUrl !== '#';
+  const cs = findCaseStudy(project.id, project.title);
+  const rawWebsite = cs && cs.website !== undefined ? cs.website : project.websiteUrl;
+  const website = rawWebsite && rawWebsite !== "#" ? rawWebsite : null;
+  const heroImage = project.imageUrl || images[0]?.url || null;
+
+  const sorted = [...all].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+  const idx = sorted.findIndex((p) => p.id === project.id);
+  const next = idx >= 0 && sorted.length > 1 ? sorted[(idx + 1) % sorted.length] : null;
+
+  const meta: { label: string; value: string }[] = cs
+    ? [
+        { label: "Klient", value: cs.client },
+        { label: "Obor", value: cs.field },
+        ...(cs.year ? [{ label: "Rok", value: cs.year }] : []),
+        { label: "Moje role", value: cs.role },
+      ]
+    : [{ label: "Kategorie", value: project.category }];
+
+  let chapter = 0;
+  const num = () => String(++chapter).padStart(2, "0");
 
   return (
     <>
       <Navbar />
-      <SEO 
-        title={`${project.title} - Projekt`}
-        description={project.description}
-        keywords={`${project.title}, ${project.category}, ${project.technologies.join(', ')}, projekt, realizace, webová aplikace`}
+      <SEO
+        title={`${project.title} - Případová studie`}
+        description={cs?.summary ?? project.description}
+        keywords={`${project.title}, ${project.category}, ${project.technologies.join(", ")}, případová studie, realizace`}
         ogImage={project.imageUrl || undefined}
+        ogType="article"
       />
       <main className="min-h-screen pt-16" role="main">
         <div className="mx-auto max-w-6xl px-6 lg:px-8">
-          <div className="py-8">
+          <div className="py-6 sm:py-8">
             <button
               onClick={goBack}
-              className="inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
+              className="-ml-2 inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
             >
               <ArrowLeft size={16} strokeWidth={1.5} aria-hidden="true" />
               Zpět na projekty
             </button>
           </div>
 
-          <div className="max-w-3xl">
-            <p className="font-mono text-xs text-subtle-foreground">{project.category}</p>
-            <h1 className="mt-3 text-4xl font-medium leading-[1.1] tracking-[-0.02em] text-foreground sm:text-5xl">
-              {project.title}
-            </h1>
-          </div>
+          {/* Header: story on the left, the build in 3D on the right */}
+          <header className="grid grid-cols-1 items-center gap-8 pb-12 lg:grid-cols-12 lg:gap-10 lg:pb-16">
+            <div className="lg:col-span-5">
+              <p className="text-sm text-subtle-foreground">{cs?.kind ?? project.category}</p>
+              <h1 className="mt-3 text-4xl font-medium leading-[1.1] tracking-[-0.02em] text-foreground sm:text-5xl">
+                {project.title}
+              </h1>
+              <p className="mt-5 text-lg leading-[1.6] text-muted-foreground">{cs?.summary ?? project.description}</p>
 
-          {/* Gallery */}
-          <div className="mt-10">
-            <div className="relative aspect-[16/9] overflow-hidden rounded-2xl border border-border bg-secondary">
-              {images.length > 0 ? (
-                <>
-                  <img
-                    src={images[currentImageIndex].url}
-                    alt={images[currentImageIndex].alt}
-                    className="h-full w-full object-cover object-top"
-                  />
-                  {images.length > 1 && (
-                    <>
-                      <button
-                        onClick={prevImage}
-                        className="absolute left-4 top-1/2 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg border border-border bg-card/90 text-foreground backdrop-blur transition-colors hover:bg-card"
-                        aria-label="Předchozí obrázek"
-                      >
-                        <ChevronLeft size={18} strokeWidth={1.5} aria-hidden="true" />
-                      </button>
-                      <button
-                        onClick={nextImage}
-                        className="absolute right-4 top-1/2 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg border border-border bg-card/90 text-foreground backdrop-blur transition-colors hover:bg-card"
-                        aria-label="Další obrázek"
-                      >
-                        <ChevronRight size={18} strokeWidth={1.5} aria-hidden="true" />
-                      </button>
-                      <p className="absolute bottom-4 right-4 rounded-md bg-card/90 px-2 py-1 font-mono text-xs tabular-nums text-muted-foreground backdrop-blur">
-                        {currentImageIndex + 1} / {images.length}
-                      </p>
-                    </>
-                  )}
-                </>
-              ) : (
-                <div className="flex h-full w-full items-center justify-center">
-                  <span className="text-sm text-subtle-foreground">Náhled zatím není k dispozici</span>
-                </div>
-              )}
-            </div>
-
-            {images.length > 1 && (
-              <div className="mt-4 flex gap-3 overflow-x-auto pb-2">
-                {images.map((img, index) => (
-                  <button
-                    key={index}
-                    onClick={() => setCurrentImageIndex(index)}
-                    className={`h-16 w-24 flex-shrink-0 overflow-hidden rounded-lg border transition-[border-color,opacity] ${
-                      index === currentImageIndex ? "border-foreground/50" : "border-border opacity-60 hover:opacity-100"
-                    }`}
-                    aria-label={`Obrázek ${index + 1}`}
-                    aria-current={index === currentImageIndex}
-                  >
-                    <img src={img.url} alt={img.alt} className="h-full w-full object-cover" />
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {/* Content */}
-          <div className="grid grid-cols-1 gap-12 py-16 lg:grid-cols-3 lg:py-20">
-            <div className="lg:col-span-2">
-              <h2 className="text-xl font-medium text-foreground">O projektu</h2>
-              <p className="mt-4 text-lg leading-[1.7] text-muted-foreground">{project.description}</p>
-            </div>
-
-            <aside className="lg:col-span-1">
-              <div className="sticky top-24 rounded-2xl border border-border bg-card p-6">
-                <dl className="space-y-5">
-                  <div>
-                    <dt className="text-sm text-muted-foreground">Kategorie</dt>
-                    <dd className="mt-1 text-foreground">{project.category}</dd>
+              <dl className="mt-8 grid grid-cols-2 gap-x-6 gap-y-5 border-t border-border pt-6">
+                {meta.map((m) => (
+                  <div key={m.label}>
+                    <dt className="text-sm text-subtle-foreground">{m.label}</dt>
+                    <dd className="mt-1 text-foreground">{m.value}</dd>
                   </div>
-                  {project.technologies.length > 0 && (
-                    <div>
-                      <dt className="text-sm text-muted-foreground">Technologie</dt>
-                      <dd className="mt-2 flex flex-wrap gap-1.5">
-                        {project.technologies.map((tech) => (
-                          <span
-                            key={tech}
-                            className="rounded-md border border-border bg-secondary px-2 py-0.5 font-mono text-xs text-foreground"
-                          >
-                            {tech}
-                          </span>
-                        ))}
-                      </dd>
-                    </div>
-                  )}
-                </dl>
+                ))}
+              </dl>
 
-                {hasWebsite && (
+              <div className="mt-8 flex flex-wrap gap-3">
+                {website && (
                   <a
-                    href={project.websiteUrl!}
+                    href={website}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="mt-6 inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-primary px-5 text-sm font-medium text-primary-foreground hover:bg-primary/90 btn-press"
+                    className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-primary px-5 text-sm font-medium text-primary-foreground hover:bg-primary/90 btn-press"
                   >
                     Otevřít web
                     <ExternalLink size={16} strokeWidth={1.5} aria-hidden="true" />
                   </a>
                 )}
+                <Link
+                  to="/contact"
+                  className={`inline-flex h-11 items-center justify-center gap-2 rounded-lg px-5 text-sm font-medium btn-press ${
+                    website
+                      ? "border border-border bg-card text-foreground hover:bg-secondary"
+                      : "bg-primary text-primary-foreground hover:bg-primary/90"
+                  }`}
+                >
+                  Chci něco podobného
+                  <ArrowRight size={16} strokeWidth={1.5} className="btn-arrow transition-transform" aria-hidden="true" />
+                </Link>
               </div>
-            </aside>
-          </div>
+            </div>
+
+            <div className="-mx-6 sm:mx-0 lg:col-span-7">
+              <CaseScene3D image={heroImage} extra={cs?.extra} />
+            </div>
+          </header>
+
+          {cs ? (
+            <>
+              <Chapter n={num()} title="Výchozí situace">
+                <div className="max-w-2xl space-y-4 text-lg leading-[1.7] text-muted-foreground">
+                  {cs.problem.map((p) => (
+                    <p key={p}>{p}</p>
+                  ))}
+                </div>
+              </Chapter>
+
+              <Chapter n={num()} title="Co jsem postavil">
+                <ul className="grid grid-cols-1 gap-x-10 sm:grid-cols-2">
+                  {cs.built.map((b) => (
+                    <li key={b.title} className="border-t border-border py-5 first:border-t-0 sm:[&:nth-child(2)]:border-t-0 first:pt-0 sm:[&:nth-child(2)]:pt-0">
+                      <h3 className="font-medium text-foreground">{b.title}</h3>
+                      <p className="mt-1.5 leading-[1.6] text-muted-foreground">{b.text}</p>
+                    </li>
+                  ))}
+                </ul>
+              </Chapter>
+
+              <Chapter n={num()} title="Jak to funguje">
+                <p className="max-w-2xl text-lg leading-[1.7] text-muted-foreground">{cs.how}</p>
+                {project.technologies.length > 0 && (
+                  <ul className="mt-6 flex flex-wrap gap-1.5" aria-label="Technologie">
+                    {project.technologies.map((tech) => (
+                      <li key={tech} className="rounded-md border border-border bg-secondary px-2 py-0.5 font-mono text-xs text-foreground">
+                        {tech}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </Chapter>
+
+              <Chapter n={num()} title="Výsledek">
+                <dl className="grid grid-cols-1 gap-8 sm:grid-cols-3">
+                  {cs.results.map((r) => (
+                    <div key={r.label}>
+                      <dt className="text-3xl font-medium tracking-[-0.02em] text-foreground tabular-nums sm:text-4xl">{r.value}</dt>
+                      <dd className="mt-2 leading-[1.5] text-muted-foreground">{r.label}</dd>
+                    </div>
+                  ))}
+                </dl>
+                {cs.note && (
+                  <p className="mt-8 max-w-2xl rounded-xl border border-border bg-card px-5 py-4 text-sm leading-[1.6] text-muted-foreground">
+                    {cs.note}
+                  </p>
+                )}
+              </Chapter>
+
+              {cs.quote && (
+                <section className="border-t border-border py-12 sm:py-16">
+                  <figure className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-12">
+                    <figcaption className="order-last lg:order-first lg:col-span-4">
+                      <p className="font-medium text-foreground">{cs.quote.name}</p>
+                      <p className="mt-1 text-sm text-muted-foreground">{cs.quote.role}</p>
+                    </figcaption>
+                    <blockquote className="lg:col-span-8">
+                      <p className="text-2xl font-medium leading-[1.4] tracking-[-0.01em] text-foreground sm:text-[1.75rem]">
+                        <span className="text-accent-ink">„</span>
+                        {cs.quote.text}
+                        <span className="text-accent-ink">“</span>
+                      </p>
+                    </blockquote>
+                  </figure>
+                </section>
+              )}
+            </>
+          ) : (
+            <Chapter n={num()} title="O projektu">
+              <p className="max-w-2xl text-lg leading-[1.7] text-muted-foreground">{project.description}</p>
+              {project.technologies.length > 0 && (
+                <ul className="mt-6 flex flex-wrap gap-1.5" aria-label="Technologie">
+                  {project.technologies.map((tech) => (
+                    <li key={tech} className="rounded-md border border-border bg-secondary px-2 py-0.5 font-mono text-xs text-foreground">
+                      {tech}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </Chapter>
+          )}
+
+          {/* Screenshots, flat and full size */}
+          {images.length > 0 && (
+            <section className="border-t border-border py-12 sm:py-16" aria-label="Ukázky">
+              <h2 className="mb-6 text-2xl font-medium tracking-[-0.01em] text-foreground">Ukázky</h2>
+              <div className="relative aspect-[16/10] overflow-hidden rounded-2xl border border-border bg-secondary">
+                <img
+                  src={images[currentImageIndex].url}
+                  alt={images[currentImageIndex].alt}
+                  loading="lazy"
+                  className="h-full w-full object-cover object-top"
+                />
+                {images.length > 1 && (
+                  <>
+                    <button
+                      onClick={prevImage}
+                      className="absolute left-4 top-1/2 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-lg border border-border bg-card/90 text-foreground backdrop-blur transition-colors hover:bg-card"
+                      aria-label="Předchozí obrázek"
+                    >
+                      <ChevronLeft size={18} strokeWidth={1.5} aria-hidden="true" />
+                    </button>
+                    <button
+                      onClick={nextImage}
+                      className="absolute right-4 top-1/2 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-lg border border-border bg-card/90 text-foreground backdrop-blur transition-colors hover:bg-card"
+                      aria-label="Další obrázek"
+                    >
+                      <ChevronRight size={18} strokeWidth={1.5} aria-hidden="true" />
+                    </button>
+                    <p className="absolute bottom-4 right-4 rounded-md bg-card/90 px-2 py-1 font-mono text-xs tabular-nums text-muted-foreground backdrop-blur">
+                      {currentImageIndex + 1} / {images.length}
+                    </p>
+                  </>
+                )}
+              </div>
+              {images.length > 1 && (
+                <div className="mt-4 flex gap-3 overflow-x-auto pb-2">
+                  {images.map((img, index) => (
+                    <button
+                      key={img.url}
+                      onClick={() => setCurrentImageIndex(index)}
+                      className={`h-16 w-24 flex-shrink-0 overflow-hidden rounded-lg border transition-[border-color,opacity] ${
+                        index === currentImageIndex ? "border-foreground/50" : "border-border opacity-60 hover:opacity-100"
+                      }`}
+                      aria-label={`Obrázek ${index + 1}`}
+                      aria-current={index === currentImageIndex}
+                    >
+                      <img src={img.url} alt="" loading="lazy" className="h-full w-full object-cover" />
+                    </button>
+                  ))}
+                </div>
+              )}
+            </section>
+          )}
+
+          {/* Next project and the ask */}
+          <nav className="grid grid-cols-1 gap-4 border-t border-border py-12 sm:py-16 md:grid-cols-2" aria-label="Další kroky">
+            {next ? (
+              <Link
+                to={`/project/${next.id}`}
+                className="group flex min-h-32 flex-col justify-between rounded-2xl border border-border bg-card p-6 transition-colors hover:bg-secondary"
+              >
+                <span className="text-sm text-subtle-foreground">Další projekt</span>
+                <span className="mt-6 flex items-end justify-between gap-4">
+                  <span className="text-xl font-medium text-foreground">{next.title}</span>
+                  <ArrowRight size={20} strokeWidth={1.5} className="shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                </span>
+              </Link>
+            ) : (
+              <Link
+                to="/projects"
+                className="group flex min-h-32 flex-col justify-between rounded-2xl border border-border bg-card p-6 transition-colors hover:bg-secondary"
+              >
+                <span className="text-sm text-subtle-foreground">Další práce</span>
+                <span className="mt-6 flex items-end justify-between gap-4">
+                  <span className="text-xl font-medium text-foreground">Všechny projekty</span>
+                  <ArrowRight size={20} strokeWidth={1.5} className="shrink-0 text-muted-foreground" aria-hidden="true" />
+                </span>
+              </Link>
+            )}
+            <Link
+              to="/contact"
+              className="group flex min-h-32 flex-col justify-between rounded-2xl bg-primary p-6 text-primary-foreground transition-colors hover:bg-primary/90"
+            >
+              <span className="text-sm opacity-70">Máte podobný problém?</span>
+              <span className="mt-6 flex items-end justify-between gap-4">
+                <span className="text-xl font-medium">Napište mi, ozvu se do 24 hodin</span>
+                <ArrowRight size={20} strokeWidth={1.5} className="shrink-0 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+              </span>
+            </Link>
+          </nav>
         </div>
       </main>
       <Footer />
