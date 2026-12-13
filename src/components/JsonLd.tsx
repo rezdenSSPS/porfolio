@@ -56,18 +56,19 @@ export function JsonLd() {
       },
     ];
 
-    const existingScripts = document.querySelectorAll('script[type="application/ld+json"]');
+    const existingScripts = document.querySelectorAll('script[type="application/ld+json"][data-site]');
     existingScripts.forEach(script => script.remove());
 
     schemas.forEach(schema => {
       const script = document.createElement('script');
       script.type = 'application/ld+json';
+      script.dataset.site = '';
       script.textContent = JSON.stringify(schema);
       document.head.appendChild(script);
     });
 
     return () => {
-      const scripts = document.querySelectorAll('script[type="application/ld+json"]');
+      const scripts = document.querySelectorAll('script[type="application/ld+json"][data-site]');
       scripts.forEach(script => script.remove());
     };
   }, []);

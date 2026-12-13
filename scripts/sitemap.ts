@@ -1,0 +1,21 @@
+// Writes public/sitemap.xml from the route list in src/data/pages.ts (runs before every build).
+import fs from 'fs'
+import { routeMeta, SITE_URL } from '../src/data/pages.js'
+
+const today = new Date().toISOString().slice(0, 10)
+const legal = ['zasady-ochrany-osobnich-udaju.html', 'obchodni-podminky.html', 'zasady-pouzivani-cookies.html', 'gdpr-informace.html']
+
+const urls = [
+  ...routeMeta.map((m) => ({ loc: `${SITE_URL}${m.path}`, lastmod: today, changefreq: m.changefreq, priority: m.priority })),
+  ...legal.map((f) => ({ loc: `${SITE_URL}/${f}`, lastmod: '2026-02-24', changefreq: 'yearly', priority: 0.3 })),
+]
+
+const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urls
+  .map((u) => `  <url>\n    <loc>${u.loc}</loc>\n    <lastmod>${u.lastmod}</lastmod>\n    <changefreq>${u.changefreq}</changefreq>\n    <priority>${u.priority.toFixed(1)}</priority>\n  </url>`)
+  .join('\n')}
+</urlset>
+`
+fs.writeFileSync('public/sitemap.xml', xml)
+console.log(`sitemap.xml: ${urls.length} URLs`)
