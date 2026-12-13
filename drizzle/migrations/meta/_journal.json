@@ -22,6 +22,13 @@
       "when": 1797119781469,
       "tag": "0002_add_bookings",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797152929402,
+      "tag": "0003_add_client_zone",
+      "breakpoints": true
     }
   ]
 }
