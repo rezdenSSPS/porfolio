@@ -8,13 +8,17 @@ export interface SEOProps {
   ogImage?: string;
   ogType?: 'website' | 'article' | 'profile';
   noindex?: boolean;
+  /** Page-specific schema.org objects (without @context) */
+  jsonLd?: object[];
+  /** Use the title as is, without the site name appended */
+  rawTitle?: boolean;
 }
 
-const SITE_NAME = 'Denis Řezníček Portfolio';
+const SITE_NAME = 'Denis Řezníček';
 const DEFAULT_TITLE = 'Denis Řezníček | Web Designer & Developer';
 const DEFAULT_DESCRIPTION = 'Profesionální tvorba moderních webových stránek a aplikací na míru. React, Next.js, TypeScript. Pomáhám firmám růst v digitálním světě.';
 const DEFAULT_KEYWORDS = 'web designer, web developer, tvorba webových stránek, React, Next.js, TypeScript, Praha';
-const DEFAULT_OG_IMAGE = '/logo-dark.png';
+const DEFAULT_OG_IMAGE = '/og/home.png';
 const SITE_URL = 'https://www.reznicek.xyz';
 
 export function SEO({
@@ -25,9 +29,11 @@ export function SEO({
   ogImage = DEFAULT_OG_IMAGE,
   ogType = 'website',
   noindex = false,
+  jsonLd,
+  rawTitle = false,
 }: SEOProps) {
   useEffect(() => {
-    const fullTitle = title ? `${title} | ${SITE_NAME}` : DEFAULT_TITLE;
+    const fullTitle = title ? (rawTitle ? title : `${title} | ${SITE_NAME}`) : DEFAULT_TITLE;
     const canonicalUrl = canonical || `${SITE_URL}${window.location.pathname}`;
     const fullOgImage = ogImage.startsWith('http') ? ogImage : `${SITE_URL}${ogImage}`;
 
@@ -71,10 +77,21 @@ export function SEO({
     }
     canonicalLink.setAttribute('href', canonicalUrl);
 
+    // Page structured data: replaces whatever the server rendered for this page
+    document.querySelectorAll('script[type="application/ld+json"][data-page]').forEach((el) => el.remove());
+    (jsonLd ?? []).forEach((obj) => {
+      const script = document.createElement('script');
+      script.type = 'application/ld+json';
+      script.dataset.page = '';
+      script.textContent = JSON.stringify({ '@context': 'https://schema.org', ...obj });
+      document.head.appendChild(script);
+    });
+
     return () => {
       document.title = DEFAULT_TITLE;
+      document.querySelectorAll('script[type="application/ld+json"][data-page]').forEach((el) => el.remove());
     };
-  }, [title, description, keywords, canonical, ogImage, ogType, noindex]);
+  }, [title, description, keywords, canonical, ogImage, ogType, noindex, jsonLd, rawTitle]);
 
   return null;
 }

@@ -37,12 +37,12 @@ const distPath = path.resolve(process.cwd(), 'dist')
 if (fs.existsSync(distPath)) {
   app.use('/*', serveStatic({ root: './dist' }))
 
-  // SPA fallback: serve index.html for any non-API, non-file route
-  app.get('*', (c) => {
-    const indexPath = path.join(distPath, 'index.html')
-    const html = fs.readFileSync(indexPath, 'utf-8')
-    return c.html(html)
-  })
+  // SPA fallback: serve index.html for any non-API, non-file route, with that page's
+  // title, description, preview image and structured data already in the HTML, so link
+  // previews and crawlers see the right page without running any script.
+  const { withPageMeta } = await import('./lib/pageMeta.js')
+  const indexHtml = fs.readFileSync(path.join(distPath, 'index.html'), 'utf-8')
+  app.get('*', (c) => c.html(withPageMeta(indexHtml, new URL(c.req.url).pathname)))
 }
 
 const PORT = process.env.PORT || 3001

@@ -65,7 +65,7 @@ export function Scene3D({ variant, progressTarget, start = "top 85%", end = "bot
       (entries) => {
         if (!entries.some((e) => e.isIntersecting)) return;
         io.disconnect();
-        import("./three/scenes")
+        import("./three")
           .then(({ mountScene }) => {
             if (cancelled || !canvas.current) return;
             handle.current = mountScene(canvas.current, { variant, still });

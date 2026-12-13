@@ -12,6 +12,7 @@ const services = [
     price: "od 8 000 Kč",
     popular: true,
     link: "/poptavka?typ=web",
+    page: "/sluzby/weby",
   },
   {
     title: "Mobilní aplikace",
@@ -20,6 +21,7 @@ const services = [
     price: "od 25 000 Kč",
     popular: false,
     link: "/poptavka?typ=app",
+    page: "/sluzby/mobilni-aplikace",
   },
   {
     title: "Individuální projekt",
@@ -28,6 +30,7 @@ const services = [
     price: "Cena na míru",
     popular: false,
     link: "/poptavka?typ=system",
+    page: "/sluzby/interni-systemy",
   },
 ];
 
@@ -42,7 +45,9 @@ export function ServiceCards() {
         >
           <div>
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-              <h3 className="text-xl font-medium text-foreground">{service.title}</h3>
+              <h3 className="text-xl font-medium text-foreground">
+                <Link to={service.page} className="underline-offset-4 hover:underline">{service.title}</Link>
+              </h3>
               {service.popular && (
                 <span className="rounded-full bg-accent/15 px-2.5 py-0.5 text-xs font-medium text-accent-ink">
                   Nejčastější volba
@@ -64,7 +69,7 @@ export function ServiceCards() {
             ))}
           </ul>
 
-          <div className="lg:pt-0.5">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center lg:flex-col lg:items-stretch lg:pt-0.5">
             <Link
               to={service.link}
               aria-label={`Zadat poptávku: ${service.title}`}
@@ -76,6 +81,12 @@ export function ServiceCards() {
             >
               Spočítat cenu
               <ArrowRight size={16} strokeWidth={1.5} aria-hidden="true" className="btn-arrow" />
+            </Link>
+            <Link
+              to={service.page}
+              className="inline-flex min-h-11 items-center justify-center px-2 text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+            >
+              Postup, ceny a otázky
             </Link>
           </div>
         </li>

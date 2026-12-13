@@ -5,6 +5,7 @@ const footerLinks = [
   { label: "Projekty", href: "/projects" },
   { label: "O mně", href: "/about" },
   { label: "Služby", href: "/services" },
+  { label: "Obory", href: "/obory" },
   { label: "Poptávka", href: "/poptavka" },
   { label: "Rezervace hovoru", href: "/rezervace" },
   { label: "Kontakt", href: "/contact" },
