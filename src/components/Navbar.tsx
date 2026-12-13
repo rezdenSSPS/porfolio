@@ -9,6 +9,7 @@ const navLinks = [
   { name: "O mně", href: "/about" },
   { name: "Služby", href: "/services" },
   { name: "Obory", href: "/obory" },
+  { name: "Ukázky", href: "/ukazky" },
 ];
 
 const socials = [
