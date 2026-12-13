@@ -17,11 +17,17 @@ export function IndustriesPage() {
       <main className="min-h-screen pt-16">
         <div className={`${container} py-16 lg:py-24`}>
           <div className="grid grid-cols-1 items-end gap-4 lg:grid-cols-[1.1fr_1fr] lg:gap-12">
+            <div>
             <SectionHeader
               as="h1"
               title="Weby a aplikace podle oboru"
               description="Každý obor potřebuje od webu něco jiného. Vyberte ten svůj a podívejte se, co pro vás můžu postavit a co už mám hotové."
             />
+            <Link to="/ukazky" className="-mt-4 mb-8 inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-foreground underline-offset-4 hover:underline">
+              Vyzkoušet klikací ukázky webů
+              <ArrowRight size={14} strokeWidth={1.5} aria-hidden="true" />
+            </Link>
+            </div>
             <div className="mb-8 lg:mb-6">
               <Scene3D variant="ind-prezentacni-weby" start="top 90%" end="top 20%" className="h-56 sm:h-72 lg:h-80" />
             </div>

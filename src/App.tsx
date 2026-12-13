@@ -25,6 +25,8 @@ const IndustryPage = lazy(() => import("@/pages/IndustryPage").then(m => ({ defa
 const IndustriesPage = lazy(() => import("@/pages/IndustriesPage").then(m => ({ default: m.IndustriesPage })));
 const ContactPage = lazy(() => import("@/pages/ContactPage").then(m => ({ default: m.ContactPage })));
 const InquiryPage = lazy(() => import("@/pages/InquiryPage").then(m => ({ default: m.InquiryPage })));
+const DemosPage = lazy(() => import("@/pages/DemosPage").then(m => ({ default: m.DemosPage })));
+const DemoPage = lazy(() => import("@/pages/DemoPage").then(m => ({ default: m.DemoPage })));
 const BookingPage = lazy(() => import("@/pages/BookingPage").then(m => ({ default: m.BookingPage })));
 
 function LoadingFallback() {
@@ -74,6 +76,8 @@ function App() {
             <Route path="/sluzby/:slug" element={<ServiceDetailPage />} />
             <Route path="/obory" element={<IndustriesPage />} />
             <Route path="/obory/:slug" element={<IndustryPage />} />
+            <Route path="/ukazky" element={<DemosPage />} />
+            <Route path="/ukazky/:slug" element={<DemoPage />} />
             <Route path="/contact" element={<ContactPage />} />
             <Route path="/project/:id" element={<ProjectDetail />} />
             <Route path="/admin/login" element={<AdminLogin />} />

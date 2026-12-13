@@ -10,16 +10,17 @@ import {
   btnPrimary, btnSecondary, container, sectionY,
 } from "@/components/landing";
 import { industries, industryBySlug, metaForPath, serviceBySlug } from "@/data/pages";
+import { demoBySlug, inquiryForIndustry } from "@/data/demos";
 
 export function IndustryPage() {
   const { slug } = useParams();
   const ind = industryBySlug(slug);
   if (!ind) return <Navigate to="/obory" replace />;
   const meta = metaForPath(`/obory/${ind.slug}`)!;
-  const main = serviceBySlug(ind.services[0])!;
   const others = industries.filter((o) => o.slug !== ind.slug);
   // the wizard opens at the right project type and carries the industry into the email
-  const inquiry = `/poptavka?typ=${ind.slug === "e-shopy" ? "eshop" : new URLSearchParams(main.inquiry.split("?")[1]).get("typ") ?? "web"}&obor=${encodeURIComponent(ind.name)}`;
+  const inquiry = inquiryForIndustry(ind.slug);
+  const demo = demoBySlug(ind.slug);
 
   return (
     <>
@@ -39,7 +40,11 @@ export function IndustryPage() {
                   Zadat poptávku
                   <ArrowRight size={16} strokeWidth={1.5} aria-hidden="true" className="btn-arrow" />
                 </Link>
-                <Link to="/contact" className={btnSecondary}>Napsat nebo zavolat</Link>
+                {demo ? (
+                  <Link to={`/ukazky/${demo.slug}`} className={btnSecondary}>Vyzkoušet ukázku webu</Link>
+                ) : (
+                  <Link to="/contact" className={btnSecondary}>Napsat nebo zavolat</Link>
+                )}
               </div>
             </div>
             <Scene3D variant={`ind-${ind.slug}` as SceneVariant} start="top 80%" end="bottom 30%" className="h-64 sm:h-80 lg:h-[28rem]" />
@@ -59,6 +64,41 @@ export function IndustryPage() {
             <CheckList items={ind.features} label={`Funkce pro obor ${ind.name}`} />
           </div>
         </section>
+
+        {demo && (
+          <section className={sectionY} aria-labelledby="demo">
+            <div className={`${container} grid grid-cols-1 items-center gap-10 lg:grid-cols-[1fr_1.2fr] lg:gap-16`}>
+              <div>
+                <H2 id="demo">Klikací ukázka</H2>
+                <p className="mt-4 max-w-md text-lg leading-[1.6] text-muted-foreground">
+                  {demo.kind}. Vyzkoušejte si ho jako zákazník: {demo.tryIt.map((t) => t.charAt(0).toLowerCase() + t.slice(1)).join(", ")}.
+                </p>
+                <p className="mt-3 max-w-md text-sm leading-[1.6] text-subtle-foreground">
+                  {demo.business} je smyšlená firma a formuláře v ukázce nic neodesílají.
+                </p>
+                <Link to={`/ukazky/${demo.slug}`} className={`${btnPrimary} mt-8`}>
+                  Otevřít ukázku
+                  <ArrowRight size={16} strokeWidth={1.5} aria-hidden="true" className="btn-arrow" />
+                </Link>
+              </div>
+              <Link
+                to={`/ukazky/${demo.slug}`}
+                className="group block overflow-hidden rounded-lg border border-border"
+                style={{ background: demo.swatch[0] }}
+                aria-label={`Otevřít ukázku ${demo.business}`}
+              >
+                <img
+                  src={`/ukazky/${demo.slug}.jpg`}
+                  alt=""
+                  width={1280}
+                  height={800}
+                  loading="lazy"
+                  className="aspect-[16/10] w-full object-cover object-top transition-transform duration-300 group-hover:scale-[1.02]"
+                />
+              </Link>
+            </div>
+          </section>
+        )}
 
         <section className={sectionY} aria-labelledby="examples">
           <div className={container}>

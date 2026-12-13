@@ -458,6 +458,14 @@ export const routeMeta: RouteMeta[] = [
     priority: 0.8,
   },
   {
+    path: "/ukazky",
+    title: "Klikací ukázky webů podle oboru | Denis Řezníček",
+    description: "Vyzkoušejte si web pro řemeslníka, hospodu, e-shop, makléře, autoservis, salon nebo penzion. Rezervace, košík i kalkulačka fungují, firmy jsou smyšlené.",
+    ogImage: "/og/obory.png",
+    changefreq: "monthly",
+    priority: 0.8,
+  },
+  {
     path: "/projects",
     title: "Projekty | Denis Řezníček",
     description: "Hotové weby a aplikace: web realitního makléře, docházka pro Prokopský pivovar, plánování směn pro kurýry a další.",
