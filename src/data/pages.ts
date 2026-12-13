@@ -481,6 +481,33 @@ export const routeMeta: RouteMeta[] = [
     changefreq: "monthly",
     priority: 0.7,
   },
+  {
+    path: "/audit-webu",
+    title: "Audit webu zdarma: rychlost, mobil a SEO | Denis Řezníček",
+    description: "Zadejte adresu webu a za půl minuty uvidíte, jak rychlý je na mobilu, jak se zobrazí na telefonu a co mu chybí pro Google. Zdarma, bez registrace.",
+    ogImage: "/og/audit-webu.png",
+    changefreq: "monthly",
+    priority: 0.8,
+    jsonLd: [
+      {
+        "@type": "WebApplication",
+        name: "Audit webu zdarma",
+        applicationCategory: "BusinessApplication",
+        operatingSystem: "Web",
+        offers: { "@type": "Offer", price: 0, priceCurrency: "CZK" },
+        provider,
+        url: `${SITE_URL}/audit-webu`,
+      },
+    ],
+  },
+  {
+    path: "/kalkulacka",
+    title: "Kolik vás stojí starý web? Kalkulačka ušlých poptávek | Denis Řezníček",
+    description: "Zadejte návštěvnost a počet poptávek a spočítejte si, kolik poptávek a tržeb vám zastaralý web odhadem bere. Zdarma, bez registrace.",
+    ogImage: "/og/kalkulacka.png",
+    changefreq: "monthly",
+    priority: 0.7,
+  },
   ...services.map<RouteMeta>((s) => ({
     path: `/sluzby/${s.slug}`,
     title: `${s.metaTitle} | ${SITE_NAME}`,

@@ -95,6 +95,28 @@ export function ServiceCards() {
   );
 }
 
+/** The two free tools, as a quiet strip under the price list. */
+export function FreeTools() {
+  const tools = [
+    { to: "/audit-webu", title: "Audit webu", text: "Rychlost na mobilu, zobrazení na telefonu a SEO za půl minuty." },
+    { to: "/kalkulacka", title: "Kolik vás stojí starý web", text: "Odhad poptávek a tržeb, které vám zastaralý web bere." },
+  ];
+  return (
+    <div className="mt-12 grid grid-cols-1 gap-px overflow-hidden rounded-2xl border border-border bg-border sm:grid-cols-2">
+      {tools.map((t) => (
+        <Link key={t.to} to={t.to} className="group flex items-start justify-between gap-4 bg-background p-6 transition-colors hover:bg-secondary sm:p-7">
+          <span>
+            <span className="block text-sm text-subtle-foreground">Zdarma</span>
+            <span className="mt-1 block text-lg font-medium text-foreground">{t.title}</span>
+            <span className="mt-1 block text-[15px] text-muted-foreground">{t.text}</span>
+          </span>
+          <ArrowRight size={18} strokeWidth={1.5} className="mt-7 shrink-0 text-subtle-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-foreground" aria-hidden="true" />
+        </Link>
+      ))}
+    </div>
+  );
+}
+
 export function Services() {
   return (
     <section id="services" className="border-t border-border py-16 sm:py-24 lg:py-32">
@@ -110,6 +132,7 @@ export function Services() {
           </div>
         </div>
         <ServiceCards />
+        <FreeTools />
       </div>
     </section>
   );

@@ -28,6 +28,7 @@ So a fresh database needs no manual setup.
    - `SESSION_SECRET` – at least 32 random characters (`openssl rand -hex 32`); signs admin session tokens. Without it, admin sessions reset on every restart.
    - Optional: `ALLOWED_ORIGINS` – comma-separated CORS origins (defaults to `https://reznicek.xyz,https://www.reznicek.xyz`)
    - `RESEND_API_KEY` – from the Resend dashboard (the sending domain must be verified in Resend)
+   - `PAGESPEED_API_KEY` – Google Cloud API key with the PageSpeed Insights API enabled (free); without it the free web audit only runs its basic checks
    - Optional: `RESEND_FROM`, `CONTACT_TO`
 4. Under **Settings → Networking**, generate a domain or add the custom domain and point DNS at it.
 5. Deploy. Pushing to `master` redeploys automatically.
