@@ -2,7 +2,7 @@ import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { SEO } from "@/components/SEO";
 import { SectionHeader } from "@/components/SectionHeader";
-import { ServiceCards } from "@/components/Services";
+import { ServiceCards, ServiceExtras } from "@/components/Services";
 import { metaForPath } from "@/data/pages";
 
 export function ServicesPage() {
@@ -21,6 +21,7 @@ export function ServicesPage() {
           />
           <h2 className="sr-only">Služby a ceny</h2>
           <ServiceCards />
+          <ServiceExtras />
         </div>
       </main>
       <Footer />

@@ -1,8 +1,8 @@
 import { Check, ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { SectionHeader } from "./SectionHeader";
-import { CARE_PATH, carePlans, formatMonthly, priceOf } from "@/data/carePlan";
 import { Scene3D } from "./Scene3D";
+import { ToolShelf } from "./ToolShelf";
 
 // Most-chosen first. Prices are the site's existing starting prices.
 const services = [
@@ -38,7 +38,6 @@ const services = [
 /** A ruled price list instead of three look-alike cards: one row per offer, read top to bottom. */
 export function ServiceCards() {
   return (
-    <>
     <ul className="border-t border-border">
       {services.map((service) => (
         <li
@@ -94,41 +93,16 @@ export function ServiceCards() {
         </li>
       ))}
     </ul>
-    <Link
-      to={CARE_PATH}
-      className="group flex min-h-16 flex-col gap-1 border-b border-border py-6 sm:flex-row sm:items-center sm:justify-between sm:gap-6"
-    >
-      <span>
-        <span className="font-medium text-foreground underline-offset-4 group-hover:underline">Už web máte? Postarám se o něj.</span>
-        <span className="mt-1 block text-sm text-muted-foreground">Hosting, zálohy, aktualizace a úpravy za měsíční paušál, bez závazku.</span>
-      </span>
-      <span className="flex items-center gap-3 text-sm tabular-nums text-muted-foreground">
-        od {formatMonthly(priceOf(carePlans[0]))} měsíčně
-        <ArrowRight size={16} strokeWidth={1.5} aria-hidden="true" className="btn-arrow" />
-      </span>
-    </Link>
-    </>
   );
 }
 
-/** The two free tools, as a quiet strip under the price list. */
-export function FreeTools() {
-  const tools = [
-    { to: "/audit-webu", title: "Audit webu", text: "Rychlost na mobilu, zobrazení na telefonu a SEO za půl minuty." },
-    { to: "/kalkulacka", title: "Kolik vás stojí starý web", text: "Odhad poptávek a tržeb, které vám zastaralý web bere." },
-  ];
+/** Everything around the price list (care plan, demos, free tools) as 3D cards. */
+export function ServiceExtras({ className = "mt-16" }: { className?: string }) {
   return (
-    <div className="mt-12 grid grid-cols-1 gap-px overflow-hidden rounded-2xl border border-border bg-border sm:grid-cols-2">
-      {tools.map((t) => (
-        <Link key={t.to} to={t.to} className="group flex items-start justify-between gap-4 bg-background p-6 transition-colors hover:bg-secondary sm:p-7">
-          <span>
-            <span className="block text-sm text-subtle-foreground">Zdarma</span>
-            <span className="mt-1 block text-lg font-medium text-foreground">{t.title}</span>
-            <span className="mt-1 block text-[15px] text-muted-foreground">{t.text}</span>
-          </span>
-          <ArrowRight size={18} strokeWidth={1.5} className="mt-7 shrink-0 text-subtle-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-foreground" aria-hidden="true" />
-        </Link>
-      ))}
+    <div className={className}>
+      <h3 className="text-xl font-medium text-foreground">Vyzkoušejte si to dřív, než mi napíšete</h3>
+      <p className="mt-2 max-w-xl text-muted-foreground">Ukázky, nástroje zdarma a péče o web, který už máte.</p>
+      <ToolShelf className="mt-8" label="Ukázky, nástroje a péče o web" items={["ukazky", "audit", "kalkulacka", "pece"]} />
     </div>
   );
 }
@@ -148,7 +122,7 @@ export function Services() {
           </div>
         </div>
         <ServiceCards />
-        <FreeTools />
+        <ServiceExtras />
       </div>
     </section>
   );

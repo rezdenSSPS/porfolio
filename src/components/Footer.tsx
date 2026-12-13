@@ -1,23 +1,18 @@
 import { Link } from "react-router-dom";
+import { Github, Linkedin } from "lucide-react";
 import { Logo } from "./Logo";
 
+// Only the key pages: the tools and side pages are linked from the pages themselves (ToolShelf).
 const footerLinks = [
   { label: "Projekty", href: "/projects" },
-  { label: "O mně", href: "/about" },
   { label: "Služby", href: "/services" },
-  { label: "Obory", href: "/obory" },
-  { label: "Ukázky webů", href: "/ukazky" },
-  { label: "Poptávka", href: "/poptavka" },
-  { label: "Rezervace hovoru", href: "/rezervace" },
-  { label: "Audit webu zdarma", href: "/audit-webu" },
-  { label: "Kolik vás stojí starý web", href: "/kalkulacka" },
   { label: "Kontakt", href: "/contact" },
   { label: "Klientská zóna", href: "/klient" },
 ];
 
 const socialLinks = [
-  { href: "https://www.linkedin.com/in/denis-řezníček-151b6a3ab", label: "LinkedIn" },
-  { href: "https://github.com/rezdenSSPS", label: "GitHub" },
+  { href: "https://www.linkedin.com/in/denis-řezníček-151b6a3ab", label: "LinkedIn", icon: Linkedin },
+  { href: "https://github.com/rezdenSSPS", label: "GitHub", icon: Github },
 ];
 
 const legalLinks = [
@@ -29,50 +24,53 @@ const legalLinks = [
 
 export function Footer() {
   const currentYear = new Date().getFullYear();
-  const linkClass = "inline-flex min-h-11 items-center text-sm text-muted-foreground md:min-h-0 transition-colors hover:text-foreground";
 
   return (
     <footer className="border-t border-border" role="contentinfo">
-      <div className="mx-auto max-w-6xl px-6 py-16 lg:px-8">
-        <div className="grid grid-cols-2 gap-10 md:grid-cols-4">
-          <div className="col-span-2">
+      <div className="mx-auto max-w-6xl px-6 py-10 lg:px-8">
+        <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
             <Link to="/" aria-label="Denis Řezníček, domovská stránka" className="inline-flex min-h-11 items-center">
-              <Logo height={28} />
+              <Logo height={24} />
             </Link>
-            <p className="mt-4 max-w-xs text-sm leading-[1.6] text-muted-foreground">
-              Weby a webové aplikace na míru pro firmy. Praha, Česká republika.
-            </p>
-            <a href="mailto:denis@reznicek.xyz" className="mt-2 inline-flex min-h-11 items-center text-sm text-foreground underline-offset-4 hover:underline">
+            <a href="mailto:denis@reznicek.xyz" className="inline-flex min-h-11 items-center text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
               denis@reznicek.xyz
             </a>
           </div>
 
-          <nav aria-label="Odkazy v patičce">
-            <p className="text-sm font-medium text-foreground">Stránky</p>
-            <ul className="mt-2 md:mt-4 md:space-y-3">
-              {footerLinks.map((link) => (
-                <li key={link.label}>
-                  <Link to={link.href} className={linkClass}>{link.label}</Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
-
-          <div>
-            <p className="text-sm font-medium text-foreground">Profily</p>
-            <ul className="mt-2 md:mt-4 md:space-y-3">
-              {socialLinks.map((s) => (
-                <li key={s.label}>
-                  <a href={s.href} target="_blank" rel="noopener noreferrer" className={linkClass}>{s.label}</a>
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-1">
+            <nav aria-label="Odkazy v patičce">
+              <ul className="flex flex-wrap gap-x-6">
+                {footerLinks.map((link) => (
+                  <li key={link.label}>
+                    <Link to={link.href} className="inline-flex min-h-11 items-center text-sm text-muted-foreground transition-colors hover:text-foreground">
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+            <ul className="-mx-2 flex items-center" aria-label="Profily">
+              {socialLinks.map(({ href, label, icon: Icon }) => (
+                <li key={label}>
+                  <a
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`${label} profil`}
+                    className="inline-flex h-11 w-11 items-center justify-center rounded-md text-muted-foreground transition-colors hover:text-foreground"
+                  >
+                    <Icon size={18} strokeWidth={1.5} aria-hidden="true" />
+                  </a>
                 </li>
               ))}
             </ul>
           </div>
         </div>
 
-        <div className="mt-16 flex flex-col gap-4 border-t border-border pt-8 md:flex-row md:items-center md:justify-between">
-          <p className="text-sm text-subtle-foreground">© {currentYear} Denis Řezníček</p>
-          <nav className="flex flex-wrap gap-x-6" aria-label="Právní dokumenty">
+        <div className="mt-6 flex flex-col gap-2 border-t border-border pt-6 md:flex-row md:items-center md:justify-between">
+          <p className="text-sm text-subtle-foreground">© {currentYear} Denis Řezníček, Praha</p>
+          <nav className="flex flex-wrap gap-x-5" aria-label="Právní dokumenty">
             {legalLinks.map((l) => (
               <a key={l.href} href={l.href} className="inline-flex min-h-11 items-center text-sm text-subtle-foreground transition-colors hover:text-foreground md:min-h-0">
                 {l.label}
