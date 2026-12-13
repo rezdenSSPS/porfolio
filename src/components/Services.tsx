@@ -1,6 +1,7 @@
 import { Check, ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { SectionHeader } from "./SectionHeader";
+import { CARE_PATH, carePlans, formatMonthly } from "@/data/carePlan";
 import { Scene3D } from "./Scene3D";
 
 // Most-chosen first. Prices are the site's existing starting prices.
@@ -37,6 +38,7 @@ const services = [
 /** A ruled price list instead of three look-alike cards: one row per offer, read top to bottom. */
 export function ServiceCards() {
   return (
+    <>
     <ul className="border-t border-border">
       {services.map((service) => (
         <li
@@ -92,6 +94,20 @@ export function ServiceCards() {
         </li>
       ))}
     </ul>
+    <Link
+      to={CARE_PATH}
+      className="group flex min-h-16 flex-col gap-1 border-b border-border py-6 sm:flex-row sm:items-center sm:justify-between sm:gap-6"
+    >
+      <span>
+        <span className="font-medium text-foreground underline-offset-4 group-hover:underline">Už web máte? Postarám se o něj.</span>
+        <span className="mt-1 block text-sm text-muted-foreground">Hosting, zálohy, aktualizace a úpravy za měsíční paušál, bez závazku.</span>
+      </span>
+      <span className="flex items-center gap-3 text-sm tabular-nums text-muted-foreground">
+        od {formatMonthly(carePlans[0].price)} měsíčně
+        <ArrowRight size={16} strokeWidth={1.5} aria-hidden="true" className="btn-arrow" />
+      </span>
+    </Link>
+    </>
   );
 }
 

@@ -20,6 +20,7 @@ const AdminDashboard = lazy(() => import("@/components/AdminDashboard").then(m =
 const AboutPage = lazy(() => import("@/pages/AboutPage").then(m => ({ default: m.AboutPage })));
 const ProjectsPage = lazy(() => import("@/pages/ProjectsPage").then(m => ({ default: m.ProjectsPage })));
 const ServicesPage = lazy(() => import("@/pages/ServicesPage").then(m => ({ default: m.ServicesPage })));
+const CarePlanPage = lazy(() => import("@/pages/CarePlanPage").then(m => ({ default: m.CarePlanPage })));
 const ServiceDetailPage = lazy(() => import("@/pages/ServiceDetailPage").then(m => ({ default: m.ServiceDetailPage })));
 const IndustryPage = lazy(() => import("@/pages/IndustryPage").then(m => ({ default: m.IndustryPage })));
 const IndustriesPage = lazy(() => import("@/pages/IndustriesPage").then(m => ({ default: m.IndustriesPage })));
@@ -71,6 +72,7 @@ function App() {
             <Route path="/about" element={<AboutPage />} />
             <Route path="/projects" element={<ProjectsPage />} />
             <Route path="/services" element={<ServicesPage />} />
+            <Route path="/sluzby/pece-o-web" element={<CarePlanPage />} />
             <Route path="/sluzby/:slug" element={<ServiceDetailPage />} />
             <Route path="/obory" element={<IndustriesPage />} />
             <Route path="/obory/:slug" element={<IndustryPage />} />
