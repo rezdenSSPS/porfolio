@@ -19,6 +19,7 @@ export function ServicesPage() {
             title="Co pro vás můžu postavit"
             description="Každý projekt vyžaduje jiný přístup. Podívejte se, s čím vám mohu pomoci, a nechte si připravit cenovou nabídku na míru."
           />
+          <h2 className="sr-only">Služby a ceny</h2>
           <ServiceCards />
         </div>
       </main>
