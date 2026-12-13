@@ -8,6 +8,8 @@
  * named is one from the portfolio (matched by the start of its title).
  */
 
+import { CARE_PATH, careFaq, careMeta, carePlans, priceOf } from "./carePlan";
+
 export interface Faq {
   q: string;
   a: string;
@@ -540,6 +542,33 @@ export const routeMeta: RouteMeta[] = [
       breadcrumbs([{ name: "Úvod", path: "/" }, { name: "Služby", path: "/services" }, { name: s.name, path: `/sluzby/${s.slug}` }]),
     ],
   })),
+  {
+    path: CARE_PATH,
+    title: `${careMeta.metaTitle} | ${SITE_NAME}`,
+    description: careMeta.description,
+    ogImage: "/og/sluzby-pece-o-web.png",
+    changefreq: "monthly",
+    priority: 0.8,
+    jsonLd: [
+      {
+        "@type": "Service",
+        name: "Péče o web",
+        serviceType: "Správa a údržba webových stránek",
+        description: careMeta.description,
+        provider,
+        areaServed: { "@type": "Country", name: "Česká republika" },
+        url: `${SITE_URL}${CARE_PATH}`,
+        offers: carePlans.map((p) => ({
+          "@type": "Offer",
+          name: p.name,
+          priceCurrency: "CZK",
+          priceSpecification: { "@type": "UnitPriceSpecification", price: priceOf(p), priceCurrency: "CZK", unitCode: "MON" },
+        })),
+      },
+      faqPage(careFaq),
+      breadcrumbs([{ name: "Úvod", path: "/" }, { name: "Služby", path: "/services" }, { name: "Péče o web", path: CARE_PATH }]),
+    ],
+  },
   ...industries.map<RouteMeta>((i) => ({
     path: `/obory/${i.slug}`,
     title: `${i.metaTitle} | ${SITE_NAME}`,

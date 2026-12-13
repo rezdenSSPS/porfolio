@@ -9,6 +9,7 @@ import {
   Breadcrumbs, CheckList, ClosingCta, ExampleProjects, FaqList, H2, Steps,
   btnPrimary, btnSecondary, container, sectionY,
 } from "@/components/landing";
+import { CARE_PATH, carePlans, formatMonthly, priceOf } from "@/data/carePlan";
 import { industryBySlug, metaForPath, serviceBySlug, services, type ServiceSlug } from "@/data/pages";
 
 const sceneFor: Record<ServiceSlug, SceneVariant> = {
@@ -116,6 +117,15 @@ export function ServiceDetailPage() {
                   </Link>
                 </li>
               ))}
+              <li className="border-t border-border">
+                <Link to={CARE_PATH} className="group flex min-h-16 items-center justify-between gap-4 py-4">
+                  <span className="font-medium text-foreground underline-offset-4 group-hover:underline">Péče o web</span>
+                  <span className="flex items-center gap-3 text-sm tabular-nums text-muted-foreground">
+                    od {formatMonthly(priceOf(carePlans[0]))} měsíčně
+                    <ArrowRight size={16} strokeWidth={1.5} aria-hidden="true" className="btn-arrow" />
+                  </span>
+                </Link>
+              </li>
             </ul>
           </div>
         </section>
