@@ -36,7 +36,12 @@ import {
   WebGLRenderer,
 } from "three";
 
-export type SceneVariant = "process" | "projects" | "services" | "contact";
+export type BaseVariant = "process" | "projects" | "services" | "contact";
+export type PageVariant =
+  | "svc-web" | "svc-app" | "svc-system"
+  | "ind-remeslnici" | "ind-gastro" | "ind-e-shopy" | "ind-prezentacni-weby" | "ind-realitni-makleri"
+  | "ind-autoservisy" | "ind-doprava-a-kuryri" | "ind-salony-krasy" | "ind-ubytovani";
+export type SceneVariant = BaseVariant | PageVariant;
 
 export interface SceneHandle {
   setProgress(p: number): void;
@@ -77,8 +82,8 @@ function readPalette(): Palette {
 
 /* ---------- drawing helpers ---------- */
 
-type Ctx = CanvasRenderingContext2D;
-const rr = (c: Ctx, x: number, y: number, w: number, h: number, r: number, fill: string) => {
+export type Ctx = CanvasRenderingContext2D;
+export const rr = (c: Ctx, x: number, y: number, w: number, h: number, r: number, fill: string) => {
   c.fillStyle = fill;
   c.beginPath();
   c.roundRect(x, y, w, h, r);
@@ -86,7 +91,7 @@ const rr = (c: Ctx, x: number, y: number, w: number, h: number, r: number, fill:
 };
 
 /** A canvas-backed texture that can be redrawn when the theme changes. */
-class Face {
+export class Face {
   canvas = document.createElement("canvas");
   ctx: Ctx;
   tex: CanvasTexture;
@@ -107,13 +112,13 @@ class Face {
   }
 }
 
-const page = (c: Ctx, p: Palette, w: number, h: number) => {
+export const page = (c: Ctx, p: Palette, w: number, h: number) => {
   c.fillStyle = p.paper;
   c.fillRect(0, 0, w, h);
 };
 
 /** A finished web page, in a few layouts. */
-function drawSite(kind: "hero" | "listing" | "table" | "calendar") {
+export function drawSite(kind: "hero" | "listing" | "table" | "calendar") {
   return (c: Ctx, p: Palette, w: number, h: number) => {
     page(c, p, w, h);
     const pad = w * 0.055;
@@ -201,7 +206,7 @@ function drawStep(step: number) {
   };
 }
 
-function drawPhone(c: Ctx, p: Palette, w: number, h: number) {
+export function drawPhone(c: Ctx, p: Palette, w: number, h: number) {
   c.fillStyle = p.ink;
   c.fillRect(0, 0, w, h);
   const s = w * 0.06;
@@ -264,7 +269,7 @@ function roundedShape(w: number, d: number, r: number) {
 }
 
 /** A thin rounded slab whose top face takes a 0..1 mapped texture. Lies flat, face up. */
-function slab(w: number, d: number, t: number, r: number) {
+export function slab(w: number, d: number, t: number, r: number) {
   const geo = new ExtrudeGeometry(roundedShape(w, d, r), { depth: t, bevelEnabled: false, curveSegments: 6 });
   const pos = geo.attributes.position, uv = geo.attributes.uv;
   for (let i = 0; i < uv.count; i++) uv.setXY(i, (pos.getX(i) + w / 2) / w, (pos.getY(i) + d / 2) / d);
@@ -273,14 +278,14 @@ function slab(w: number, d: number, t: number, r: number) {
   return geo;
 }
 
-const ease = (t: number) => 1 - Math.pow(1 - t, 3);
-const clamp01 = (t: number) => Math.min(1, Math.max(0, t));
+export const ease = (t: number) => 1 - Math.pow(1 - t, 3);
+export const clamp01 = (t: number) => Math.min(1, Math.max(0, t));
 /** progress of a sub-range [a, b] of p */
-const seg = (p: number, a: number, b: number) => clamp01((p - a) / (b - a));
+export const seg = (p: number, a: number, b: number) => clamp01((p - a) / (b - a));
 
 /* ---------- scene variants ---------- */
 
-interface Built {
+export interface Built {
   root: Group;
   camera: { pos: [number, number, number]; look: [number, number, number]; fov: number; zoom: number };
   layout(p: number, tilt: { x: number; y: number }): void;
@@ -289,11 +294,13 @@ interface Built {
   shadow?: { size: [number, number]; y: number };
 }
 
-interface Kit {
+export interface Kit {
   face(w: number, h: number, draw: (c: Ctx, p: Palette, w: number, h: number) => void): Face;
   faceMat(f: Face): MeshStandardMaterial;
   edgeMat(): MeshStandardMaterial;
   accentEdge(m: MeshStandardMaterial, amount: number): void;
+  /** a solid in the ink colour (follows the theme) */
+  inkMat(): MeshStandardMaterial;
   track<T extends BufferGeometry>(g: T): T;
 }
 
@@ -452,12 +459,17 @@ function buildContact(k: Kit): Built {
   };
 }
 
-const builders: Record<SceneVariant, (k: Kit) => Built> = {
+const builders: Partial<Record<SceneVariant, (k: Kit) => Built>> = {
   process: buildProcess,
   projects: buildProjects,
   services: buildServices,
   contact: buildContact,
 };
+
+/** More scenes (the service and industry pages) register here, so this file stays the shared kit. */
+export function registerScenes(more: Partial<Record<SceneVariant, (k: Kit) => Built>>) {
+  Object.assign(builders, more);
+}
 
 /* ---------- mount ---------- */
 
@@ -478,6 +490,7 @@ export function mountScene(canvas: HTMLCanvasElement, opts: { variant: SceneVari
   const geometries: BufferGeometry[] = [];
   const textures: Texture[] = [];
   const edges: { m: MeshStandardMaterial; amount: number }[] = [];
+  const inks: MeshStandardMaterial[] = [];
   const accent = new Color(palette.accent);
   const base = new Color(palette.edge);
 
@@ -505,13 +518,20 @@ export function mountScene(canvas: HTMLCanvasElement, opts: { variant: SceneVari
       if (e) e.amount = amount;
       m.color.copy(base).lerp(accent, amount);
     },
+    inkMat() {
+      const m = new MeshStandardMaterial({ color: new Color(palette.ink), roughness: 0.7 });
+      materials.push(m);
+      inks.push(m);
+      return m;
+    },
     track(g) {
       geometries.push(g);
       return g;
     },
   };
 
-  const built = builders[opts.variant](kit);
+  const build = builders[opts.variant] ?? buildServices;
+  const built = build(kit);
   scene.add(built.root);
 
   let shadowFace: Face | null = null;
@@ -584,6 +604,7 @@ export function mountScene(canvas: HTMLCanvasElement, opts: { variant: SceneVari
     faces.forEach((f) => f.paint(palette));
     shadowFace?.paint(palette);
     edges.forEach((e) => e.m.color.copy(base).lerp(accent, e.amount));
+    inks.forEach((m) => m.color.set(palette.ink));
     draw();
   }
 
