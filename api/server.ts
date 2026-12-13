@@ -1,7 +1,7 @@
 import { serve } from '@hono/node-server'
 import { serveStatic } from '@hono/node-server/serve-static'
 import { migrate } from 'drizzle-orm/node-postgres/migrator'
-import { Hono } from 'hono'
+import { Hono, type Context } from 'hono'
 import dotenv from 'dotenv'
 import path from 'path'
 import fs from 'fs'
@@ -35,14 +35,17 @@ app.route('/', apiApp)
 // In production, serve the built frontend
 const distPath = path.resolve(process.cwd(), 'dist')
 if (fs.existsSync(distPath)) {
-  app.use('/*', serveStatic({ root: './dist' }))
-
   // SPA fallback: serve index.html for any non-API, non-file route, with that page's
-  // title, description, preview image and structured data already in the HTML, so link
-  // previews and crawlers see the right page without running any script.
+  // title, description, preview image, structured data and H1 already in the HTML, so link
+  // previews, crawlers and audits see the right page without running any script.
+  // The home page goes through this too, before the static files would serve the raw index.html.
   const { withPageMeta } = await import('./lib/pageMeta.js')
   const indexHtml = fs.readFileSync(path.join(distPath, 'index.html'), 'utf-8')
-  app.get('*', (c) => c.html(withPageMeta(indexHtml, new URL(c.req.url).pathname)))
+  const page = (c: Context) => c.html(withPageMeta(indexHtml, new URL(c.req.url).pathname))
+  app.get('/', page)
+  app.get('/index.html', (c) => c.html(withPageMeta(indexHtml, '/')))
+  app.use('/*', serveStatic({ root: './dist' }))
+  app.get('*', page)
 }
 
 const PORT = process.env.PORT || 3001

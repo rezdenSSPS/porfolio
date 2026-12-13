@@ -31,5 +31,13 @@ export function withPageMeta(html: string, pathname: string): string {
       .join('\n    ')
     out = out.replace('</head>', `    ${scripts}\n  </head>`)
   }
+  // The app renders in the browser, so the raw HTML had an empty #root: no heading for
+  // crawlers, link previews or audits that do not run JavaScript. Serve the page's H1 and
+  // description there; React replaces the contents of #root on its first render.
+  const h1 = m.h1 ?? m.title.replace(/\s*\|.*$/, '')
+  out = out.replace(
+    '<div id="root"></div>',
+    `<div id="root"><main><h1>${esc(h1)}</h1><p>${esc(m.description)}</p></main></div>`,
+  )
   return out
 }
