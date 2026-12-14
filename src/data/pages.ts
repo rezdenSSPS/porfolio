@@ -421,7 +421,28 @@ export interface RouteMeta {
   jsonLd?: object[];
 }
 
-const provider = { "@type": "Person", name: "Denis Řezníček", url: SITE_URL };
+const provider = { "@type": "Person", "@id": `${SITE_URL}/#denis`, name: "Denis Řezníček", url: SITE_URL };
+
+/** The same name, phone, e-mail and area everywhere: on the site, in this data and in listings. */
+export const business = {
+  name: "Denis Řezníček",
+  email: "denis@reznicek.xyz",
+  telephone: "+420776523655",
+  locality: "Praha",
+  sameAs: ["https://www.linkedin.com/in/denis-řezníček-151b6a3ab", "https://github.com/rezdenSSPS"],
+};
+
+/** General questions for the services page. Every answer repeats facts stated elsewhere on the site. */
+export const generalFaq: Faq[] = [
+  { q: "Kolik stojí web, aplikace nebo interní systém?", a: "Prezentační web začíná na 8 000 Kč, mobilní aplikace na 25 000 Kč. Interní systémy cením podle rozsahu. Pevnou cenu znáte vždy předem, ještě než začneme." },
+  { q: "Pro koho a odkud pracujete?", a: "Pro malé firmy a živnostníky z Prahy i z celé České republiky. Sídlím v Praze, s klienty mimo Prahu se domlouváme na dálku přes hovor a e-mail." },
+  { q: "Jak dlouho tvorba trvá?", a: "Záleží na rozsahu. Termín domluvíme hned na začátku a je součástí nabídky." },
+  { q: "Budu si moct web upravovat sám?", a: "Ano. Podle potřeby dostanete jednoduchou administraci nebo napojení na systém pro správu obsahu, například WordPress, Sanity nebo Strapi." },
+  { q: "Komu patří doména a hosting?", a: "Vám. Pomůžu s výběrem i nastavením, ale doména a hosting jsou vždy vedené na vás, takže o přístupy nepřijdete." },
+  { q: "Pracujete sám, nebo jste agentura?", a: "Pracuji sám. Mluvíte přímo se mnou, s člověkem, který web nebo aplikaci navrhuje i programuje." },
+  { q: "Staráte se o web i po spuštění?", a: "Ano. Nabízím měsíční péči o web s hostingem, zálohami a hlídáním dostupnosti, bez závazku na rok. Ceny najdete na stránce Péče o web." },
+  { q: "Jak začít?", a: "Vyplňte krátkou poptávku a hned uvidíte orientační cenu, nebo si zarezervujte 15minutový hovor. Ozvat se můžete i e-mailem na denis@reznicek.xyz nebo na telefon +420 776 523 655." },
+];
 
 function breadcrumbs(items: { name: string; path: string }[]) {
   return {
@@ -446,6 +467,35 @@ export const routeMeta: RouteMeta[] = [
     ogImage: "/og/home.png",
     changefreq: "weekly",
     priority: 1,
+    jsonLd: [
+      {
+        "@type": "ProfessionalService",
+        "@id": `${SITE_URL}/#business`,
+        name: business.name,
+        description: "Weby, mobilní aplikace a interní systémy na míru pro malé firmy. Pevná cena předem, web od 8 000 Kč.",
+        url: `${SITE_URL}/`,
+        image: `${SITE_URL}/denis.jpg`,
+        logo: `${SITE_URL}/logo-dark.png`,
+        email: business.email,
+        telephone: business.telephone,
+        address: { "@type": "PostalAddress", addressLocality: business.locality, addressCountry: "CZ" },
+        areaServed: [{ "@type": "City", name: "Praha" }, { "@type": "Country", name: "Česká republika" }],
+        founder: provider,
+        priceRange: "od 8 000 Kč",
+        knowsLanguage: ["cs", "en"],
+        sameAs: business.sameAs,
+      },
+      {
+        ...provider,
+        image: `${SITE_URL}/denis.jpg`,
+        jobTitle: "Web designer a vývojář",
+        email: business.email,
+        telephone: business.telephone,
+        address: { "@type": "PostalAddress", addressLocality: business.locality, addressCountry: "CZ" },
+        sameAs: business.sameAs,
+      },
+      { "@type": "WebSite", "@id": `${SITE_URL}/#website`, name: SITE_NAME, url: `${SITE_URL}/`, inLanguage: "cs", publisher: { "@id": `${SITE_URL}/#business` } },
+    ],
   },
   {
     path: "/services",
@@ -455,6 +505,10 @@ export const routeMeta: RouteMeta[] = [
     ogImage: "/og/services.png",
     changefreq: "monthly",
     priority: 0.9,
+    jsonLd: [
+      faqPage(generalFaq),
+      breadcrumbs([{ name: "Úvod", path: "/" }, { name: "Služby", path: "/services" }]),
+    ],
   },
   {
     path: "/obory",

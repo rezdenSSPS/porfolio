@@ -10,7 +10,6 @@ import { Testimonials } from "@/components/Testimonials";
 import { Contact } from "@/components/Contact";
 import { Footer } from "@/components/Footer";
 import { ThemeProvider } from "@/components/ThemeProvider";
-import { JsonLd } from "@/components/JsonLd";
 import { Analytics } from "@/components/Analytics";
 import { prefetch } from "@/lib/api";
 import { useHtmlLang, useLang } from "@/lib/i18n";
@@ -77,7 +76,6 @@ function App() {
   return (
     <ThemeProvider>
       <div className="min-h-screen bg-background text-foreground overflow-x-clip">
-        <JsonLd />
         <Analytics />
         <Router>
           <HtmlLang />
