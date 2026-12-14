@@ -17,6 +17,7 @@ const copy = {
     profiles: "Profily",
     profile: "profil",
     place: "Praha",
+    id: "IČO",
     legalNav: "Právní dokumenty",
   },
   en: {
@@ -31,6 +32,7 @@ const copy = {
     profiles: "Profiles",
     profile: "profile",
     place: "Prague, Czech Republic",
+    id: "Company ID (IČO)",
     legalNav: "Legal documents, in Czech",
   },
 };
@@ -104,7 +106,7 @@ export function Footer() {
         </div>
 
         <div className="mt-6 flex flex-col gap-2 border-t border-border pt-6 md:flex-row md:items-center md:justify-between">
-          <p className="text-sm text-subtle-foreground">© {currentYear} Denis Řezníček, {t.place}</p>
+          <p className="text-sm text-subtle-foreground">© {currentYear} Denis Řezníček, {t.place} · {t.id} 29606144</p>
           <nav className="flex flex-wrap gap-x-5" aria-label={t.legalNav}>
             {(lang === "en" ? legalLinksEn : legalLinks).map((l) => (
               <a key={l.href} href={l.href} hrefLang="cs" className="inline-flex min-h-11 items-center text-sm text-subtle-foreground transition-colors hover:text-foreground md:min-h-0">
