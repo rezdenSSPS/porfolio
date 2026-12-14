@@ -29,6 +29,17 @@ const { default: apiApp } = await import('./local.js')
 
 const app = new Hono()
 
+// One address for search engines: the bare domain moves permanently to www, which every
+// canonical link and the sitemap use. Other hosts (Railway health checks, previews) pass through.
+app.use('*', async (c, next) => {
+  const host = (c.req.header('x-forwarded-host') ?? c.req.header('host') ?? '').split(':')[0].toLowerCase()
+  if (host === 'reznicek.xyz') {
+    const url = new URL(c.req.url)
+    return c.redirect(`https://www.reznicek.xyz${url.pathname}${url.search}`, 301)
+  }
+  await next()
+})
+
 // Mount API routes
 app.route('/', apiApp)
 
