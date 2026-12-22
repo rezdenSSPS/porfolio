@@ -65,6 +65,7 @@ The admin panel is at `http://localhost:5173/admin/login`. See [ADMIN_SETUP.md](
 | `BOOKING_LEAD_HOURS` | no | Minimum notice before a call (default `12`) |
 | `PAGESPEED_API_KEY` | for the audit | Google PageSpeed Insights API key for `/audit-webu`. Without it only the basic checks run (Google's keyless quota is shared and usually used up) |
 | `SITE_URL` | no | Base URL used in client-zone login links (default `https://reznicek.xyz`) |
+| `STUDIO_REDIRECT` | no | `on` sends services, industries, projects, demos and tools to the same path on lwkstudio.com (301). Turn on only once that site is live |
 | `PORT` | no | API port, default `3001`. Railway sets this automatically. |
 
 ## Scripts
