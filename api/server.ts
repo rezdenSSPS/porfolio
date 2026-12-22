@@ -40,7 +40,10 @@ if (fs.existsSync(distPath)) {
   // previews, crawlers and audits see the right page without running any script.
   // The home page goes through this too, before the static files would serve the raw index.html.
   const { withPageMeta } = await import('./lib/pageMeta.js')
-  const indexHtml = fs.readFileSync(path.join(distPath, 'index.html'), 'utf-8')
+  const { studioRedirect, studioRedirectOn, withStudioLinks } = await import('./lib/studioRedirect.js')
+  const rawHtml = fs.readFileSync(path.join(distPath, 'index.html'), 'utf-8')
+  const indexHtml = studioRedirectOn() ? withStudioLinks(rawHtml) : rawHtml
+  if (studioRedirectOn()) app.use('*', studioRedirect)
   const page = (c: Context) => c.html(withPageMeta(indexHtml, new URL(c.req.url).pathname))
   app.get('/', page)
   app.get('/index.html', (c) => c.html(withPageMeta(indexHtml, '/')))
