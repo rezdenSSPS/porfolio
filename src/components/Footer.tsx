@@ -17,6 +17,7 @@ const copy = {
     profiles: "Profily",
     profile: "profil",
     place: "Praha",
+    studio: "Spoluzakladatel webového studia",
     legalNav: "Právní dokumenty",
   },
   en: {
@@ -31,6 +32,7 @@ const copy = {
     profiles: "Profiles",
     profile: "profile",
     place: "Prague, Czech Republic",
+    studio: "Co-founder of the web studio",
     legalNav: "Legal documents, in Czech",
   },
 };
@@ -104,7 +106,12 @@ export function Footer() {
         </div>
 
         <div className="mt-6 flex flex-col gap-2 border-t border-border pt-6 md:flex-row md:items-center md:justify-between">
-          <p className="text-sm text-subtle-foreground">© {currentYear} Denis Řezníček, {t.place}</p>
+          <p className="text-sm text-subtle-foreground">
+            © {currentYear} Denis Řezníček, {t.place}. {t.studio}{" "}
+            <a href={lang === "en" ? "https://lwkstudio.com/en" : "https://lwkstudio.com/"} className="underline underline-offset-4 transition-colors hover:text-foreground">
+              Lowkey Studio
+            </a>
+          </p>
           <nav className="flex flex-wrap gap-x-5" aria-label={t.legalNav}>
             {(lang === "en" ? legalLinksEn : legalLinks).map((l) => (
               <a key={l.href} href={l.href} hrefLang="cs" className="inline-flex min-h-11 items-center text-sm text-subtle-foreground transition-colors hover:text-foreground md:min-h-0">
